@@ -17,7 +17,9 @@ import { OpenScreen } from "../parts/OpenScreen";
 import { Page } from "../parts/Page";
 import { placeRow } from "../parts/rows";
 import { Scene, type Picture } from "../parts/Scene";
+import { StartGuide } from "../parts/StartGuide";
 import { Toast } from "../parts/Toast";
+import { didPressNext, useStartGuide } from "../startGuide";
 import { useRoom, type Room } from "../useRoom";
 import { WORDS, type Lines } from "../words";
 import { PictureSteps } from "./PictureSteps";
@@ -110,12 +112,14 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
   const { code } = event;
   const view = useQuery(api.floor.stage, { code });
   const line = useQuery(api.line.list, { code });
+  const start = useStartGuide(code, view);
   if (!view || !line) return <Loading />;
+  const quiet = view.stage === "empty";
   return (
     <main className="app-main" data-now="running">
       <div className="heading">
         <h1>{room.title}</h1>
-        {view.stage !== "empty" && (
+        {(!quiet || start) && (
           <div>
             <OpenScreen code={code} />
             <Lights dark={room.dark} event={event} />
@@ -123,7 +127,15 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
         )}
       </div>
       <div className="run">
-        <NowCard view={view} event={event} dark={room.dark} />
+        {!(quiet && start) && (
+          <NowCard
+            view={view}
+            event={event}
+            dark={room.dark}
+            onNext={() => didPressNext(code)}
+          />
+        )}
+        {start && <StartGuide code={code} done={start} />}
         <section className="box" data-part="line">
           <h2>{WORDS.app.inLine}</h2>
           {line.next.length > 0 ? (

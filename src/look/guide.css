@@ -57,3 +57,73 @@
     height: clamp(8rem, 26cqh, 10rem);
   }
 }
+
+/* The host's three things, where what's on the screen goes, or under it once there's something */
+.now-card.starting {
+  max-height: none;
+}
+.now-card + .now-card.starting {
+  grid-column: 1/-1;
+  order: 1;
+  min-height: 0;
+}
+.run:has(.now-card + .starting) > .wide {
+  order: 2;
+}
+.starting ol {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.starting li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+  color: var(--quiet);
+}
+.starting li.now {
+  color: var(--ink);
+}
+.starting strong {
+  display: block;
+  padding-block: 0.375rem;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+.starting li p {
+  display: block;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.starting li .btn {
+  min-height: 2.875rem;
+  margin-top: 0.875rem;
+  padding: 0 1.375rem;
+  font-size: 1rem;
+}
+.tick {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ice);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.now .tick {
+  background: var(--ink);
+  color: #fff;
+}
+.tick.done {
+  background: var(--pine);
+  color: #fff;
+}
+.tick svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}

@@ -19,10 +19,12 @@ export function NowCard({
   view,
   event,
   dark,
+  onNext,
 }: {
   view: View;
   event: Hosting;
   dark: boolean;
+  onNext: () => void;
 }) {
   const goNext = useMutation(api.floor.goNext);
   const clear = useMutation(api.floor.clear);
@@ -45,7 +47,10 @@ export function NowCard({
       onClick={() => {
         if (Date.now() - tapped.current < ONE_TAP) return;
         tapped.current = Date.now();
-        void goNext({ ...event, step: view.step }).catch(() => {});
+        void goNext({ ...event, step: view.step }).then(
+          (moved) => moved && onNext(),
+          () => {},
+        );
       }}
     >
       {buttons.next}

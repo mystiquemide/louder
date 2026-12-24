@@ -45,6 +45,24 @@ export const WORDS = {
       ],
       gotIt: "Got it",
     },
+    host: {
+      title: "Three things and you’re running",
+      steps: [
+        {
+          title: "Put the code on the big screen",
+          line: "People scan it to join. Nobody needs an account.",
+        },
+        {
+          title: "Wait for a hand to go up",
+          line: "You’ll see their name in the line, right here.",
+        },
+        {
+          title: "Press Next",
+          line: "It calls the next person. They get 30 seconds, then the screen keeps their question.",
+        },
+      ],
+      skip: "Skip this",
+    },
   },
   codeToScan: "Code to scan",
   you: "You",

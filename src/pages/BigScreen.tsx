@@ -9,6 +9,7 @@ import { Button } from "../parts/Button";
 import { Lights } from "../parts/Lights";
 import { SizePicker } from "../parts/SizePicker";
 import { NoEvent } from "../parts/Messages";
+import { didOpenScreen } from "../startGuide";
 import { Stage } from "../parts/Stage";
 import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
@@ -28,6 +29,11 @@ export function BigScreen({ code }: { code: string }) {
     document.documentElement.classList.toggle("night", dark);
     return () => document.documentElement.classList.remove("night");
   }, [dark]);
+
+  const opened = is === "open" ? room.code : null;
+  useEffect(() => {
+    if (opened) didOpenScreen(opened);
+  }, [opened]);
 
   if (is === "none") return <NoEvent />;
 
