@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T14:32:35Z
+- **Last updated:** 2026-12-24T15:41:12Z
 
 ## Partner evidence
 
@@ -62,3 +62,10 @@ Tested in real browsers on the development address: a full typed turn across a s
 What didn't work: on phones held sideways the main button started below the fold, so those got their own layout. When a second tab took over a place in line and closed, the first one stayed stuck until it learned to wait its turn. Not tried yet on a real phone, TV or projector.
 Commits: "Add the colors, fonts and logo", "Show live words on the stage", "Add the speaker's phone", "Drop the speech and keep the question", "Put the stage and phone side by side, with a sidebar", "Serve the app from Louder's own address", "Fit every screen from small phones to projectors", "Check that every refusal has a friendly line".
 Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/useSample.ts`, `src/pages/BigScreenPage.tsx`, `src/parts/Sidebar.tsx`, `src/words.ts`, `convex/convex.config.ts`, `tests/what-now.test.ts`, `tests/speech.test.ts`, `tests/refusals.test.ts`.
+
+### 2026-12-24 - f9d9e8b
+Typed questions can be 1,000 letters, and long ones work like a speech: the question is found and the rest drops. A faded example shows until the first letter and is never sent. Someone still typing keeps their turn, up to 3 minutes. The big screen has Small, Medium and Large words, every page shows soft shapes while it loads, and the app fits its window from phones to projectors.
+Tested in real browsers on the development address, at 20 window sizes and 17 big screen shapes, with short, 180 letter and 1,000 letter questions, all three text sizes and the lights up and down.
+What didn't work: a single question over about 550 letters gets too small for the back row at the normal size, though it still fits. The names on the screen used to end up bigger than a question that long, so now they shrink with it.
+Commits: "Call the sample speaker a neighbor", "Show an example before anyone types, and take longer questions", "Ask for a name when someone new asks another", "Fit every window, and let people pick the text size", "Tidy the list of ignored files", "Smooth the sky in the town photos", "Show soft shapes while things load", "Keep names smaller than long questions".
+Proof: `convex/floor.ts`, `convex/words.ts`, `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/parts/Bones.tsx`, `src/textSize.ts`, `src/look/app.css`, `src/look/stage.css`, `tests/what-now.test.ts`.

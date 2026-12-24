@@ -64,6 +64,8 @@ export function Speech({
         words.style.setProperty("--fs", String(size));
         size *= 0.95;
       } while (words.offsetHeight > room && size > SMALLEST);
+      // The names never outgrow a very long question.
+      stage.style.setProperty("--most", `${parseFloat(getComputedStyle(words).fontSize) * 0.85}px`);
     };
     fit();
     const watch = new ResizeObserver(fit);
