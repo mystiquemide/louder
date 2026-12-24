@@ -9,6 +9,7 @@
  */
 
 import type * as limits from "../limits.js";
+import type * as line from "../line.js";
 import type * as rooms from "../rooms.js";
 import type * as status from "../status.js";
 
@@ -20,6 +21,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   limits: typeof limits;
+  line: typeof line;
   rooms: typeof rooms;
   status: typeof status;
 }>;
