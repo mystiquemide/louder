@@ -4,53 +4,53 @@
   justify-content: center;
   min-height: 100dvh;
   background: var(--snow);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.4;
   transition: background-color 0.3s;
 }
 .screen > div {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  width: min(460px, 100vw);
-  min-height: min(100dvh, 780px);
-  padding: 26px 22px max(24px, env(safe-area-inset-bottom));
+  gap: 0.875rem;
+  width: min(28.75rem, 100vw);
+  min-height: min(100dvh, 48.75rem);
+  padding: calc(1.625rem + var(--top)) 1.375rem calc(1.5rem + var(--bottom));
 }
 .screen .head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 32px;
-  font-size: 15px;
+  gap: 0.625rem;
+  min-height: 2rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .screen .head > svg:not(.ring) {
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
 }
 .screen h1 {
   overflow-wrap: anywhere;
 }
 .screen h1 + p {
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 .place {
-  font: 400 clamp(110px, 38vw, 170px) / 0.95 var(--disp);
+  font: 400 clamp(6.875rem, 38vw, 10.625rem) / 0.95 var(--disp);
 }
 .screen .thumb {
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 1.125rem;
 }
 .screen .thumb .btn {
-  min-height: 54px;
-  font-size: 17px;
+  min-height: 3.375rem;
+  font-size: 1.0625rem;
   background: rgb(20 39 90 / 0.08);
 }
 .screen .thumb .btn.main {
-  min-height: 60px;
+  min-height: 3.75rem;
   background: var(--cobalt);
 }
 .screen.ice {
@@ -83,18 +83,50 @@
 }
 .peek {
   position: relative;
-  height: 230px;
-  border-radius: 22px;
+  height: 14.375rem;
+  border-radius: 1.375rem;
   overflow: hidden;
 }
 .screen:is(.cobalt, .pine) .ring circle + circle {
   stroke: #fff;
 }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-height: 601px) {
   .screen {
     align-content: center;
   }
   .screen > div {
-    min-height: 580px;
+    min-height: 36.25rem;
+  }
+}
+/* Phones held sideways, and a folding phone lying open */
+@media (max-height: 600px) and (min-width: 561px) {
+  .screen > div {
+    gap: 0.625rem;
+    width: min(40rem, calc(100vw - var(--left) - var(--right)));
+    min-height: 100dvh;
+    padding-block: 0.75rem calc(0.75rem + var(--bottom));
+  }
+  .screen h1 {
+    font-size: 1.625rem;
+  }
+  .screen h1 + p {
+    margin-top: 0.25rem;
+  }
+  .place {
+    font-size: min(8rem, 24vh);
+  }
+  .screen .thumb {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    padding-top: 0.25rem;
+  }
+  .screen .stage.mini {
+    aspect-ratio: 16/9;
+    max-width: 22rem;
+  }
+  .screen .stage.mini > * {
+    --c: 1.4cqi;
+  }
+  .peek {
+    height: 34vh;
   }
 }
