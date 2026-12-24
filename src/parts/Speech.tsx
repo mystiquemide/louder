@@ -117,11 +117,13 @@ export function Speech({
   // The question glides from where it was said to the middle, and grows.
   useLayoutEffect(() => {
     if (!landed || !box.current) return;
+    // The small screen on the front page is scaled down, so moves are measured in its own size.
+    const zoom = box.current.getBoundingClientRect().width / box.current.offsetWidth;
     box.current.querySelectorAll("span").forEach((one, i) => {
       const was = before.current[i];
       const is = one.getBoundingClientRect();
       if (!was || !is.width) return;
-      const move = `translate(${was.left - is.left}px, ${was.top - is.top}px) scale(${was.width / is.width})`;
+      const move = `translate(${(was.left - is.left) / zoom}px, ${(was.top - is.top) / zoom}px) scale(${was.width / is.width})`;
       one.animate(
         [
           { transformOrigin: "0 0", transform: move },

@@ -8,7 +8,7 @@ export function Rows({ rows }: { rows: Row[] }) {
     <ul className="rows">
       {rows.map(({ name, says }, i) => (
         <li key={i}>
-          <span aria-hidden="true">{Array.from(name)[0]?.toUpperCase()}</span>
+          <span aria-hidden="true">{Array.from(name.replace(/^A /, ""))[0]?.toUpperCase()}</span>
           <span>{name}</span>
           <small>{says}</small>
         </li>

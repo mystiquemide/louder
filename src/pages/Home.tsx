@@ -1,5 +1,7 @@
 // The front page. Nothing on it touches the backend.
+import "../look/app.css";
 import "../look/home.css";
+import "../look/preview.css";
 import { useEffect, useRef } from "react";
 import { Square } from "../home/Square";
 import { ThumbTryIt, TryIt } from "../home/TryIt";

@@ -46,9 +46,15 @@ export function useSample(on: boolean, round: number) {
       after(1600, () => say(count + 1));
     };
     const ask = () => {
-      setView((was) => ({ ...was, stage: "question", words: [], question, shared: 4 }));
+      setView((was) => ({ ...was, stage: "question", words: [], question }));
+      after(2400, () => join(1));
+    };
+    // Once the question has settled, four neighbors have the same one.
+    const join = (shared: number) => {
+      setView((was) => ({ ...was, shared }));
+      if (shared < 4) return after(430, () => join(shared + 1));
       // With less motion it plays once and rests on the question.
-      if (!calm()) after(9000, play);
+      if (!calm()) after(5300, play);
     };
 
     timer = setTimeout(play, 0);

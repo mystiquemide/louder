@@ -1,0 +1,309 @@
+/* The small app on the outdoor screen. Three layouts, picked by the size of the board:
+   full, slim (a column of icons), and upright (the menu in a row on top). */
+.preview {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 13.25rem minmax(0, 1fr);
+  padding: 0 0.75rem 0.75rem;
+  transform-origin: 0 0;
+  background: var(--snow);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.preview .bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.625rem;
+  margin: 0 -0.75rem;
+  padding: 0.125rem 1.125rem 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.bar i {
+  width: 0.8125rem;
+  height: 0.8125rem;
+  border-radius: 50%;
+  background: #ff6159;
+}
+.bar i + i {
+  background: #f7c53b;
+}
+.bar i + i + i {
+  background: #35c84a;
+}
+.bar span {
+  margin-inline: auto;
+  padding-right: 3.4375rem;
+}
+.menu-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  padding: 0 0.75rem 0.125rem 0.125rem;
+}
+.front .menu-side .brand {
+  flex: none;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem 0.25rem;
+  font-size: 1.5625rem;
+}
+.menu-side :is(button, a) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6875rem;
+  width: 100%;
+  min-height: max(2.4375rem, var(--tap));
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 600 0.9375rem/1.1 var(--body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+@media (hover: hover) {
+  .menu-side :is(button, a):hover {
+    background: var(--ice);
+  }
+}
+.menu-side button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.menu-side :is(button, a) svg {
+  box-sizing: content-box;
+  flex: none;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  padding: 0.4375rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--ink);
+}
+.front .menu-side h2 {
+  margin: 0.5rem 0.875rem 0.125rem;
+  color: var(--quiet);
+  font: 700 0.875rem/1.2 var(--body);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+/* Names that don't fit wrap out of sight */
+.menu-side .rows {
+  display: flex;
+  flex: 1 1 0;
+  flex-flow: column wrap;
+  min-height: 0;
+  overflow: hidden;
+}
+.menu-side .rows li {
+  width: 100%;
+  padding: 0.25rem 0.75rem;
+}
+.menu-side .code {
+  padding: 0.4375rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--ice);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.code strong {
+  display: block;
+  font: 400 1.75rem/1.15 var(--disp);
+  letter-spacing: 0.06em;
+}
+.preview .stage {
+  --snow: #fff;
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 1.25rem;
+}
+.pane {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+  padding: clamp(1.375rem, 3.4vw, 2.625rem);
+  border-radius: 1.25rem;
+  background: var(--ice);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow: hidden auto;
+}
+.front .pane h2 {
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  line-height: 1.18;
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--cobalt);
+  color: #fff;
+}
+.round svg {
+  width: 2.875rem;
+  height: 2.875rem;
+}
+.pretend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pretend span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0 1.375rem;
+  border-radius: 999px;
+  background: var(--snow);
+  font: 700 1rem/1 var(--body);
+}
+.pretend span:first-child {
+  background: var(--cobalt);
+  color: #fff;
+}
+.waiting .rows,
+.show .rows {
+  display: grid;
+  gap: 0.75rem;
+}
+.waiting .rows li,
+.show .rows li {
+  gap: 0.75rem;
+  padding: 0.75rem 1.375rem 0.75rem 0.875rem;
+  border-radius: 999px;
+  background: var(--snow);
+  line-height: 1.3;
+}
+.waiting .rows small,
+.show .rows small {
+  font-size: 0.9375rem;
+}
+/* Whoever's asking is already up there in pink, so these start from the next color */
+.waiting .rows li:nth-child(3n + 1) span:first-child {
+  background: var(--pine);
+  color: #fff;
+}
+.waiting .rows li:nth-child(3n + 2) span:first-child {
+  background: var(--blue);
+  color: var(--ink);
+}
+.waiting .rows li:nth-child(3n) span:first-child {
+  background: var(--pink);
+}
+.pane .field {
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.125rem;
+  background: var(--snow);
+  color: var(--quiet);
+  font-size: 1rem;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.names span {
+  padding: 0.5625rem 1rem;
+  border-radius: 999px;
+  background: var(--snow);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.preview.slim {
+  grid-template-columns: 4.375rem minmax(0, 1fr);
+  padding: 0 0.5rem 0.5rem;
+}
+.preview:not(.full) .brand {
+  display: none;
+}
+.preview:not(.full) .bar {
+  height: 2rem;
+  margin: 0;
+  padding-inline: 0.375rem;
+}
+.preview:not(.full) .menu-side button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-height: 2.75rem;
+  padding: 0.1875rem 0.125rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.preview:not(.full) .menu-side svg {
+  padding: 0.1875rem;
+}
+.slim .menu-side {
+  gap: 0.1875rem;
+  justify-content: space-between;
+  padding: 0 0.5rem 0 0;
+}
+.slim .menu-side button {
+  flex: 0 1 3.625rem;
+}
+.slim .stage,
+.slim .pane {
+  border-radius: 0.875rem;
+}
+.slim .pane {
+  gap: 0.75rem;
+  padding: 1.25rem 1.375rem;
+  font-size: 1rem;
+}
+.front .slim .pane h2 {
+  font-size: 1.5625rem;
+}
+.slim .round {
+  width: 4rem;
+  height: 4rem;
+}
+.slim .round svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.preview.upright {
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0 0.5rem 0.5rem;
+}
+.upright .menu-side {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.125rem 0 0.5rem;
+}
+.preview.upright .menu-side button {
+  gap: 0.3125rem;
+  min-height: 3.625rem;
+  border-radius: 1.25rem;
+}
+.preview.upright .menu-side svg {
+  padding: 0.375rem;
+}
+.upright .pane {
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+}
+.front .upright .pane h2 {
+  font-size: 1.75rem;
+}
+.upright .round {
+  width: 6rem;
+  height: 6rem;
+}
+.upright .round svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
