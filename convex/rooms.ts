@@ -86,7 +86,7 @@ export const setLights = mutation({
   },
 });
 
-/** A room by its code. An event that's over still opens for a week, with only its name and picture. */
+/** A room by its code. An event that's over still opens for a week, with only its name, colors and picture. */
 export const open = query({
   args: { code: v.string() },
   returns: v.union(
@@ -96,6 +96,7 @@ export const open = query({
       kind: v.union(v.literal("sample"), v.literal("real")),
       names: v.array(v.string()),
       dark: v.boolean(),
+      colors: v.string(),
       picture: v.union(v.object({ big: v.string(), small: v.string(), frame }), v.null()),
       expiresAt: v.number(),
       over: v.boolean(),
@@ -105,9 +106,9 @@ export const open = query({
   handler: async (ctx, args) => {
     const room = await roomByCode(ctx, args.code);
     if (!room) return await endedEvent(ctx, args.code);
-    const { code, title, kind, names, dark = false, expiresAt } = room;
+    const { code, title, kind, names, dark = false, colors = "louder", expiresAt } = room;
     const picture = await showPicture(ctx, room.picture);
-    return { code, title, kind, names, dark, picture, expiresAt, over: false };
+    return { code, title, kind, names, dark, colors, picture, expiresAt, over: false };
   },
 });
 
@@ -131,6 +132,7 @@ async function endedEvent(ctx: QueryCtx, typed: string) {
     kind: "real" as const,
     names: [],
     dark: false,
+    colors: event.colors ?? "louder",
     picture: await showPicture(ctx, event.picture),
     expiresAt: event.endedAt,
     over: true,

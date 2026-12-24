@@ -37,10 +37,10 @@
   height: 2.75rem;
   margin: -0.375rem -0.375rem -0.375rem auto;
   border-radius: 50%;
-  background: rgb(20 39 90 / 0.08);
+  background: var(--shade);
 }
 .screen:is(.cobalt, .pine) .gear {
-  background: rgb(255 255 255 / 0.16);
+  background: var(--quieter);
 }
 .screen .gear svg {
   width: 1.25rem;
@@ -71,7 +71,7 @@
 .screen .thumb .btn {
   min-height: 3.375rem;
   font-size: 1.0625rem;
-  background: rgb(20 39 90 / 0.08);
+  background: var(--shade);
 }
 .screen .thumb .btn.main {
   min-height: 3.75rem;
@@ -84,26 +84,29 @@
   background: var(--blue);
 }
 .screen.pink {
+  --edge: var(--edge-next);
   background: var(--pink);
 }
 .screen.cobalt {
+  --focus: var(--onmain);
+  --quieter: var(--lift);
   background: var(--cobalt);
-  color: #fff;
+  color: var(--onmain);
 }
 .screen.pine {
+  --focus: #fff;
+  --quieter: rgb(255 255 255 / 0.16);
+  --edge: transparent;
   background: var(--pine);
   color: #fff;
 }
 .screen:is(.cobalt, .pine) .thumb .btn {
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
+  background: var(--quieter);
+  color: inherit;
 }
 .screen:is(.cobalt, .pine) .thumb .btn.main {
   background: #fff;
   color: var(--ink);
-}
-.screen:is(.cobalt, .pine) {
-  --focus: #fff;
 }
 .peek {
   position: relative;
@@ -133,7 +136,7 @@
   height: min(11.875rem, 24vh);
 }
 .screen:is(.cobalt, .pine) .ring circle + circle {
-  stroke: #fff;
+  stroke: currentColor;
 }
 @media (min-width: 761px) and (min-height: 600px) {
   .screen {

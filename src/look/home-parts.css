@@ -386,11 +386,11 @@ figcaption {
   gap: 0.75rem;
   align-content: start;
 }
-details {
+.front details {
   border-radius: 2rem;
   background: var(--snow);
 }
-summary {
+.front summary {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -403,10 +403,10 @@ summary {
   list-style: none;
   cursor: pointer;
 }
-summary::-webkit-details-marker {
+.front summary::-webkit-details-marker {
   display: none;
 }
-summary::after {
+.front summary::after {
   content: "";
   flex: none;
   width: 1.125rem;
@@ -429,10 +429,10 @@ summary::after {
   );
   transition: transform 0.25s var(--ease);
 }
-details[open] summary::after {
+.front details[open] summary::after {
   transform: rotate(45deg);
 }
-details p {
+.front details p {
   max-width: 36em;
   padding: 0 1.875rem 1.75rem;
 }

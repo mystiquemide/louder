@@ -22,6 +22,20 @@ export const WORDS = {
     howItWorks: "Show me how it works",
   },
 
+  colors: {
+    event: "Event colors",
+    shown: "These show on the big screen and everyone’s phone.",
+    choose: "Color sets",
+    sets: {
+      louder: "Louder blue",
+      evergreen: "Evergreen",
+      cherry: "Cherry",
+      sunflower: "Sunflower",
+      ocean: "Ocean",
+      ink: "Black and white",
+    },
+  },
+
   guide: {
     cards: [
       {

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost } from "../clock";
+import type { SetName } from "../../convex/colors";
+import { COLORS, setFor } from "../colors";
 import { host, useHosting, type Hosting } from "../hosting";
 import { useDark } from "../lights";
 import { go, goInstead, useHash } from "../path";
@@ -11,6 +13,7 @@ import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Rows } from "../parts/LineList";
 import { Lights } from "../parts/Lights";
+import { Icon } from "../parts/Icon";
 import { NameBoxes } from "../parts/NameBoxes";
 import { NowCard } from "../parts/NowCard";
 import { OpenScreen } from "../parts/OpenScreen";
@@ -18,6 +21,7 @@ import { Page } from "../parts/Page";
 import { placeRow } from "../parts/rows";
 import { Scene, type Picture } from "../parts/Scene";
 import { StartGuide } from "../parts/StartGuide";
+import { Swatches } from "../parts/Swatches";
 import { Toast } from "../parts/Toast";
 import { didPressNext, useStartGuide } from "../startGuide";
 import { useRoom, type Room } from "../useRoom";
@@ -128,12 +132,7 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
       </div>
       <div className="run">
         {!(quiet && start) && (
-          <NowCard
-            view={view}
-            event={event}
-            dark={room.dark}
-            onNext={() => didPressNext(code)}
-          />
+          <NowCard view={view} event={event} dark={room.dark} onNext={() => didPressNext(code)} />
         )}
         {start && <StartGuide code={code} done={start} />}
         <section className="box" data-part="line">
@@ -152,43 +151,78 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
           <h2>{words.names}</h2>
           <FixNames names={room.names} event={event} />
         </section>
-        <Looks picture={room.picture} event={event} />
+        <Looks picture={room.picture} colors={room.colors} event={event} />
       </div>
     </main>
   );
 }
 
 /** The event's picture, or the town while it hasn't got one. */
-function Looks({ picture, event }: { picture: Picture | null; event: Hosting }) {
+function Looks({
+  picture,
+  colors,
+  event,
+}: {
+  picture: Picture | null;
+  colors: string;
+  event: Hosting;
+}) {
   const remove = useMutation(api.pictures.remove);
   const [removed, setRemoved] = useState(false);
   return (
     <section className="box wide" data-part="looks">
       <h2>{WORDS.picture.looks}</h2>
-      <div className="shape wide">
-        <Scene picture={picture} />
-      </div>
-      <div className="now-buttons">
-        <Button name="change-picture" icon="image" onClick={() => go("/app/room/picture")}>
-          {picture ? buttons.changePicture : buttons.addPicture}
-        </Button>
-        {picture && (
-          <Button
-            name="remove-picture"
-            icon="trash"
-            onClick={() =>
-              void remove(event).then(
-                () => setRemoved(true),
-                () => {},
-              )
-            }
-          >
-            {buttons.remove}
-          </Button>
-        )}
+      <div className="halves">
+        <div>
+          <div className="shape wide">
+            <Scene picture={picture} />
+          </div>
+          <div className="now-buttons">
+            <Button name="change-picture" icon="image" onClick={() => go("/app/room/picture")}>
+              {picture ? buttons.changePicture : buttons.addPicture}
+            </Button>
+            {picture && (
+              <Button
+                name="remove-picture"
+                icon="trash"
+                onClick={() =>
+                  void remove(event).then(
+                    () => setRemoved(true),
+                    () => {},
+                  )
+                }
+              >
+                {buttons.remove}
+              </Button>
+            )}
+          </div>
+        </div>
+        <EventColors colors={colors} event={event} />
       </div>
       {removed && <Toast says={WORDS.picture.removed} gone={() => setRemoved(false)} />}
     </section>
+  );
+}
+
+/** The big screen and every phone in the event change the moment one is picked. */
+function EventColors({ colors, event }: { colors: string; event: Hosting }) {
+  const pick = useMutation(api.colors.pick);
+  const { event: title, shown } = WORDS.colors;
+  const set = setFor(colors) ?? COLORS.louder;
+  return (
+    <details className="event-colors">
+      <summary data-button="event-colors">
+        {title}
+        <i style={{ background: set.main }} />
+        <span>{WORDS.colors.sets[colors as SetName]}</span>
+        <Icon name="plus" />
+      </summary>
+      <p>{shown}</p>
+      <Swatches
+        picked={colors}
+        pick={(colors) => void pick({ ...event, colors }).catch(() => {})}
+      />
+    </details>
   );
 }
 

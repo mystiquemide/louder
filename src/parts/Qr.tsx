@@ -21,7 +21,7 @@ export function Qr({ code }: { code: string }) {
       aria-label={WORDS.codeToScan}
     >
       <path fill="#fff" d={`M0 0h${size}v${size}H0z`} />
-      <path fill="#14275a" d={path} />
+      <path style={{ fill: "var(--ink)" }} d={path} />
     </svg>
   );
 }

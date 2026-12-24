@@ -24,6 +24,8 @@ export default defineSchema({
     names: v.array(v.string()),
     // The host turned the big screen's lights down.
     dark: v.optional(v.boolean()),
+    /** The name of a color set. Louder blue without one. */
+    colors: v.optional(v.string()),
     picture: v.optional(picture),
     /** The one it took the place of, kept in case the host stops the new one. */
     pictureBefore: v.optional(picture),
@@ -38,6 +40,7 @@ export default defineSchema({
   ended: defineTable({
     code: v.string(),
     title: v.string(),
+    colors: v.optional(v.string()),
     picture: v.optional(picture),
     endedAt: v.number(),
   })

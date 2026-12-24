@@ -40,6 +40,16 @@
   --pine: #1c6a52;
   --blue: #8fcdf3;
   --bone: #d3e4f6;
+  /* Worked out from the ones above. src/colors.ts does the same for every other set. */
+  --onmain: #fff;
+  --lift: #3f60dd;
+  --press: #1b3abb;
+  --mark: #2448d8;
+  --edge: transparent;
+  --edge-next: transparent;
+  --ghost: #5a6993;
+  --off: #7487b3;
+  --shade: rgb(20 39 90 / 0.08);
   --disp: "Bagel Fat One", Impact, sans-serif;
   --body: Figtree, system-ui, sans-serif;
   --gut: max(5vw, 1.25rem);
@@ -73,6 +83,10 @@ html {
   :root {
     --ring: 5px;
   }
+}
+/* Colors switch at once, never through the ones in between */
+html.painting * {
+  transition: none !important;
 }
 html.night,
 html.night body {
@@ -112,7 +126,7 @@ textarea {
   color: var(--ink);
 }
 :focus-visible {
-  outline: var(--ring, 3px) solid var(--focus, var(--cobalt));
+  outline: var(--ring, 3px) solid var(--focus, var(--mark));
   outline-offset: 3px;
 }
 .unseen {
@@ -156,11 +170,13 @@ textarea {
 }
 .btn.main {
   background: var(--cobalt);
-  color: #fff;
+  color: var(--onmain);
+  /* So a very light color still looks like a button */
+  box-shadow: inset 0 0 0 2px var(--edge);
 }
 @media (hover: hover) {
   .btn.main:hover {
-    background: #1b3abb;
+    background: var(--press);
   }
 }
 .btn.big {
@@ -252,7 +268,7 @@ textarea::placeholder {
   visibility: hidden;
 }
 .grows > .ghost {
-  color: #5a6993;
+  color: var(--ghost);
   font-weight: 500;
 }
 .hint {
@@ -298,7 +314,7 @@ textarea::placeholder {
   }
 }
 .picks button[aria-pressed="true"] {
-  background: var(--cobalt);
+  background: var(--mark);
   color: #fff;
 }
 
@@ -345,7 +361,7 @@ textarea::placeholder {
   width: 2.875rem;
   height: 1.75rem;
   border-radius: 99px;
-  background: #7487b3;
+  background: var(--off);
   transition: background-color 0.25s;
 }
 .season span:last-child::after {
@@ -360,7 +376,7 @@ textarea::placeholder {
   transition: transform 0.25s var(--ease);
 }
 .season[aria-checked="true"] span:last-child {
-  background: var(--cobalt);
+  background: var(--mark);
 }
 .season[aria-checked="true"] span:last-child::after {
   transform: translateX(1.125rem);

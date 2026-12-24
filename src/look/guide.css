@@ -33,7 +33,7 @@
   background: var(--bone);
 }
 .pips .on {
-  background: var(--cobalt);
+  background: var(--mark);
 }
 /* Side by side with the screen and full width below it, the title has room for one line */
 @container app (max-width: 899px) {

@@ -215,10 +215,11 @@
 }
 .panel.hot {
   background: var(--cobalt);
-  color: #fff;
+  color: var(--onmain);
+  --focus: var(--onmain);
 }
 .panel.hot .ring circle + circle {
-  stroke: #fff;
+  stroke: var(--onmain);
 }
 .panel.hot .btn {
   background: #fff;

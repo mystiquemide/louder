@@ -1,10 +1,12 @@
 // The app: the sidebar, and whichever page is open beside it.
 import { useState } from "react";
 import "../look/app.css";
+import { useEventColors, usePaint } from "../colors";
 import { useHosting } from "../hosting";
 import { keep, recall } from "../keep";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
+import { useRoom } from "../useRoom";
 import { useSampleRoom } from "../useSampleRoom";
 import { AskPage } from "./AskPage";
 import { BigScreenPage } from "./BigScreenPage";
@@ -32,6 +34,9 @@ export function InApp({
     setAsking(code);
     setJustTyped(code !== null);
   };
+  // Someone asking in a real event sees its colors here too.
+  const asked = page === "/app/ask" ? asking : null;
+  usePaint(useEventColors(asked, useRoom(asked).room));
   return (
     <div className="window">
       <div className="app">

@@ -17,6 +17,7 @@ const codes = new Set(
 // too_many has its own lines on the page that can meet it, because it counts down.
 const FALLS_BACK = [
   "bad_browser",
+  "bad_colors",
   "bad_picture",
   "bad_title",
   "mic_done_today",

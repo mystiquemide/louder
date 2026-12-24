@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost, useStill } from "../clock";
+import { useEventColors, usePaint } from "../colors";
 import { useHosting } from "../hosting";
 import { useDark } from "../lights";
 import { Button } from "../parts/Button";
@@ -25,6 +26,8 @@ export function BigScreen({ code }: { code: string }) {
   const [still, moved] = useStill();
 
   const dark = useDark(code, room);
+  // The event's colors, whatever this person likes on their own screens.
+  usePaint(useEventColors(code, room));
   useEffect(() => {
     document.documentElement.classList.toggle("night", dark);
     return () => document.documentElement.classList.remove("night");

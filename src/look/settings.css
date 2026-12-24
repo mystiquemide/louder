@@ -16,7 +16,7 @@
   border: 0;
   background: var(--snow);
   color: var(--ink);
-  --focus: var(--cobalt);
+  --focus: var(--mark);
   font: 1.125rem/1.6 var(--body);
   overflow: auto;
   overscroll-behavior: contain;
