@@ -6,6 +6,7 @@ import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { momentOf } from "../parts/moment";
 import { Page } from "../parts/Page";
+import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
 import { useTurn } from "../useTurn";
 import { WORDS } from "../words";
@@ -90,6 +91,7 @@ function InRoom({
   const { is, room, already } = useRoom(code);
   const turn = useTurn(is === "open" ? room : undefined);
   const lost = useLost();
+  const [size] = useTextSize();
   const slow = useAfter(3, is === "loading");
 
   // The room from last time is over, so back to the four letters.
@@ -164,6 +166,6 @@ function InRoom({
     );
   }
   return (
-    <Page now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "page")} />
+    <Page now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "page", size)} />
   );
 }

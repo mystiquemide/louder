@@ -112,7 +112,7 @@ textarea {
   color: var(--ink);
 }
 :focus-visible {
-  outline: var(--ring, 3px) solid var(--cobalt);
+  outline: var(--ring, 3px) solid var(--focus, var(--cobalt));
   outline-offset: 3px;
 }
 .unseen {

@@ -29,6 +29,26 @@
   width: 1.625rem;
   height: 1.625rem;
 }
+.screen .gear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.375rem -0.375rem -0.375rem auto;
+  border-radius: 50%;
+  background: rgb(20 39 90 / 0.08);
+}
+.screen:is(.cobalt, .pine) .gear {
+  background: rgb(255 255 255 / 0.16);
+}
+.screen .gear svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.screen .gear span {
+  display: none;
+}
 .screen h1 {
   overflow-wrap: anywhere;
 }
@@ -82,8 +102,8 @@
   background: #fff;
   color: var(--ink);
 }
-.screen:is(.cobalt, .pine) :focus-visible {
-  outline-color: #fff;
+.screen:is(.cobalt, .pine) {
+  --focus: #fff;
 }
 .peek {
   position: relative;

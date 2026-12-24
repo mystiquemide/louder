@@ -13,6 +13,7 @@ import { Qr } from "./Qr";
 import { onFloor, placeRow } from "./rows";
 import { SafePart } from "./SafePart";
 import { HolidaySwitch } from "./Season";
+import { Settings } from "./Settings";
 
 const PAGES: { href: string; name: string; icon: IconName; long: string; short: string }[] = [
   {
@@ -87,6 +88,7 @@ export function Sidebar({
         <InLine code={code} making={making} />
       </SafePart>
       <HolidaySwitch />
+      <Settings called={hasFloor(hand)} />
       <Link name="back-home" href="/" className="back" aria-label={WORDS.app.backToHome}>
         <Icon name="house" />
         <span>{WORDS.app.backToHome}</span>

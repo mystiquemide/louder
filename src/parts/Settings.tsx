@@ -1,0 +1,97 @@
+// Settings: one button, and a sheet that opens over the page. It comes in from the side,
+// or from the bottom on a phone. It never opens by itself.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import "../look/settings.css";
+import { useTextSize, type TextSize } from "../textSize";
+import { WORDS } from "../words";
+import { Icon } from "./Icon";
+import { Link } from "./Link";
+import { HolidaySwitch } from "./Season";
+import { SizePicker } from "./SizePicker";
+
+const { settings: words, app } = WORDS;
+
+export function Settings({
+  called,
+  usually,
+}: {
+  /** It's this person's turn, so nothing gets in their way. */
+  called: boolean;
+  /** The text size here until they pick one. */
+  usually?: TextSize;
+}) {
+  const [open, setOpen] = useState(false);
+  const [was, setWas] = useState(called);
+  if (called !== was) {
+    setWas(called);
+    if (called) setOpen(false);
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="gear"
+        data-button="settings"
+        aria-label={words.title}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="gear" />
+        <span>{words.title}</span>
+        <span>{words.title}</span>
+      </button>
+      {open && <Sheet usually={usually} close={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function Sheet({ usually, close }: { usually?: TextSize; close: () => void }) {
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [size, pickSize] = useTextSize(usually);
+  // The browser keeps the keyboard inside it, closes it on Escape, and goes back to the button after.
+  useLayoutEffect(() => {
+    const dialog = sheet.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  useEffect(() => {
+    const dialog = sheet.current;
+    const closed = () => !dialog?.open && close();
+    dialog?.addEventListener("close", closed);
+    return () => dialog?.removeEventListener("close", closed);
+  }, [close]);
+  return (
+    <dialog
+      ref={sheet}
+      className="settings"
+      aria-label={words.title}
+      onClick={(event) => event.target === sheet.current && close()}
+    >
+      <div>
+        <header>
+          <h2>{words.title}</h2>
+          <button
+            type="button"
+            data-button="close-settings"
+            aria-label={words.close}
+            onClick={close}
+          >
+            <Icon name="x" />
+          </button>
+        </header>
+        <HolidaySwitch />
+        <section>
+          <h3>{WORDS.stage.textSize}</h3>
+          <SizePicker size={size} pick={pickSize} />
+        </section>
+        <section>
+          <h3>{words.help}</h3>
+          <Link name="settings-home" href="/" className="btn">
+            <Icon name="house" />
+            {app.backToHome}
+          </Link>
+        </section>
+      </div>
+    </dialog>
+  );
+}

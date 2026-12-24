@@ -1,6 +1,7 @@
 // The words, color and buttons for wherever someone is in their turn. The phone,
 // the sidebar page and the panel beside the big screen all draw the same moment.
 import type { ReactNode } from "react";
+import type { TextSize } from "../textSize";
 import type { Turn } from "../useTurn";
 import { linesFor, nth, WORDS, type Lines } from "../words";
 import { Button } from "./Button";
@@ -23,7 +24,7 @@ export type Moment = {
 /** Where it's drawn: a whole phone, a page beside the sidebar, or the panel beside the stage. */
 export type Where = "phone" | "page" | "panel";
 
-export function momentOf(turn: Turn, where: Where): Moment {
+export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
   const { phone, buttons, stage } = WORDS;
   const { view, hand, busy } = turn;
   const place = (hand?.place ?? 1) + 1;
@@ -142,7 +143,7 @@ export function momentOf(turn: Turn, where: Where): Moment {
             code={turn.room.code}
             sample={turn.room.kind === "sample"}
             mini={where === "phone"}
-            size={where === "phone" ? "large" : undefined}
+            size={size}
           />
         ),
         buttons: raise(),

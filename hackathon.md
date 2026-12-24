@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T21:19:10Z
+- **Last updated:** 2026-12-24T21:31:32Z
 
 ## Partner evidence
 
@@ -100,3 +100,9 @@ Tested in a real browser with the picture from buildbreak.sh, on its saved copy:
 What didn't work: stopping a new picture halfway used to lose the old one too. Now the old one comes back.
 Commits: "Take test pictures out", "Let hosts show their whole picture", "Save names sooner and keep dark rooms dark".
 Proof: `src/parts/Scene.tsx`, `src/pages/PictureSteps.tsx`, `convex/pictures.ts`, `tests/pictures.test.ts`, `src/pages/RunTheRoom.tsx`, `src/lights.ts`, `src/parts/NowCard.tsx`.
+
+### 2026-12-24 - 31a5494
+People can make Louder feel like theirs and find their way in. One Settings button, on computers and phones, holds the holiday look, the text size and the way home. It never opens by itself, and it closes the moment that person is called up.
+Tested in a real browser on the development address, by mouse, touch and keyboard, with a phone called up while Settings was open.
+Commits: "Add settings".
+Proof: `src/parts/Settings.tsx`, `src/textSize.ts`, `src/keep.ts`.

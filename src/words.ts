@@ -15,6 +15,7 @@ export const WORDS = {
   underHeadline:
     "Talk into your phone the way you normally would. Louder keeps your question on the big screen and lets the rest go.",
   holiday: "Holiday look",
+  settings: { title: "Settings", close: "Close settings", help: "Help" },
   codeToScan: "Code to scan",
   you: "You",
 

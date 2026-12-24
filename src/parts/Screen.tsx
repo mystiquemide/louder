@@ -12,6 +12,7 @@ export function Screen({
   now,
   tone = "plain",
   head,
+  corner,
   picture = false,
   own,
   buttons,
@@ -23,6 +24,8 @@ export function Screen({
   now?: string;
   tone?: Tone;
   head?: ReactNode;
+  /** Sits at the end of the top line, on every screen that has it. */
+  corner?: ReactNode;
   /** Shows the town, or the event's own picture at the top. */
   picture?: boolean;
   own?: Picture | null;
@@ -36,7 +39,12 @@ export function Screen({
           <Scene picture={own} />
         </div>
       )}
-      {head && <div className="head">{head}</div>}
+      {(head || corner) && (
+        <div className="head">
+          {head}
+          {corner}
+        </div>
+      )}
       {says && (
         <div aria-live="polite">
           <h1>{says.title}</h1>

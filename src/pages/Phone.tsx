@@ -4,10 +4,12 @@ import { Block, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Ended, NoEvent, Offline } from "../parts/Messages";
 import { momentOf } from "../parts/moment";
+import { Settings } from "../parts/Settings";
 import { Screen } from "../parts/Screen";
 import { useElsewhere, useWelcomeBack } from "../tab";
+import { useTextSize } from "../textSize";
 import { useRoom, type Room } from "../useRoom";
-import { useTurn } from "../useTurn";
+import { hasFloor, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function Phone({ code }: { code: string }) {
@@ -38,11 +40,14 @@ function Loading() {
   );
 }
 
+/** Words on the little stage fill it until someone picks a size. */
+const USUALLY = "large";
 const WITH_A_TURN = ["waiting", "up", "opening", "talking", "picking"];
 
 function InRoom({ room }: { room: Room }) {
   const turn = useTurn(room);
   const lost = useLost();
+  const [size] = useTextSize(USUALLY);
   const back = useWelcomeBack();
   const [elsewhere, take] = useElsewhere(
     `louder.${room.code}`,
@@ -65,13 +70,14 @@ function InRoom({ room }: { room: Room }) {
     );
   }
 
-  const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone");
+  const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone", size);
   const inLine = turn.now === "line" || turn.now === "next";
   return (
     <Screen
       tone={tone}
       head={clock ?? head}
       buttons={buttons}
+      corner={!hasFloor(turn.hand) && <Settings called={false} usually={USUALLY} />}
       now={turn.refused ? "refused" : turn.now}
       own={turn.now === "name" && !turn.refused ? room.picture : null}
       says={back && inLine ? { title: WORDS.phone.back, line: `${says.title}.` } : says}
