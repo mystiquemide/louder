@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "../look/phone.css";
 import type { Lines } from "../words";
 import { Bones } from "./Bones";
-import { Town } from "./Season";
+import { Scene, type Picture } from "./Scene";
 
 export type Tone = "plain" | "ice" | "blue" | "pink" | "cobalt" | "pine";
 
@@ -13,6 +13,7 @@ export function Screen({
   tone = "plain",
   head,
   picture = false,
+  own,
   buttons,
   children,
 }: {
@@ -22,12 +23,19 @@ export function Screen({
   now?: string;
   tone?: Tone;
   head?: ReactNode;
+  /** Shows the town, or the event's own picture at the top. */
   picture?: boolean;
+  own?: Picture | null;
   buttons?: ReactNode;
   children?: ReactNode;
 }) {
   const inside = (
     <>
+      {own && (
+        <div className="peek">
+          <Scene picture={own} />
+        </div>
+      )}
       {head && <div className="head">{head}</div>}
       {says && (
         <div aria-live="polite">
@@ -36,9 +44,9 @@ export function Screen({
         </div>
       )}
       {children}
-      {picture && (
+      {picture && !own && (
         <div className="peek">
-          <Town />
+          <Scene />
         </div>
       )}
       <div className="thumb">{buttons}</div>

@@ -111,3 +111,16 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
     },
   };
 }
+
+/** The start of a real JPEG, padded to the size asked for. */
+export function jpeg(size = 100) {
+  const bytes = new Uint8Array(size);
+  bytes.set([0xff, 0xd8, 0xff]);
+  return bytes.buffer;
+}
+
+export const PICTURE = { big: jpeg(), small: jpeg(90), frame: { x: 50, y: 50, closer: 1 } };
+
+/** How many files are stored right now. */
+export const files = (t: Backend) =>
+  t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);

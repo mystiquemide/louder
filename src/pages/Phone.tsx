@@ -13,7 +13,7 @@ import { WORDS } from "../words";
 export function Phone({ code }: { code: string }) {
   const { is, room } = useRoom(code);
   if (is === "none") return <NoEvent />;
-  if (is === "over") return <Ended />;
+  if (is === "over") return <Ended picture={room.picture} />;
   return room ? <InRoom room={room} /> : <Loading />;
 }
 
@@ -73,6 +73,7 @@ function InRoom({ room }: { room: Room }) {
       head={clock ?? head}
       buttons={buttons}
       now={turn.refused ? "refused" : turn.now}
+      own={turn.now === "name" && !turn.refused ? room.picture : null}
       says={back && inLine ? { title: WORDS.phone.back, line: `${says.title}.` } : says}
     >
       {body}

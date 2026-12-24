@@ -7,7 +7,7 @@ import { SCALE, type TextSize } from "../textSize";
 import { WORDS, type Lines } from "../words";
 import { InviteBones, TalkBones } from "./Bones";
 import { Qr } from "./Qr";
-import { Town } from "./Season";
+import { Scene, type Picture } from "./Scene";
 import { Speech, Typing } from "./Speech";
 
 type Live = NonNullable<FunctionReturnType<typeof api.floor.stage>>;
@@ -21,6 +21,7 @@ export function Stage({
   sample = false,
   mine = false,
   dark = false,
+  picture,
   whole = false,
   mini = false,
   size = "medium",
@@ -32,6 +33,8 @@ export function Stage({
   /** The turn belongs to the person looking at this screen. */
   mine?: boolean;
   dark?: boolean;
+  /** The event's own. The words and the code move to the left half beside it. */
+  picture?: Picture | null;
   whole?: boolean;
   mini?: boolean;
   size?: TextSize;
@@ -40,6 +43,8 @@ export function Stage({
     ["stage", kind, dark && "dark", whole && "whole", mini && "mini"]
       .filter(Boolean)
       .join(" ");
+  const town = <Scene picture={picture} big dark={dark} />;
+  const beside = picture ? "open split" : "open";
   const style = { "--size": SCALE[size] } as CSSProperties;
   const one = ({ title, line }: Lines) => (
     <div className="one" role="status">
@@ -50,11 +55,11 @@ export function Stage({
 
   if (says || !view) {
     return (
-      <div className={look(says?.town === false ? "" : "open")} style={style} data-stage="message">
+      <div className={look(says?.town === false ? "" : says?.lines ? beside : "open")} style={style} data-stage="message">
         {says?.lines && one(says.lines)}
         {says?.coming === "invite" && <InviteBones />}
         {says?.coming === "talk" && <TalkBones />}
-        {says?.town !== false && <Town dark={dark} />}
+        {says?.town !== false && town}
       </div>
     );
   }
@@ -66,7 +71,7 @@ export function Stage({
   switch (view.stage) {
     case "empty":
       return (
-        <div className={look("open")} style={style} data-stage="empty">
+        <div className={look(beside)} style={style} data-stage="empty">
           <div className="invite">
             <div>
               <h2>{WORDS.stage.gotAQuestion}</h2>
@@ -77,7 +82,7 @@ export function Stage({
             </div>
             <Qr code={code} />
           </div>
-          <Town dark={dark} />
+          {town}
         </div>
       );
     case "waiting":
@@ -102,7 +107,7 @@ export function Stage({
     case "cleared":
       return (
         <div className={look("open")} style={style} data-stage="cleared">
-          <Town dark={dark} />
+          {town}
         </div>
       );
     case "talking":

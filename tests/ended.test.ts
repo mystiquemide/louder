@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { makeRoom, refusal, SECOND, startBackend, until, wait, type Backend } from "./helpers";
+import { browser, makeRoom, PICTURE, refusal, SECOND, startBackend, until, wait, type Backend } from "./helpers";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -87,6 +87,9 @@ test("every change to an ended room still says no_room", async () => {
     () => t.mutation(api.words.same, { ...me, step: 1, leaveLine: false }),
     () => t.mutation(api.rooms.rename, { ...host, title: "Late" }),
     () => t.mutation(api.rooms.setLights, { ...host, dark: true }),
+    () => t.mutation(api.pictures.add, { ...host, browser: browser("host"), ...PICTURE }),
+    () => t.mutation(api.pictures.move, { ...host, frame: PICTURE.frame }),
+    () => t.mutation(api.pictures.remove, host),
     () => t.mutation(api.names.save, { ...host, names: [] }),
     () => t.action(api.mic.getPass, me),
   ]) {

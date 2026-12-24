@@ -91,6 +91,10 @@
   border-radius: 1.375rem;
   overflow: hidden;
 }
+/* The event's own picture comes first, and leaves room for the name box */
+.peek:first-child {
+  height: min(11.875rem, 24vh);
+}
 .screen:is(.cobalt, .pine) .ring circle + circle {
   stroke: #fff;
 }

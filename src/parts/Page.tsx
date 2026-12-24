@@ -1,15 +1,18 @@
 // A page beside the sidebar: a title, a line, something to fill in, and the buttons.
 import type { Moment } from "./moment";
-import { Town } from "./Season";
+import { Scene, type Picture } from "./Scene";
 
 export function Page({
   now,
   moment: { says, clock, head, body, buttons },
   picture = false,
+  own,
 }: {
   now: string;
   moment: Moment;
+  /** Shows the town, or the event's own picture. */
   picture?: boolean;
+  own?: Picture | null;
 }) {
   return (
     <main className="app-main ask" data-now={now}>
@@ -22,7 +25,7 @@ export function Page({
       <div className="page-buttons">{buttons}</div>
       {picture && (
         <div className="peek">
-          <Town />
+          <Scene picture={own} big />
         </div>
       )}
     </main>

@@ -3,6 +3,7 @@ import { go } from "../path";
 import { WORDS } from "../words";
 import { Button } from "./Button";
 import { Link } from "./Link";
+import type { Picture } from "./Scene";
 import { Screen } from "./Screen";
 
 export function NothingHere() {
@@ -40,12 +41,13 @@ export function NoEvent() {
   );
 }
 
-export function Ended() {
+export function Ended({ picture }: { picture: Picture | null }) {
   return (
     <Screen
       tone="ice"
       says={WORDS.phone.ended}
       picture
+      own={picture}
       buttons={
         <Button name="watch-sample" main onClick={() => go("/app")}>
           {WORDS.buttons.watchTheSample}

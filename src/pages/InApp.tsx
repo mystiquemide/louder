@@ -14,10 +14,13 @@ import { RunTheRoom } from "./RunTheRoom";
 export function InApp({
   page,
   link,
+  picture = false,
 }: {
   page: "/app" | "/app/ask" | "/app/room" | "/app/new";
   /** The code in a host link. */
   link?: string;
+  /** Changing the event's picture. */
+  picture?: boolean;
 }) {
   const hosting = useHosting();
   const sample = useSampleRoom(page === "/app");
@@ -50,7 +53,7 @@ export function InApp({
           ) : page === "/app/new" ? (
             <NewEvent />
           ) : page === "/app/room" ? (
-            <RunTheRoom link={link} />
+            <RunTheRoom link={link} changing={picture} />
           ) : (
             <AskPage code={asking} justTyped={justTyped} setCode={ask} />
           )}

@@ -3,6 +3,7 @@ import { useAction, useMutation } from "convex/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
+import { useAfter } from "../clock";
 import { openDraft, useDraft, type Draft } from "../draft";
 import { host, hostLink, type Hosting } from "../hosting";
 import { browserId } from "../keep";
@@ -14,7 +15,9 @@ import { NameBoxes } from "../parts/NameBoxes";
 import { OpenScreen } from "../parts/OpenScreen";
 import { Page } from "../parts/Page";
 import { readRefusal } from "../refusal";
+import { useRoom } from "../useRoom";
 import { linesFor, WORDS } from "../words";
+import { PictureSteps } from "./PictureSteps";
 
 const { newEvent, buttons } = WORDS;
 const MOST_IN_TITLE = 80;
@@ -67,7 +70,7 @@ function Steps({ id, step }: { id: string; step: string }) {
       change({ made });
       const { code, hostKey } = made;
       change({ names: await saveNames({ code, hostKey, names: typed }) });
-      next("ready");
+      next("picture");
     } catch (thrown) {
       setRefused(readRefusal(thrown).code);
     } finally {
@@ -76,6 +79,9 @@ function Steps({ id, step }: { id: string; step: string }) {
   };
 
   if (refused) return <Refused code={refused} />;
+  if (step === "picture" && draft.made) {
+    return <PictureStep event={draft.made} onDone={() => next("ready")} />;
+  }
   if (step === "ready" && draft.made) return <Ready event={draft.made} />;
   if (step === "page") {
     return (
@@ -303,6 +309,31 @@ function Names({
           <Button name="next" main onClick={onDone}>
             {buttons.next}
           </Button>
+        ),
+      }}
+    />
+  );
+}
+
+function PictureStep({ event, onDone }: { event: Hosting; onDone: () => void }) {
+  const { is, room } = useRoom(event.code);
+  const slow = useAfter(3, is === "loading");
+  const gone = is === "none" || is === "over";
+  useLayoutEffect(() => {
+    if (gone) goInstead("/app/room");
+  }, [gone]);
+  if (is === "open") return <PictureSteps event={event} picture={room.picture} onDone={onDone} />;
+  return (
+    <Page
+      now="loading"
+      moment={{
+        says: slow ? WORDS.loading : WORDS.picture.add,
+        body: !slow && (
+          <div className="choices">
+            <Bones quiet>
+              <Block height="13rem" />
+            </Bones>
+          </div>
         ),
       }}
     />

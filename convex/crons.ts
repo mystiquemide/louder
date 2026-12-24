@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
+import { deleteFiles } from "./pictures";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Rows deleted in one go. What's left goes in the next batch, straight after. */
@@ -32,6 +33,7 @@ export const deleteOld = internalMutation({
     for (const room of rooms) {
       left -= await emptyRoom(ctx, room._id, left);
       if (left <= 0) break;
+      await deleteFiles(ctx, room.picture);
       // The room goes last, so a half-emptied one is found again.
       await ctx.db.delete("rooms", room._id);
       left--;

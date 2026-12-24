@@ -103,6 +103,7 @@ function InRoom({
       <Page
         now="over"
         picture
+        own={room.picture}
         moment={{
           says: WORDS.phone.ended,
           buttons: (

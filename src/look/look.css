@@ -455,3 +455,46 @@ textarea::placeholder {
     animation: none !important;
   }
 }
+
+/* The event's own picture. Every screen frames the whole one from the same three numbers. */
+.own-scene,
+.own-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bone);
+}
+.own-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(1.5rem + var(--bottom, 0px));
+  max-width: min(27.5rem, 100vw - 2.25rem);
+  padding: 0.875rem 1.5rem;
+  translate: -50%;
+  border-radius: 1.5rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.35;
+  animation: toast 0.25s;
+}
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@media (max-width: 760px) {
+  .toast {
+    width: max-content;
+    bottom: calc(6.5rem + var(--bottom, 0px));
+  }
+}

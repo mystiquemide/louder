@@ -14,6 +14,7 @@ import type * as limits from "../limits.js";
 import type * as line from "../line.js";
 import type * as mic from "../mic.js";
 import type * as names from "../names.js";
+import type * as pictures from "../pictures.js";
 import type * as question from "../question.js";
 import type * as rooms from "../rooms.js";
 import type * as words from "../words.js";
@@ -31,6 +32,7 @@ declare const fullApi: ApiFromModules<{
   line: typeof line;
   mic: typeof mic;
   names: typeof names;
+  pictures: typeof pictures;
   question: typeof question;
   rooms: typeof rooms;
   words: typeof words;

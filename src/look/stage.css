@@ -257,6 +257,71 @@
   background: var(--bone);
   color: transparent;
 }
+/* With the event's own picture: words on the left half in a solid color, the picture on the right */
+.stage.open.split {
+  background: var(--snow);
+}
+.stage.open.split.dark {
+  background: var(--night);
+}
+.split > :is(.own-scene, .town) {
+  left: 50%;
+  width: 50%;
+}
+.split > :is(.invite, .one) {
+  width: 50%;
+  align-self: center;
+  align-content: center;
+  padding: calc(var(--c) * 4) calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 5.2);
+}
+.stage.split .invite {
+  grid-template-columns: calc(var(--c) * 19) auto;
+  justify-content: start;
+  align-items: center;
+  gap: calc(var(--c) * 2) calc(var(--c) * 2.4);
+}
+.split .invite > div {
+  display: contents;
+}
+.split .invite :is(h2, p) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.split .invite h2 {
+  font-size: calc(var(--c) * 6.2 * var(--ki) * var(--size));
+}
+.split .invite p {
+  font-size: calc(var(--c) * 2.8 * var(--ki) * max(0.9, var(--size)));
+}
+.split .invite strong {
+  grid-area: 3/2;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: calc(var(--c) * 6.8);
+  letter-spacing: 0.05em;
+}
+.split .qr {
+  grid-area: 3/1;
+}
+.stage.open.split .one {
+  align-self: center;
+  font-size: calc(var(--c) * 6.2 * var(--ki) * var(--size));
+}
+/* A screen that stands up has the picture under the words */
+@container stage (max-aspect-ratio: 1) {
+  .split > :is(.own-scene, .town) {
+    inset: 50% 0 0;
+    width: 100%;
+    height: 50%;
+  }
+  .split > :is(.invite, .one) {
+    width: 100%;
+    height: 50%;
+    align-self: start !important;
+  }
+}
 .qr {
   width: 100%;
   height: auto;

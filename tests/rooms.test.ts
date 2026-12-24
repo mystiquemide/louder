@@ -25,6 +25,7 @@ test("a sample room lasts an hour and a real one lasts a day", async () => {
     kind: "real",
     names: [],
     dark: false,
+    picture: null,
     expiresAt: Date.now() + 24 * HOUR,
   });
 

@@ -15,12 +15,15 @@ import { NowCard } from "../parts/NowCard";
 import { OpenScreen } from "../parts/OpenScreen";
 import { Page } from "../parts/Page";
 import { placeRow } from "../parts/rows";
+import { Scene, type Picture } from "../parts/Scene";
+import { Toast } from "../parts/Toast";
 import { useRoom, type Room } from "../useRoom";
 import { WORDS, type Lines } from "../words";
+import { PictureSteps } from "./PictureSteps";
 
 const { room: words, buttons } = WORDS;
 
-export function RunTheRoom({ link }: { link?: string }) {
+export function RunTheRoom({ link, changing }: { link?: string; changing: boolean }) {
   const keyInLink = useHash();
   const hosting = useHosting();
   const code = link ?? hosting?.code ?? null;
@@ -49,20 +52,42 @@ export function RunTheRoom({ link }: { link?: string }) {
     return <Instead now="none" says={WORDS.nothingHere} start={buttons.startAnEvent} />;
   }
   if (is === "over") {
-    return <Instead now="over" says={words.ended} start={buttons.startANewEvent} />;
+    return (
+      <Instead now="over" says={words.ended} start={buttons.startANewEvent} own={room.picture} />
+    );
   }
-  if (lost) return <Page now="offline" moment={{ says: words.offline }} />;
+  // Someone adding a picture has a message of their own for this.
+  if (lost && !changing) return <Page now="offline" moment={{ says: words.offline }} />;
   if (is === "loading" || (hostKey && isHost === undefined)) return <Loading />;
-  if (!hostKey || !isHost) return <Instead now="not-host" says={words.notHost} />;
-  return <Controls room={room} event={{ code: room.code, hostKey }} />;
+  if (!hostKey || !isHost) {
+    return <Instead now="not-host" says={words.notHost} own={room.picture} />;
+  }
+  const event = { code: room.code, hostKey };
+  if (changing) {
+    return (
+      <PictureSteps event={event} picture={room.picture} fromRoom onDone={() => go("/app/room")} />
+    );
+  }
+  return <Controls room={room} event={event} />;
 }
 
 /** Why there are no controls, and where to go from here. */
-function Instead({ now, says, start }: { now: string; says: Lines; start?: string }) {
+function Instead({
+  now,
+  says,
+  start,
+  own,
+}: {
+  now: string;
+  says: Lines;
+  start?: string;
+  own?: Picture | null;
+}) {
   return (
     <Page
       now={now}
       picture
+      own={own}
       moment={{
         says,
         buttons: start ? (
@@ -113,8 +138,43 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
           <h2>{words.names}</h2>
           <FixNames names={room.names} event={event} />
         </section>
+        <Looks picture={room.picture} event={event} />
       </div>
     </main>
+  );
+}
+
+/** The event's picture, or the town while it hasn't got one. */
+function Looks({ picture, event }: { picture: Picture | null; event: Hosting }) {
+  const remove = useMutation(api.pictures.remove);
+  const [removed, setRemoved] = useState(false);
+  return (
+    <section className="box wide" data-part="looks">
+      <h2>{WORDS.picture.looks}</h2>
+      <div className="shape wide">
+        <Scene picture={picture} />
+      </div>
+      <div className="now-buttons">
+        <Button name="change-picture" icon="image" onClick={() => go("/app/room/picture")}>
+          {picture ? buttons.changePicture : buttons.addPicture}
+        </Button>
+        {picture && (
+          <Button
+            name="remove-picture"
+            icon="trash"
+            onClick={() =>
+              void remove(event).then(
+                () => setRemoved(true),
+                () => {},
+              )
+            }
+          >
+            {buttons.remove}
+          </Button>
+        )}
+      </div>
+      {removed && <Toast says={WORDS.picture.removed} gone={() => setRemoved(false)} />}
+    </section>
   );
 }
 

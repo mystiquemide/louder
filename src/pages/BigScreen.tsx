@@ -42,6 +42,7 @@ export function BigScreen({ code }: { code: string }) {
         says={says}
         sample={room?.kind === "sample"}
         dark={room?.dark}
+        picture={room?.picture}
         size={size}
         whole
       />

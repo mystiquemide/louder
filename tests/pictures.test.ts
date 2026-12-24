@@ -1,0 +1,121 @@
+// @vitest-environment edge-runtime
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import { browser, files, jpeg, makeRoom, PICTURE, refusal, SECOND, startBackend } from "./helpers";
+
+const DAY = 24 * 3600 * SECOND;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime("2026-12-24T12:00:00Z");
+});
+afterEach(() => vi.useRealTimers());
+
+async function event(t = startBackend()) {
+  const { code, hostKey } = await makeRoom(t, "real");
+  const host = { code, hostKey };
+  return {
+    t,
+    code,
+    host,
+    add: (changes: Partial<typeof PICTURE> & { browser?: string; hostKey?: string } = {}) =>
+      t.mutation(api.pictures.add, { ...host, browser: browser("host"), ...PICTURE, ...changes }),
+    picture: async () => (await t.query(api.rooms.open, { code }))?.picture,
+  };
+}
+
+test("a picture goes on the event in both sizes, and a new one deletes the old files", async () => {
+  const { t, add, picture } = await event();
+  expect(await picture()).toBeNull();
+  await add({ frame: { x: 10, y: 90, closer: 2.5 } });
+  const first = await picture();
+  expect(first?.frame).toEqual({ x: 10, y: 90, closer: 2.5 });
+  expect(first?.big).not.toBe(first?.small);
+  expect(await files(t)).toBe(2);
+  await add({ big: jpeg(200) });
+  expect((await picture())?.big).not.toBe(first?.big);
+  expect(await files(t)).toBe(2);
+});
+
+test("moving a picture changes no file and isn't counted", async () => {
+  const { t, host, add, picture } = await event();
+  await add();
+  const before = await picture();
+  const frame = { x: 0, y: 100, closer: 3 };
+  for (let i = 0; i < 10; i++) await t.mutation(api.pictures.move, { ...host, frame });
+  expect(await picture()).toEqual({ ...before, frame });
+  for (let i = 0; i < 4; i++) await add();
+  expect((await refusal(add())).code).toBe("no_more_pictures");
+});
+
+test("removing takes the files too, and one that was stopped only takes itself", async () => {
+  const { t, host, add, picture } = await event();
+  const stopped = await add();
+  await add();
+  await t.mutation(api.pictures.remove, { ...host, only: stopped });
+  expect(await picture()).not.toBeNull();
+  await t.mutation(api.pictures.remove, host);
+  expect(await picture()).toBeNull();
+  expect(await files(t)).toBe(0);
+  await t.mutation(api.pictures.remove, host);
+});
+
+test("nobody without the host key can add, move or remove one", async () => {
+  const { t, code, add, picture } = await event();
+  await add();
+  const before = await picture();
+  const guess = { code, hostKey: "0".repeat(64) };
+  const tries = [
+    add(guess),
+    t.mutation(api.pictures.move, { ...guess, frame: PICTURE.frame }),
+    t.mutation(api.pictures.remove, guess),
+  ];
+  for (const one of tries) expect((await refusal(one)).code).toBe("not_host");
+  expect(await picture()).toEqual(before);
+});
+
+test("too big, not a JPEG, or a frame out of range is refused and leaves nothing behind", async () => {
+  const { t, add, picture } = await event();
+  const text = new TextEncoder().encode("hello").buffer as ArrayBuffer;
+  const wrong = [
+    { big: jpeg(400_001) },
+    { small: jpeg(120_001) },
+    { big: text },
+    { small: new ArrayBuffer(0) },
+    { frame: { x: -1, y: 50, closer: 1 } },
+    { frame: { x: 50, y: 101, closer: 1 } },
+    { frame: { x: 50, y: 50, closer: 0.5 } },
+    { frame: { x: NaN, y: 50, closer: 1 } },
+  ];
+  for (const changes of wrong) expect((await refusal(add(changes))).code).toBe("bad_picture");
+  expect(await picture()).toBeNull();
+  expect(await files(t)).toBe(0);
+  await add({ big: jpeg(400_000), small: jpeg(120_000) });
+});
+
+test("5 pictures a day from one browser, a refused one isn't counted, and midnight UTC starts over", async () => {
+  const { t, add } = await event();
+  for (let i = 0; i < 5; i++) {
+    await add();
+    await refusal(add({ big: new ArrayBuffer(1) }));
+  }
+  expect(await refusal(add())).toEqual({ code: "no_more_pictures", seconds: 12 * 3600 });
+  expect(await files(t)).toBe(2);
+  await add({ browser: browser("someone else") });
+  vi.setSystemTime("2026-12-25T00:00:00Z");
+  await add();
+});
+
+test("60 pictures a day in all", async () => {
+  const { add } = await event();
+  for (let i = 0; i < 60; i++) await add({ browser: browser(`host ${i % 12}`) });
+  expect((await refusal(add({ browser: browser("one more") }))).code).toBe("no_more_pictures");
+});
+
+test("the clean-up deletes the files with the event", async () => {
+  const { t, add } = await event();
+  await add();
+  vi.setSystemTime(Date.now() + DAY);
+  await t.mutation(internal.crons.deleteOld, {});
+  expect(await files(t)).toBe(0);
+});

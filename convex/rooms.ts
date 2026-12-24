@@ -8,6 +8,8 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { fail, limitEvents, limitSampleRooms } from "./limits";
+import { showPicture } from "./pictures";
+import { frame } from "./schema";
 
 const HOUR = 60 * 60 * 1000;
 // Consonants can't spell much, and L looks like a 1.
@@ -93,6 +95,7 @@ export const open = query({
       kind: v.union(v.literal("sample"), v.literal("real")),
       names: v.array(v.string()),
       dark: v.boolean(),
+      picture: v.union(v.object({ big: v.string(), small: v.string(), frame }), v.null()),
       expiresAt: v.number(),
     }),
     v.null(),
@@ -101,7 +104,8 @@ export const open = query({
     const room = await roomByCode(ctx, args.code);
     if (!room) return null;
     const { code, title, kind, names, dark = false, expiresAt } = room;
-    return { code, title, kind, names, dark, expiresAt };
+    const picture = await showPicture(ctx, room.picture);
+    return { code, title, kind, names, dark, picture, expiresAt };
   },
 });
 
