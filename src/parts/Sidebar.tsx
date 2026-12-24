@@ -50,11 +50,14 @@ const PAGES: { href: string; name: string; icon: IconName; long: string; short: 
 
 export function Sidebar({
   here,
+  colors,
   code,
   making,
   leaveRoom,
 }: {
   here: string;
+  /** The event's, when someone is asking in one. */
+  colors?: string;
   code: string | null;
   /** The room is on its way. */
   making: boolean;
@@ -92,6 +95,7 @@ export function Sidebar({
       <HolidaySwitch />
       <Settings
         called={hasFloor(hand)}
+        event={colors}
         showHow={
           busy
             ? undefined

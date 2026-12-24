@@ -1,6 +1,6 @@
 // What someone's phone opens after scanning, at /r/CODE.
 import { useAfter, useLost } from "../clock";
-import { useEventColors, usePaint } from "../colors";
+import { useEventColors, useMyColors, usePaint } from "../colors";
 import { keep, useKept } from "../keep";
 import { Block, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
@@ -16,7 +16,8 @@ import { WORDS } from "../words";
 
 export function Phone({ code }: { code: string }) {
   const { is, room } = useRoom(code);
-  usePaint(useEventColors(code, room));
+  const event = useEventColors(code, room);
+  usePaint(useMyColors() ?? event);
   if (is === "none") return <NoEvent />;
   if (is === "over") return <Ended picture={room.picture} />;
   return room ? <InRoom room={room} /> : <Loading />;
@@ -80,6 +81,7 @@ function InRoom({ room }: { room: Room }) {
     <Settings
       called={false}
       usually={USUALLY}
+      event={turn.room.colors}
       showHow={free ? () => keep(GUIDE, String(Date.now())) : undefined}
     />
   );

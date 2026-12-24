@@ -23,6 +23,9 @@ export const WORDS = {
   },
 
   colors: {
+    title: "Colors",
+    justYou: "Just for you, on this device.",
+    backToBlue: "Back to Louder blue",
     event: "Event colors",
     shown: "These show on the big screen and everyone’s phone.",
     choose: "Color sets",

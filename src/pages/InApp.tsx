@@ -1,7 +1,7 @@
 // The app: the sidebar, and whichever page is open beside it.
 import { useState } from "react";
 import "../look/app.css";
-import { useEventColors, usePaint } from "../colors";
+import { useEventColors, useMyColors, usePaint } from "../colors";
 import { useHosting } from "../hosting";
 import { keep, recall } from "../keep";
 import { SafePart } from "../parts/SafePart";
@@ -36,13 +36,15 @@ export function InApp({
   };
   // Someone asking in a real event sees its colors here too.
   const asked = page === "/app/ask" ? asking : null;
-  usePaint(useEventColors(asked, useRoom(asked).room));
+  const event = useEventColors(asked, useRoom(asked).room) ?? undefined;
+  usePaint(useMyColors() ?? event ?? null);
   return (
     <div className="window">
       <div className="app">
         <SafePart small>
           <Sidebar
             here={page}
+            colors={event}
             code={
               page === "/app/room" || page === "/app/new"
                 ? (hosting?.code ?? null)

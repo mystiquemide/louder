@@ -2,7 +2,7 @@
 // look.css starts with, so it needs no painting.
 import { useEffect, useLayoutEffect } from "react";
 import type { SetName } from "../convex/colors";
-import { keep, recall } from "./keep";
+import { keep, recall, useKept } from "./keep";
 
 type Set = {
   main: string;
@@ -149,6 +149,7 @@ export function valuesFor(set: Set) {
     "--off": mix(ink, WHITE, 0.42),
     "--shade": `${ink}14`,
     "--night": night,
+    "--scrim": `${night}6b`,
     "--raise": raise,
     "--nmute": mix(night, WHITE, 0.76),
     "--blue": icons,
@@ -184,6 +185,18 @@ export function usePaint(colors: string | null) {
 export function setFor(colors: string | null): Set | null {
   return colors !== null && Object.hasOwn(COLORS, colors) ? COLORS[colors as SetName] : null;
 }
+
+const MINE = "colors";
+
+/** What this person picked for their own screens, or null. */
+export function useMyColors() {
+  const kept = useKept(MINE);
+  return setFor(kept) ? kept : null;
+}
+
+/** Picking what the event has anyway goes back to following the event. */
+export const pickMyColors = (colors: string, event: string) =>
+  keep(MINE, colors === event ? null : colors);
 
 const EVENT = "eventColors";
 

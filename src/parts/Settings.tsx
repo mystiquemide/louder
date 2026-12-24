@@ -2,6 +2,7 @@
 // or from the bottom on a phone. It never opens by itself.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../look/settings.css";
+import { pickMyColors, useMyColors } from "../colors";
 import { useTextSize, type TextSize } from "../textSize";
 import { WORDS } from "../words";
 import { Button } from "./Button";
@@ -9,6 +10,7 @@ import { Icon } from "./Icon";
 import { Link } from "./Link";
 import { HolidaySwitch } from "./Season";
 import { SizePicker } from "./SizePicker";
+import { Swatches } from "./Swatches";
 
 const { settings: words, app } = WORDS;
 
@@ -16,6 +18,7 @@ export function Settings({
   called,
   usually,
   showHow,
+  event = "louder",
 }: {
   /** It's this person's turn, so nothing gets in their way. */
   called: boolean;
@@ -23,6 +26,8 @@ export function Settings({
   usually?: TextSize;
   /** Opens the guide again. Left out while there's nowhere to show it. */
   showHow?: () => void;
+  /** The colors here until they pick their own. */
+  event?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [was, setWas] = useState(called);
@@ -44,7 +49,9 @@ export function Settings({
         <span>{words.title}</span>
         <span>{words.title}</span>
       </button>
-      {open && <Sheet usually={usually} showHow={showHow} close={() => setOpen(false)} />}
+      {open && (
+        <Sheet usually={usually} showHow={showHow} event={event} close={() => setOpen(false)} />
+      )}
     </>
   );
 }
@@ -52,14 +59,18 @@ export function Settings({
 function Sheet({
   usually,
   showHow,
+  event,
   close,
 }: {
   usually?: TextSize;
   showHow?: () => void;
+  event: string;
   close: () => void;
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [size, pickSize] = useTextSize(usually);
+  const colors = useMyColors() ?? event;
+  const pick = (colors: string) => pickMyColors(colors, event);
   // The browser keeps the keyboard inside it, closes it on Escape, and goes back to the button after.
   useLayoutEffect(() => {
     const dialog = sheet.current;
@@ -91,6 +102,16 @@ function Sheet({
             <Icon name="x" />
           </button>
         </header>
+        <section>
+          <h3>{WORDS.colors.title}</h3>
+          <p>{WORDS.colors.justYou}</p>
+          <Swatches picked={colors} pick={pick} />
+          {colors !== "louder" && (
+            <Button name="back-to-blue" onClick={() => pick("louder")}>
+              {WORDS.colors.backToBlue}
+            </Button>
+          )}
+        </section>
         <HolidaySwitch />
         <section>
           <h3>{WORDS.stage.textSize}</h3>
