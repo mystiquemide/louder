@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as floor from "../floor.js";
 import type * as limits from "../limits.js";
 import type * as line from "../line.js";
 import type * as rooms from "../rooms.js";
@@ -20,6 +21,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  floor: typeof floor;
   limits: typeof limits;
   line: typeof line;
   rooms: typeof rooms;

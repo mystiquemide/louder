@@ -2,6 +2,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
+import { fillFloor, moveOn } from "./floor";
 import { checkBrowser, findRoom, tidy } from "./rooms";
 import schema from "./schema";
 
@@ -27,18 +28,21 @@ export const raise = mutation({
     } else if (!isInPlay(mine)) {
       await ctx.db.patch("hands", mine._id, raised);
     }
+    await fillFloor(ctx, room);
     return null;
   },
 });
 
-/** Leaves the line. */
+/** Leaves the line, or gives up the floor before talking. */
 export const lower = mutation({
   args: { code: v.string(), browser: v.string() },
   returns: v.null(),
   handler: async (ctx, { code, browser }) => {
     const room = await findRoom(ctx, code);
     const mine = await findHand(ctx, room._id, browser);
-    if (mine?.state === "waiting") await ctx.db.delete("hands", mine._id);
+    if (!mine || !["waiting", "up", "opening"].includes(mine.state)) return null;
+    await ctx.db.delete("hands", mine._id);
+    if (mine.state !== "waiting") await moveOn(ctx, room, "missed");
     return null;
   },
 });
