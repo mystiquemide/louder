@@ -149,4 +149,21 @@
   .peek {
     height: 34vh;
   }
+  .peek:first-child {
+    height: 18vh;
+  }
+}
+/* With the keyboard up, the name box and its button come before the picture */
+@media (max-height: 480px) {
+  .screen:has(input:focus) .peek:first-child {
+    display: none;
+  }
+  .screen input {
+    scroll-margin-block: 1rem 6rem;
+  }
+}
+@media (max-height: 240px) {
+  .screen:has(input:focus) h1 + p {
+    display: none;
+  }
 }

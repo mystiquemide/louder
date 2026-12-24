@@ -114,10 +114,10 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
       <div className="heading">
         <h1>{room.title}</h1>
         {view.stage !== "empty" && (
-          <>
+          <div>
             <OpenScreen code={code} />
             <Lights dark={room.dark} event={event} />
-          </>
+          </div>
         )}
       </div>
       <div className="run">
