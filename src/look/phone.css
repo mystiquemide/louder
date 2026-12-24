@@ -25,8 +25,18 @@
   font-size: 15px;
   font-weight: 600;
 }
+.screen .head > svg:not(.ring) {
+  width: 26px;
+  height: 26px;
+}
 .screen h1 {
   overflow-wrap: anywhere;
+}
+.screen h1 + p {
+  margin-top: 10px;
+}
+.place {
+  font: 400 clamp(110px, 38vw, 170px) / 0.95 var(--disp);
 }
 .screen .thumb {
   display: grid;
@@ -76,4 +86,15 @@
   height: 230px;
   border-radius: 22px;
   overflow: hidden;
+}
+.screen:is(.cobalt, .pine) .ring circle + circle {
+  stroke: #fff;
+}
+@media (min-width: 761px) {
+  .screen {
+    align-content: center;
+  }
+  .screen > div {
+    min-height: 580px;
+  }
 }

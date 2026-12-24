@@ -1,0 +1,67 @@
+// Decides which screen a phone shows, from what the room and this person are doing.
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../convex/_generated/api";
+import type { View } from "./parts/Stage";
+
+export type Hand = FunctionReturnType<typeof api.line.mine>;
+
+export type Now =
+  | "name"
+  | "line"
+  | "next"
+  | "up"
+  | "typing"
+  | "listening"
+  | "picking"
+  | "sees"
+  | "along"
+  | "question"
+  | "counted"
+  | "missed"
+  | "skipped"
+  | "cleared";
+
+export function whatNow({
+  hand,
+  view,
+  mine,
+  tapped,
+  named,
+  naming,
+  putAway,
+}: {
+  hand: Hand;
+  view: Pick<View, "stage">;
+  /** The question that's up is theirs. */
+  mine: boolean;
+  /** They tapped Same question for the one that's up. */
+  tapped: boolean;
+  /** This browser has been given a name before. */
+  named: boolean;
+  /** They asked to raise a hand and still have to say who they are. */
+  naming: boolean;
+  /** They've dealt with what this step had to show, or chose to read along. */
+  putAway: boolean;
+}): Now {
+  switch (hand?.state) {
+    case "up":
+      return "up";
+    case "opening":
+      return hand.using === "typed" ? "typing" : "up";
+    case "talking":
+      return "listening";
+    case "picking":
+      return "picking";
+  }
+  const waiting = hand?.state === "waiting";
+  if (mine && !waiting && !putAway) {
+    return view.stage === "cleared" ? "cleared" : "sees";
+  }
+  if (view.stage === "question" && !mine && !putAway && !naming) {
+    return tapped ? "counted" : "question";
+  }
+  if (waiting) return hand.place === 1 ? "next" : "line";
+  if (hand?.state === "missed" || hand?.state === "skipped") return hand.state;
+  const watching = view.stage !== "empty" && view.stage !== "cleared";
+  return watching && !naming && (named || putAway) ? "along" : "name";
+}

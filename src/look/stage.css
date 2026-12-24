@@ -28,6 +28,14 @@
 .stage.whole > * {
   --c: min(1cqw, 1.778cqh);
 }
+/* On a phone, for reading along */
+.stage.mini {
+  aspect-ratio: 4/5;
+  border-radius: 20px;
+}
+.stage.mini > * {
+  --c: 2.2cqi;
+}
 .stage.open {
   background: var(--sky);
 }

@@ -1,6 +1,7 @@
 // Picks the page for the address.
 import { BigScreen } from "./pages/BigScreen";
 import { Home } from "./pages/Home";
+import { Phone } from "./pages/Phone";
 import { NothingHere } from "./parts/Messages";
 import { SafePart } from "./parts/SafePart";
 import { usePath } from "./path";
@@ -17,5 +18,6 @@ function pageFor(path: string) {
   if (first === "r" && second && third === "stage") {
     return <BigScreen code={second.toUpperCase()} />;
   }
+  if (first === "r" && second && !third) return <Phone code={second.toUpperCase()} />;
   return <NothingHere />;
 }

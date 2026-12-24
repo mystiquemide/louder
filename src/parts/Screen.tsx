@@ -8,6 +8,7 @@ export type Tone = "plain" | "ice" | "blue" | "pink" | "cobalt" | "pine";
 
 export function Screen({
   says,
+  now,
   tone = "plain",
   head,
   picture = false,
@@ -15,6 +16,8 @@ export function Screen({
   children,
 }: {
   says: Lines;
+  /** Which screen this is, for scripts. */
+  now?: string;
   tone?: Tone;
   head?: ReactNode;
   picture?: boolean;
@@ -22,11 +25,13 @@ export function Screen({
   children?: ReactNode;
 }) {
   return (
-    <main className={`screen ${tone}`}>
+    <main className={`screen ${tone}`} data-now={now}>
       <div>
         {head && <div className="head">{head}</div>}
-        <h1>{says.title}</h1>
-        {says.line && <p>{says.line}</p>}
+        <div aria-live="polite">
+          <h1>{says.title}</h1>
+          {says.line && <p>{says.line}</p>}
+        </div>
         {children}
         {picture && (
           <div className="peek">

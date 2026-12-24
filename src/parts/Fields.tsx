@@ -1,0 +1,92 @@
+// What someone fills in or taps between the title and the buttons.
+import { useId } from "react";
+import { letters, MOST_IN_QUESTION, type Turn } from "../useTurn";
+import { WORDS } from "../words";
+
+export function NameField({ turn, onDone }: { turn: Turn; onDone: () => void }) {
+  const hint = useId();
+  const says = !turn.canRaise
+    ? WORDS.phone.longName
+    : turn.name.trim()
+      ? ""
+      : WORDS.phone.noName;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (turn.canRaise) onDone();
+      }}
+    >
+      <label>
+        <span className="unseen">{WORDS.phone.yourName}</span>
+        <input
+          data-field="name"
+          value={turn.name}
+          onChange={(event) => turn.setName(event.target.value)}
+          placeholder={WORDS.phone.exampleName}
+          autoComplete="given-name"
+          enterKeyHint="go"
+          aria-describedby={hint}
+        />
+      </label>
+      <p className="hint" id={hint} aria-live="polite">
+        {says}
+      </p>
+    </form>
+  );
+}
+
+export function QuestionField({ turn }: { turn: Turn }) {
+  const hint = useId();
+  const left = MOST_IN_QUESTION - letters(turn.text);
+  return (
+    <div>
+      <label>
+        <span className="unseen">{WORDS.phone.yourQuestion}</span>
+        <textarea
+          data-field="question"
+          rows={5}
+          autoFocus
+          value={turn.text}
+          onChange={(event) => turn.write(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (turn.canPutUp) turn.putUp();
+          }}
+          placeholder={WORDS.phone.exampleQuestion}
+          enterKeyHint="send"
+          aria-describedby={hint}
+        />
+      </label>
+      <p className="hint" id={hint} aria-live="polite">
+        {left < 0 ? WORDS.phone.longQuestion : WORDS.phone.lettersLeft(left)}
+      </p>
+    </div>
+  );
+}
+
+/** Their own sentences, with the one on the screen marked. */
+export function Picks({ turn }: { turn: Turn }) {
+  const bare = (text: string) => text.toLowerCase();
+  // The front of the picked one may be trimmed, so the ending has to match. The last one wins.
+  const up = turn.sentences.findLastIndex(
+    (one) => turn.question && bare(one).endsWith(bare(turn.question)),
+  );
+  return (
+    <div className="picks">
+      {turn.sentences.map((sentence, i) => (
+        <button
+          key={i}
+          type="button"
+          data-button={`line-${i}`}
+          aria-pressed={i === up}
+          disabled={turn.busy}
+          onClick={() => turn.choose(i)}
+        >
+          {sentence}
+        </button>
+      ))}
+    </div>
+  );
+}

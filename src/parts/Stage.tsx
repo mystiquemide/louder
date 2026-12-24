@@ -18,6 +18,7 @@ export function Stage({
   mine = false,
   dark = false,
   whole = false,
+  mini = false,
 }: {
   view?: View;
   code: string;
@@ -27,9 +28,10 @@ export function Stage({
   mine?: boolean;
   dark?: boolean;
   whole?: boolean;
+  mini?: boolean;
 }) {
   const look = (kind: string) =>
-    ["stage", kind, dark && "dark", whole && "whole"].filter(Boolean).join(" ");
+    ["stage", kind, dark && "dark", whole && "whole", mini && "mini"].filter(Boolean).join(" ");
   const one = ({ title, line }: Lines) => (
     <div className="one" role="status">
       {title}

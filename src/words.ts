@@ -40,7 +40,66 @@ export const WORDS = {
   },
 
   phone: {
+    joined: {
+      title: "You’re in",
+      line: "What should the screen call you? First name is plenty.",
+    },
+    yourName: "Your name",
+    exampleName: "Dana",
+    noName: "The screen says “Someone in the room”.",
+    longName: "Keep it under 20 letters so it fits the screen.",
+    inLine: (place: number) => ({
+      title: `You’re ${nth(place)} in line`,
+      line: "Keep this page open. We’ll tell you when you’re up.",
+    }),
+    next: { title: "You’re next", line: "Get your question ready." },
+    back: "Welcome back",
     up: "You’re up!",
+    tapToStart: "Tap to start.",
+    seconds: (left: number) => (left === 1 ? "1 second" : `${left} seconds`),
+    secondsLeft: (left: number) =>
+      left === 1 ? "1 second left" : `${left} seconds left`,
+    typing: "Type your question",
+    yourQuestion: "Your question",
+    exampleQuestion: "When does the bridge open again?",
+    lettersLeft: (left: number) => (left === 1 ? "1 letter left" : `${left} letters left`),
+    longQuestion: "Keep it under 280 letters so it fits the screen.",
+    listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
+    onScreen: "On the screen now",
+    roomSees: "Here’s what the room sees",
+    wrongLine: "Wrong line? Tap the right one.",
+    noQuestion: {
+      title: "No question in that one",
+      line: "Tap a line to leave it on the screen, or let the next person go.",
+    },
+    along: "Read along",
+    same: { title: "Same question?", line: "Tap and the screen counts you in." },
+    counted: "You’re counted in",
+    keptSpot: "Still have your own? You’ve kept your spot.",
+    missed: {
+      title: "We moved on to the next person",
+      line: "Raise your hand and you’re back in line.",
+    },
+    skipped: {
+      title: "The host moved to the next person",
+      line: "You can raise your hand again.",
+    },
+    cleared: {
+      title: "The host cleared the screen",
+      line: "You can raise your hand again.",
+    },
+    elsewhere: {
+      title: "You’re already in line",
+      line: "It’s open in another tab on this phone.",
+    },
+    lineFull: {
+      title: "The line’s full right now",
+      line: "Give it a minute and try again. Spots open up as people ask.",
+    },
+    ended: {
+      title: "This event has ended",
+      line: "The words from it are deleted. You can still try Louder on your own.",
+    },
   },
 
   loading: { title: "Still loading", line: "Slow Wi-Fi, maybe." },
@@ -61,7 +120,40 @@ export const WORDS = {
     reload: "Reload",
     goToLouder: "Go to Louder",
     watchTheSample: "Watch the sample",
+    raiseMyHand: "Raise my hand",
+    leaveTheLine: "Leave the line",
+    stayInLine: "Stay in line",
+    typeIt: "Type it",
+    putItUp: "Put it on the screen",
+    imDone: "I’m done",
+    looksGood: "Looks good",
+    askAnother: "Ask another",
+    askAgain: "Ask again",
+    skip: "Skip",
+    sameQuestion: "Same question",
+    readAlong: "Read along",
+    useThisOne: "Use this one",
   },
 };
 
 export type Lines = { title: string; line?: string };
+
+/**
+ * What to show for each no from the backend. Null means the screen just catches
+ * up. A code that isn't here shows the "broke" lines, never the code itself.
+ */
+const REFUSALS: Record<string, Lines | null> = {
+  no_room: WORDS.phone.ended,
+  not_your_turn: WORDS.phone.missed,
+  line_full: WORDS.phone.lineFull,
+  too_long: { title: WORDS.phone.longQuestion },
+  empty: null,
+  wrong_moment: null,
+  not_your_question: null,
+  no_sentence: null,
+  your_own_question: null,
+};
+
+export function linesFor(refusal: string) {
+  return Object.hasOwn(REFUSALS, refusal) ? REFUSALS[refusal] : WORDS.broke;
+}

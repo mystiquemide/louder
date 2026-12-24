@@ -39,3 +39,38 @@ export function NoEvent() {
     />
   );
 }
+
+export function Ended() {
+  return (
+    <Screen
+      tone="ice"
+      says={WORDS.phone.ended}
+      picture
+      buttons={
+        <Button name="watch-sample" main onClick={() => go("/app")}>
+          {WORDS.buttons.watchTheSample}
+        </Button>
+      }
+    />
+  );
+}
+
+/** The page comes back by itself. The button is for anyone who can't wait. */
+export function Offline() {
+  return (
+    <Screen
+      tone="ice"
+      says={WORDS.offline}
+      buttons={
+        <Button
+          name="try-again"
+          main
+          // Reloading with no internet would lose the page we have.
+          onClick={() => navigator.onLine && window.location.reload()}
+        >
+          {WORDS.buttons.tryAgain}
+        </Button>
+      }
+    />
+  );
+}
