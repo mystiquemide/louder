@@ -112,10 +112,50 @@ test("60 pictures a day in all", async () => {
   expect((await refusal(add({ browser: browser("one more") }))).code).toBe("no_more_pictures");
 });
 
-test("the clean-up deletes the files with the event", async () => {
-  const { t, add } = await event();
-  await add();
-  vi.setSystemTime(Date.now() + DAY);
-  await t.mutation(internal.crons.deleteOld, {});
+test("the name and the picture stay a week after the event, then go with the files", async () => {
+  const { t, code, host, add } = await event();
+  await add({ frame: { x: 20, y: 30, closer: 2 } });
+  const before = (await t.query(api.rooms.open, { code }))!;
+  const left = () => t.query(api.rooms.open, { code });
+  const cleanUp = () => t.mutation(internal.crons.deleteOld, {});
+  const shown = { ...before, names: [], dark: false, over: true };
+
+  vi.setSystemTime(before.expiresAt);
+  expect(await left()).toEqual(shown);
+  await cleanUp();
+  expect(await left()).toEqual(shown);
+  expect(await t.run((ctx) => ctx.db.query("rooms").collect())).toEqual([]);
+  const row = await t.run((ctx) => ctx.db.query("ended").first());
+  expect(Object.keys(row!).sort()).toEqual(["_creationTime", "_id", "code", "endedAt", "picture", "title"]);
+  expect(await t.query(api.rooms.isHost, host)).toBe(false);
+  expect((await refusal(add())).code).toBe("no_room");
+
+  vi.setSystemTime(before.expiresAt + 7 * DAY - 1);
+  await cleanUp();
+  expect(await left()).toEqual(shown);
+  expect(await files(t)).toBe(2);
+  vi.setSystemTime(before.expiresAt + 7 * DAY);
+  await cleanUp();
+  expect(await left()).toBeNull();
   expect(await files(t)).toBe(0);
+});
+
+test("a sample room leaves nothing behind", async () => {
+  const t = startBackend();
+  const { code } = await makeRoom(t, "sample");
+  vi.setSystemTime(Date.now() + 3600 * SECOND);
+  expect(await t.query(api.rooms.open, { code })).toBeNull();
+  await t.mutation(internal.crons.deleteOld, {});
+  expect(await t.run((ctx) => ctx.db.query("ended").collect())).toEqual([]);
+});
+
+test("a code isn't used again while its event is kept", async () => {
+  const t = startBackend();
+  const used = "BBBB";
+  await t.run((ctx) => ctx.db.insert("ended", { code: used, title: "Old", endedAt: Date.now() }));
+  const picks = [0, 0, 0, 0, 0.99, 0.99, 0.99, 0.99];
+  const random = vi.spyOn(Math, "random").mockImplementation(() => picks.shift() ?? 0.5);
+  const { code } = await t.mutation(api.rooms.createSample, { browser: browser("ana") });
+  random.mockRestore();
+  expect(code).toBe("ZZZZ");
 });

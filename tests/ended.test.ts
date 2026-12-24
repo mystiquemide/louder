@@ -21,7 +21,8 @@ const screens = (t: Backend, room: Room, who: string) =>
     t.query(api.words.tappedSame, room.as(who)),
     t.query(api.rooms.open, { code: room.code }),
   ]);
-const NOTHING = [null, null, null, null, null, null];
+/** Only its name is left, to say it ended. */
+const ENDED = [null, null, null, null, null, expect.objectContaining({ title: "Town hall", names: [], over: true })];
 
 /** Ana's question is up with a tap from Ben, who's in line. */
 async function busy() {
@@ -43,11 +44,11 @@ test("open screens go to null the moment the room ends, and stay there once it's
   vi.setSystemTime(expiresAt - 1);
   expect(await screens(t, room, "Ana")).not.toContain(null);
   vi.setSystemTime(expiresAt);
-  expect(await screens(t, room, "Ana")).toEqual(NOTHING);
-  expect(await screens(t, room, "Ben")).toEqual(NOTHING);
+  expect(await screens(t, room, "Ana")).toEqual(ENDED);
+  expect(await screens(t, room, "Ben")).toEqual(ENDED);
   await t.mutation(internal.crons.deleteOld, {});
   expect(await t.run((ctx) => ctx.db.query("rooms").collect())).toEqual([]);
-  expect(await screens(t, room, "Ana")).toEqual(NOTHING);
+  expect(await screens(t, room, "Ana")).toEqual(ENDED);
 });
 
 test("a room that's half deleted still gives null", async () => {
@@ -56,12 +57,12 @@ test("a room that's half deleted still gives null", async () => {
     await ctx.db.delete("live", (await ctx.db.query("live").first())!._id);
   });
   vi.setSystemTime(expiresAt);
-  expect(await screens(t, room, "Ana")).toEqual(NOTHING);
+  expect(await screens(t, room, "Ana")).toEqual(ENDED);
 });
 
-test("a code that never existed gives null too", async () => {
+test("a code that never existed gives null everywhere", async () => {
   const { t, room } = await busy();
-  expect(await screens(t, { ...room, code: "AEIO", as: () => ({ code: "AEIO", browser: "x" }) }, "Ana")).toEqual(NOTHING);
+  expect(await screens(t, { ...room, code: "AEIO", as: () => ({ code: "AEIO", browser: "x" }) }, "Ana")).toEqual(Array(6).fill(null));
 });
 
 test("every change to an ended room still says no_room", async () => {

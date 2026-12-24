@@ -86,6 +86,7 @@ export const setLights = mutation({
   },
 });
 
+/** A room by its code. An event that's over still opens for a week, with only its name and picture. */
 export const open = query({
   args: { code: v.string() },
   returns: v.union(
@@ -97,17 +98,44 @@ export const open = query({
       dark: v.boolean(),
       picture: v.union(v.object({ big: v.string(), small: v.string(), frame }), v.null()),
       expiresAt: v.number(),
+      over: v.boolean(),
     }),
     v.null(),
   ),
   handler: async (ctx, args) => {
     const room = await roomByCode(ctx, args.code);
-    if (!room) return null;
+    if (!room) return await endedEvent(ctx, args.code);
     const { code, title, kind, names, dark = false, expiresAt } = room;
     const picture = await showPicture(ctx, room.picture);
-    return { code, title, kind, names, dark, picture, expiresAt };
+    return { code, title, kind, names, dark, picture, expiresAt, over: false };
   },
 });
+
+async function endedEvent(ctx: QueryCtx, typed: string) {
+  const code = goodCode(typed);
+  // It waits in rooms until the hourly clean-up comes by.
+  const room = await ctx.db
+    .query("rooms")
+    .withIndex("by_code", (q) => q.eq("code", code))
+    .first();
+  const event = room
+    ? room.kind === "real" && { ...room, endedAt: room.expiresAt }
+    : await ctx.db
+        .query("ended")
+        .withIndex("by_code", (q) => q.eq("code", code))
+        .first();
+  if (!event) return null;
+  return {
+    code,
+    title: event.title,
+    kind: "real" as const,
+    names: [],
+    dark: false,
+    picture: await showPicture(ctx, event.picture),
+    expiresAt: event.endedAt,
+    over: true,
+  };
+}
 
 export const isHost = query({
   args: { code: v.string(), hostKey: v.string() },
@@ -147,11 +175,13 @@ export function tidy(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
+const goodCode = (typed: string) => typed.trim().toUpperCase();
+
 /** The room, or null if it's gone, so a screen left open has something to show. */
 export async function roomByCode(ctx: QueryCtx, code: string) {
   const room = await ctx.db
     .query("rooms")
-    .withIndex("by_code", (q) => q.eq("code", code.trim().toUpperCase()))
+    .withIndex("by_code", (q) => q.eq("code", goodCode(code)))
     .first();
   return room && room.expiresAt > Date.now() ? room : null;
 }
@@ -182,11 +212,15 @@ async function freeCode(ctx: MutationCtx) {
       { length: 4 },
       () => LETTERS[Math.floor(Math.random() * LETTERS.length)],
     ).join("");
-    const taken = await ctx.db
+    const room = await ctx.db
       .query("rooms")
       .withIndex("by_code", (q) => q.eq("code", code))
       .first();
-    if (!taken) return code;
+    const ended = await ctx.db
+      .query("ended")
+      .withIndex("by_code", (q) => q.eq("code", code))
+      .first();
+    if (!room && !ended) return code;
   }
 }
 

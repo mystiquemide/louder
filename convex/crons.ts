@@ -1,4 +1,5 @@
 // Every hour, deletes expired rooms with everything in them, and old copies of event pages.
+// An event leaves its name, its picture and its end time behind for a week.
 import { cronJobs } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
@@ -7,6 +8,7 @@ import { internalMutation, type MutationCtx } from "./_generated/server";
 import { deleteFiles } from "./pictures";
 
 const DAY = 24 * 60 * 60 * 1000;
+const WEEK = 7 * DAY;
 /** Rows deleted in one go. What's left goes in the next batch, straight after. */
 const BATCH = 100;
 
@@ -25,15 +27,28 @@ export const deleteOld = internalMutation({
       .take(BATCH);
     for (const page of pages) await ctx.db.delete("pages", page._id);
 
-    let left = BATCH - pages.length;
+    const ended = await ctx.db
+      .query("ended")
+      .withIndex("by_end", (q) => q.lte("endedAt", now - WEEK))
+      .take(BATCH - pages.length);
+    for (const event of ended) {
+      await deleteFiles(ctx, event.picture);
+      await ctx.db.delete("ended", event._id);
+    }
+
+    let left = BATCH - pages.length - ended.length;
     const rooms = await ctx.db
       .query("rooms")
       .withIndex("by_expiry", (q) => q.lte("expiresAt", now))
       .take(BATCH);
     for (const room of rooms) {
+      if (left <= 0) break;
       left -= await emptyRoom(ctx, room._id, left);
       if (left <= 0) break;
-      await deleteFiles(ctx, room.picture);
+      if (room.kind === "real") {
+        const { code, title, picture, expiresAt } = room;
+        await ctx.db.insert("ended", { code, title, picture, endedAt: expiresAt });
+      }
       // The room goes last, so a half-emptied one is found again.
       await ctx.db.delete("rooms", room._id);
       left--;

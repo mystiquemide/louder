@@ -87,18 +87,18 @@ function InRoom({
   justTyped: boolean;
   startOver: () => void;
 }) {
-  const { is, room } = useRoom(code);
+  const { is, room, already } = useRoom(code);
   const turn = useTurn(is === "open" ? room : undefined);
   const lost = useLost();
   const slow = useAfter(3, is === "loading");
 
   // The room from last time is over, so back to the four letters.
-  const forget = is === "none" && !justTyped;
+  const forget = (is === "none" || already) && !justTyped;
   useEffect(() => {
     if (forget) startOver();
   });
 
-  if (is === "over") {
+  if (is === "over" && !forget) {
     return (
       <Page
         now="over"

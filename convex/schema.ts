@@ -12,6 +12,8 @@ export const spokenOrTyped = v.union(v.literal("spoken"), v.literal("typed"));
 /** Where a picture sits: left to right and up and down in percent, and how much closer. */
 export const frame = v.object({ x: v.number(), y: v.number(), closer: v.number() });
 
+const picture = v.object({ big: v.id("_storage"), small: v.id("_storage"), ...frame.fields });
+
 export default defineSchema({
   rooms: defineTable({
     code: v.string(),
@@ -22,15 +24,23 @@ export default defineSchema({
     names: v.array(v.string()),
     // The host turned the big screen's lights down.
     dark: v.optional(v.boolean()),
-    picture: v.optional(
-      v.object({ big: v.id("_storage"), small: v.id("_storage"), ...frame.fields }),
-    ),
+    picture: v.optional(picture),
     // Whose turn it is. Stays set while their question is up.
     floor: v.union(v.id("hands"), v.null()),
     expiresAt: v.number(),
   })
     .index("by_code", ["code"])
     .index("by_expiry", ["expiresAt"]),
+
+  // All that's left of an event for a week after it ends, so its links can say so.
+  ended: defineTable({
+    code: v.string(),
+    title: v.string(),
+    picture: v.optional(picture),
+    endedAt: v.number(),
+  })
+    .index("by_code", ["code"])
+    .index("by_end", ["endedAt"]),
 
   hands: defineTable({
     room: v.id("rooms"),

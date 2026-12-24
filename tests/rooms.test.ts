@@ -26,6 +26,7 @@ test("a sample room lasts an hour and a real one lasts a day", async () => {
     names: [],
     dark: false,
     picture: null,
+    over: false,
     expiresAt: Date.now() + 24 * HOUR,
   });
 
@@ -36,7 +37,7 @@ test("a sample room lasts an hour and a real one lasts a day", async () => {
   vi.advanceTimersByTime(23 * HOUR - 1);
   expect(await t.query(api.rooms.open, { code: real.code })).not.toBeNull();
   vi.advanceTimersByTime(1);
-  expect(await t.query(api.rooms.open, { code: real.code })).toBeNull();
+  expect(await t.query(api.rooms.open, { code: real.code })).toMatchObject({ over: true, names: [] });
 });
 
 test("a code opens in any case, and a wrong one opens nothing", async () => {
