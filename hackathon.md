@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T20:00:25Z
+- **Last updated:** 2026-12-24T20:03:14Z
 
 ## Partner evidence
 
@@ -84,8 +84,8 @@ What didn't work: the first version of the long list squashed two-line sentences
 Commits: "Keep the menu solid and the footer easy to read", "Fix the small things on the app screens".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`, `src/parts/Stage.tsx`, `src/look/look.css`, `src/look/home.css`.
 
-### 2026-12-24 - aafd7fb
-People can start their own event now. Naming it is the first step, and the event comes with a private host link to save.
-Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event.
-Commits: "Let anyone start an event".
-Proof: `src/pages/NewEvent.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`.
+### 2026-12-24 - 8a97c80
+People can start their own event now. They name it, paste the event page if there is one, fix the speakers' names it finds, and get a private host link to save. The page and the names can both be skipped.
+Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event. Reading a page was tested with an answer Firecrawl gave earlier and with made-up ones for no names, a page that won't open, the daily limit and no answer at all, so it cost no credits.
+Commits: "Let anyone start an event", "Show the names from the event page".
+Proof: `src/pages/NewEvent.tsx`, `src/parts/NameBoxes.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`.

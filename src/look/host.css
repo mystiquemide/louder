@@ -28,3 +28,32 @@
     flex: 1 0 100%;
   }
 }
+
+/* Names to fix, add or take out */
+.name-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.name-boxes label {
+  display: grid;
+  max-width: 100%;
+}
+.name-boxes label > * {
+  grid-area: 1/1;
+  min-width: 7.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5625rem 1rem;
+  border-radius: 1.375rem;
+  font: 600 1rem/1.625rem var(--body);
+}
+.name-boxes label > span {
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+}
+.name-boxes .bone {
+  height: 2.75rem;
+  border-radius: 999px;
+}

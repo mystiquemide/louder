@@ -6,6 +6,10 @@ import { keep, recall } from "./keep";
 export type Draft = {
   id: string;
   title: string;
+  /** The event page, and how reading it went. */
+  url: string;
+  read?: { result: "found" | "no names" | "won't open" | "daily limit"; count: number };
+  names: string[];
   /** Set once the event exists, so it's never made twice. */
   made?: Hosting & { title: string };
 };
@@ -24,7 +28,7 @@ const save = (draft: Draft) => keep("draft", JSON.stringify(draft));
 export function openDraft(): Draft {
   const last = read();
   if (last && !last.made) return last;
-  const draft = { id: crypto.randomUUID(), title: "" };
+  const draft = { id: crypto.randomUUID(), title: "", url: "", names: [] };
   save(draft);
   return draft;
 }

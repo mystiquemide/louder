@@ -168,6 +168,29 @@ export const WORDS = {
       title: "That’s a lot of events",
       line: "Give it an hour, or go back to one you’ve made.",
     },
+    page: {
+      title: "Got an event page?",
+      line: "Paste the link and we’ll learn how to spell the speakers’ names.",
+    },
+    pageLink: "Event page link",
+    pasteHere: "Paste the link here",
+    notAnAddress: "Copy the whole address from the top of your browser and paste it here.",
+    reading: { title: "Reading the page", line: "This can take a few seconds." },
+    found: (names: number) => ({
+      title: `We found ${names === 1 ? "1 name" : `${names} names`}`,
+      line: "Fix any that look wrong.",
+    }),
+    noNames: { title: "No names on that page", line: "Type them in, or skip this." },
+    wontOpen: {
+      title: "We couldn’t open that page",
+      line: "Some sites keep visitors out. Type the names in, or skip this.",
+    },
+    dailyLimit: {
+      title: "We can’t read more pages today",
+      line: "Typing the names in works just as well.",
+    },
+    addName: "Add a name",
+    nameNumber: (number: number) => `Name ${number}`,
     ready: {
       title: "Your event is ready",
       line: "Save this host link. It’s the only way back to these controls.",
@@ -207,6 +230,7 @@ export const WORDS = {
     join: "Join",
     useThisOne: "Use this one",
     next: "Next",
+    readThePage: "Read the page",
     copyHostLink: "Copy host link",
     copied: "Copied",
     openBigScreen: "Open the big screen",

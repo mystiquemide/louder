@@ -1,5 +1,5 @@
 // Starting an event, one question at a time, at /app/new.
-import { useMutation } from "convex/react";
+import { useAction, useMutation } from "convex/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
@@ -7,16 +7,20 @@ import { openDraft, useDraft, type Draft } from "../draft";
 import { host, hostLink, type Hosting } from "../hosting";
 import { browserId } from "../keep";
 import { go, goInstead, useStep } from "../path";
+import { Block, Bones } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { HostLink } from "../parts/HostLink";
 import { Icon } from "../parts/Icon";
 import { Link } from "../parts/Link";
+import { NameBoxes } from "../parts/NameBoxes";
 import { Page } from "../parts/Page";
 import { readRefusal } from "../refusal";
 import { linesFor, WORDS } from "../words";
 
 const { newEvent, buttons } = WORDS;
 const MOST_IN_TITLE = 80;
+/** The backend gives up on a page after 20 seconds. This is for when we never hear back. */
+const LONGEST_READ = 25_000;
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export function NewEvent() {
@@ -36,6 +40,7 @@ function Steps({ id, step }: { id: string; step: string }) {
   const busy = useRef(false);
   const createEvent = useMutation(api.rooms.createEvent);
   const rename = useMutation(api.rooms.rename);
+  const saveNames = useMutation(api.names.save);
   const next = (to: string) => go("/app/new", `${to} ${id}`);
 
   // An older event's step, reached with the back button.
@@ -45,7 +50,7 @@ function Steps({ id, step }: { id: string; step: string }) {
   if (!draft) return null;
 
   /** Makes the event the first time through. After that it only changes what's different. */
-  const make = async () => {
+  const make = async (typed: string[]) => {
     if (busy.current) return;
     busy.current = true;
     const title = tidy(draft.title);
@@ -59,7 +64,10 @@ function Steps({ id, step }: { id: string; step: string }) {
         await rename({ code: made.code, hostKey: made.hostKey, title });
         made = { ...made, title };
       }
+      // Kept before the names go, so losing the connection now can't make a second event.
       change({ made });
+      const { code, hostKey } = made;
+      change({ names: await saveNames({ code, hostKey, names: typed }) });
       next("ready");
     } catch (thrown) {
       setRefused(readRefusal(thrown).code);
@@ -70,7 +78,20 @@ function Steps({ id, step }: { id: string; step: string }) {
 
   if (refused) return <Refused code={refused} />;
   if (step === "ready" && draft.made) return <Ready event={draft.made} />;
-  return <NameIt draft={draft} change={change} onDone={() => void make()} />;
+  if (step === "page") {
+    return (
+      <PageLink
+        draft={draft}
+        change={change}
+        onRead={() => next("names")}
+        onSkip={() => void make(draft.names)}
+      />
+    );
+  }
+  if (step === "names") {
+    return <Names draft={draft} change={change} onDone={() => void make(draft.names)} />;
+  }
+  return <NameIt draft={draft} change={change} onDone={() => next("page")} />;
 }
 
 function NameIt({
@@ -121,6 +142,166 @@ function NameIt({
         ),
         buttons: (
           <Button name="next" main disabled={tooLong} onClick={done}>
+            {buttons.next}
+          </Button>
+        ),
+      }}
+    />
+  );
+}
+
+function PageLink({
+  draft: { url },
+  change,
+  onRead,
+  onSkip,
+}: {
+  draft: Draft;
+  change: (changes: Partial<Draft>) => void;
+  onRead: () => void;
+  onSkip: () => void;
+}) {
+  const hint = useId();
+  const readPage = useAction(api.names.read);
+  const [reading, setReading] = useState(false);
+  const [notAnAddress, setNotAnAddress] = useState(false);
+  // An answer that comes after Skip is too late.
+  const wanted = useRef(true);
+  useLayoutEffect(() => {
+    wanted.current = true;
+    return () => {
+      wanted.current = false;
+    };
+  }, []);
+
+  const read = async () => {
+    if (!url.trim()) return setNotAnAddress(true);
+    setReading(true);
+    const late = new Promise<{ result: "won't open" }>((done) =>
+      setTimeout(() => done({ result: "won't open" }), LONGEST_READ),
+    );
+    const answer = await Promise.race([
+      readPage({ browser: browserId(), url }).catch(() => ({ result: "won't open" as const })),
+      late,
+    ]);
+    if (!wanted.current) return;
+    if (answer.result === "not a web address") {
+      setReading(false);
+      setNotAnAddress(true);
+      return;
+    }
+    const { result } = answer;
+    if (answer.result === "found") {
+      change({ names: answer.names, read: { result, count: answer.names.length } });
+    } else {
+      change({ read: { result, count: 0 } });
+    }
+    onRead();
+  };
+  const skip = (
+    <Button name="skip" big onClick={onSkip}>
+      {buttons.skip}
+    </Button>
+  );
+
+  if (reading) {
+    return (
+      <Page
+        now="reading"
+        moment={{
+          says: newEvent.reading,
+          body: (
+            <div className="name-boxes">
+              <Bones quiet>
+                {[9, 10, 8, 8.5, 9.5, 7].map((width) => (
+                  <Block key={width} width={`${width}rem`} />
+                ))}
+              </Bones>
+            </div>
+          ),
+          buttons: skip,
+        }}
+      />
+    );
+  }
+  return (
+    <Page
+      now="event-page"
+      moment={{
+        says: newEvent.page,
+        body: (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void read();
+            }}
+          >
+            <label>
+              <span className="unseen">{newEvent.pageLink}</span>
+              <input
+                data-field="event-page"
+                inputMode="url"
+                value={url}
+                onChange={(event) => {
+                  setNotAnAddress(false);
+                  change({ url: event.target.value });
+                }}
+                placeholder={newEvent.pasteHere}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                aria-describedby={hint}
+              />
+            </label>
+            <p className="hint" id={hint} aria-live="polite">
+              {notAnAddress && newEvent.notAnAddress}
+            </p>
+          </form>
+        ),
+        buttons: (
+          <>
+            <Button name="read-page" main onClick={() => void read()}>
+              {buttons.readThePage}
+            </Button>
+            {skip}
+          </>
+        ),
+      }}
+    />
+  );
+}
+
+function Names({
+  draft: { names, read },
+  change,
+  onDone,
+}: {
+  draft: Draft;
+  change: (changes: Partial<Draft>) => void;
+  onDone: () => void;
+}) {
+  const result = read?.result ?? "no names";
+  const says = {
+    found: newEvent.found(read?.count ?? 0),
+    "no names": newEvent.noNames,
+    "won't open": newEvent.wontOpen,
+    "daily limit": newEvent.dailyLimit,
+  }[result];
+  return (
+    <Page
+      now="names"
+      moment={{
+        says,
+        body: (
+          <NameBoxes
+            names={names}
+            change={(names) => change({ names })}
+            free={result === "found" ? 1 : 6}
+          />
+        ),
+        buttons: (
+          <Button name="next" main onClick={onDone}>
             {buttons.next}
           </Button>
         ),
