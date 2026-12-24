@@ -142,6 +142,7 @@ export function momentOf(turn: Turn, where: Where): Moment {
             code={turn.room.code}
             sample={turn.room.kind === "sample"}
             mini={where === "phone"}
+            size={where === "phone" ? "large" : undefined}
           />
         ),
         buttons: raise(),
@@ -187,6 +188,8 @@ export function momentOf(turn: Turn, where: Where): Moment {
       };
     }
     case "missed":
+      // Alone beside the sample, there's nobody we moved on to.
+      if (panel && view.stage === "empty") return { says: WORDS.app.nowYouTry, buttons: typeIt() };
       return { says: phone.missed, buttons: raise() };
     case "skipped":
       return { says: phone.skipped, buttons: raise() };

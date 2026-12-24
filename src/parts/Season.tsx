@@ -13,6 +13,7 @@ export function HolidaySwitch() {
       type="button"
       className="season"
       role="switch"
+      aria-label={WORDS.holiday}
       aria-checked={on}
       data-button="holiday"
       onClick={flip}

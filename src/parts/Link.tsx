@@ -5,8 +5,9 @@ import { go } from "../path";
 export function Link({
   name,
   href,
+  onPress,
   ...rest
-}: ComponentProps<"a"> & { name: string; href: string }) {
+}: ComponentProps<"a"> & { name: string; href: string; onPress?: () => void }) {
   return (
     <a
       {...rest}
@@ -16,6 +17,7 @@ export function Link({
         if (rest.target || event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
         go(href);
+        onPress?.();
       }}
     />
   );

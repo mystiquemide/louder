@@ -16,17 +16,23 @@ export function InApp({ page }: { page: "/app" | "/app/ask" }) {
     setAsking(code);
   };
   return (
-    <div className="app">
-      <SafePart small>
-        <Sidebar here={page} code={(page === "/app/ask" && asking) || sample.code} />
-      </SafePart>
-      <SafePart key={page}>
-        {page === "/app" ? (
-          <BigScreenPage {...sample} />
-        ) : (
-          <AskPage code={asking} setCode={ask} />
-        )}
-      </SafePart>
+    <div className="window">
+      <div className="app">
+        <SafePart small>
+          <Sidebar
+            here={page}
+            code={(page === "/app/ask" && asking) || sample.code}
+            leaveRoom={() => ask(null)}
+          />
+        </SafePart>
+        <SafePart key={page}>
+          {page === "/app" ? (
+            <BigScreenPage {...sample} />
+          ) : (
+            <AskPage code={asking} setCode={ask} />
+          )}
+        </SafePart>
+      </div>
     </div>
   );
 }

@@ -1,26 +1,26 @@
 /* The colors, the two fonts, the buttons and everything else the screens share. */
 @font-face {
   font-family: "Bagel Fat One";
-  font-display: swap;
+  font-display: block;
   src: url("@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Bagel Fat One";
-  font-display: swap;
+  font-display: block;
   src: url("@fontsource/bagel-fat-one/files/bagel-fat-one-latin-ext-400-normal.woff2") format("woff2");
   unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
 }
 @font-face {
   font-family: Figtree;
-  font-display: swap;
+  font-display: block;
   font-weight: 300 900;
   src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: Figtree;
-  font-display: swap;
+  font-display: block;
   font-weight: 300 900;
   src: url("@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
@@ -165,6 +165,31 @@ textarea {
   padding: 0 1.875rem;
   font-size: 1.1875rem;
 }
+/* One of a few, side by side */
+.sizes {
+  display: flex;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--snow);
+}
+.sizes button {
+  min-height: 2.875rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 700 1rem/1.1 var(--body);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sizes button:hover {
+    background: var(--blue);
+  }
+}
+.sizes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
 .btn:disabled,
 .btn:disabled:hover {
   opacity: 0.45;
@@ -194,7 +219,7 @@ textarea::placeholder {
 .grows {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  max-height: var(--tallest, 17rem);
+  max-height: clamp(6.625rem, 100svh - 24rem, 17rem);
   border-radius: 1.125rem;
   overflow: hidden;
   background: var(--field, var(--ice));
@@ -231,6 +256,9 @@ textarea::placeholder {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
+}
+.hint:empty {
+  display: none;
 }
 .picks {
   display: grid;

@@ -1,4 +1,4 @@
-// The app's sidebar. On a phone it's a row along the top.
+// The app's sidebar. In a narrow window it's a slim column, and on a phone it's tabs under the thumb.
 import { useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
@@ -30,7 +30,19 @@ const PAGES: { href: string; name: string; icon: IconName; long: string; short: 
   },
 ];
 
-export function Sidebar({ here, code }: { here: string; code: string | null }) {
+export function Sidebar({
+  here,
+  code,
+  leaveRoom,
+}: {
+  here: string;
+  code: string | null;
+  /** Back to the four letters, for joining another room. */
+  leaveRoom: () => void;
+}) {
+  const [browser] = useState(browserId);
+  const hand = useQuery(api.line.mine, code ? { code, browser } : "skip");
+  const busy = hand?.state === "waiting" || hasFloor(hand);
   return (
     <div className="side">
       <Link name="home" href="/" className="brand" aria-label={WORDS.louder}>
@@ -45,6 +57,7 @@ export function Sidebar({ here, code }: { here: string; code: string | null }) {
             href={href}
             aria-label={long}
             aria-current={href === here ? "page" : undefined}
+            onPress={href === here && href === "/app/ask" && !busy ? leaveRoom : undefined}
           >
             <Icon name={icon} />
             <span>{long}</span>
@@ -56,9 +69,10 @@ export function Sidebar({ here, code }: { here: string; code: string | null }) {
         <InLine code={code} />
       </SafePart>
       <HolidaySwitch />
-      <Link name="back-home" href="/" className="back">
+      <Link name="back-home" href="/" className="back" aria-label={WORDS.app.backToHome}>
         <Icon name="house" />
         <span>{WORDS.app.backToHome}</span>
+        <span>{WORDS.app.home}</span>
       </Link>
     </div>
   );

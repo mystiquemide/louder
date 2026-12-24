@@ -1,8 +1,14 @@
-/* The app: a sidebar and the page beside it. */
+/* The app: a sidebar and the page beside it. It fills its window and the page
+   scrolls inside. The layout comes from the window's own size, so the small app on
+   the front page works the same way. */
+.window {
+  container: app / size;
+  height: 100svh;
+}
 .app {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
-  min-height: 100dvh;
+  grid-template: minmax(0, 1fr) / 14.75rem minmax(0, 1fr);
+  height: 100%;
   padding: calc(0.75rem + var(--top)) calc(0.75rem + var(--right)) calc(0.75rem + var(--bottom))
     calc(0.75rem + var(--left));
   background: var(--snow);
@@ -12,34 +18,36 @@
   display: grid;
   align-content: start;
   gap: 1.125rem;
-  padding: clamp(1rem, 2.2vw, 1.875rem);
+  --pad: clamp(1rem, 2.2cqw, 1.875rem);
+  padding: var(--pad);
   border-radius: 1.5rem;
   background: var(--ice);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .app-main > .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.875rem;
+  gap: 0.625rem;
+}
+.app-main > .top h1 {
+  margin-right: auto;
 }
 .app-main h1 {
-  font-size: clamp(1.6875rem, 2.8vw, 2.375rem);
+  font-size: clamp(1.6875rem, 2.8cqw, 2.375rem);
   line-height: 1.16;
   overflow-wrap: anywhere;
 }
 
 /* The sidebar */
 .side {
-  position: sticky;
-  top: 0.75rem;
-  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  height: calc(100dvh - 1.5rem);
   padding: 0 0.75rem 2px 2px;
   font-size: 0.9375rem;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 .side .brand {
   padding: 2px 0.75rem 0.75rem;
@@ -83,7 +91,8 @@
   background: var(--blue);
   color: var(--ink);
 }
-.side nav span:last-child {
+.side nav span:last-child,
+.side .back span:last-child {
   display: none;
 }
 .side .season {
@@ -175,6 +184,15 @@
   grid-template-columns: minmax(0, 1fr) minmax(14.375rem, 18.125rem);
   gap: 1rem;
 }
+.duo > div {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.duo .stage {
+  aspect-ratio: 4/3;
+  max-height: calc(100cqh - 17rem);
+}
 .panel,
 .duo .broke {
   display: grid;
@@ -218,10 +236,19 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
+/* However long the page gets, the buttons stay in view */
+.panel-buttons,
+.ask .page-buttons {
+  position: sticky;
+  bottom: calc(var(--pad) * -1);
+  z-index: 1;
+  align-self: end;
+  padding-block: 0.375rem 0.625rem;
+  background: inherit;
+}
 .panel-buttons {
   display: grid;
   gap: 0.5rem;
-  margin-top: 0.375rem;
 }
 .scan {
   display: grid;
@@ -301,144 +328,255 @@
   height: clamp(9.375rem, 24vw, 21.25rem);
 }
 
-@media (max-width: 1080px) {
+/* A slim column of icons */
+@container app (max-width: 1099px) {
+  .app {
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+  }
+  .side {
+    padding: 0 0.625rem 0 0;
+  }
+  .side .brand {
+    justify-content: center;
+    padding: 0.25rem 0 0.5rem;
+  }
+  .side .brand span,
+  .side .in-line,
+  .side .join,
+  .side .season span:first-child,
+  .side nav span,
+  .side .back span {
+    display: none;
+  }
+  .side nav span:last-child,
+  .side .back span:last-child {
+    display: block;
+  }
+  .side nav a,
+  .side .back {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3.875rem;
+    padding: 0.375rem 2px;
+    border-radius: 1.25rem;
+    font-size: 0.8125rem;
+  }
+  .side nav svg,
+  .side .back svg {
+    padding: 0.375rem;
+  }
+  .side .season {
+    justify-content: center;
+    margin-top: auto;
+    padding: 0;
+  }
+}
+/* Your turn goes under the stage */
+@container app (max-width: 899px) {
+  .duo > div {
+    position: static;
+  }
+  .duo:has(.picks, textarea) .stage {
+    aspect-ratio: auto;
+    height: 34cqh;
+  }
   .duo {
     grid-template-columns: minmax(0, 1fr);
   }
   .panel-buttons {
-    grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
-@media (max-width: 760px) {
+/* Tabs along the bottom, and the logo, the holiday switch and home on top */
+@container app (max-width: 759px) {
   .app {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    grid-template-rows: auto 1fr;
-    padding: calc(0.5rem + var(--top)) 0.5rem calc(0.5rem + var(--bottom));
-  }
-  .app-main {
-    padding: 0.875rem;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto auto;
+    align-items: center;
+    padding: var(--top) var(--right) var(--bottom) var(--left);
   }
   .side {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    height: auto;
-    padding: 0 0 0.5rem;
+    display: contents;
   }
   .side .brand {
-    padding: 0 0.625rem;
+    justify-content: start;
+    padding: 0.25rem 0 0.25rem 1rem;
+    font-size: 1.5rem;
   }
   .side .brand span,
-  .side .in-line,
-  .side .join,
-  .side .season,
+  .side .season span:first-child {
+    display: block;
+  }
+  .side .season {
+    margin: 0;
+    padding: 0 0.625rem;
+    grid-area: 1/2;
+  }
   .side .back {
+    grid-area: 1/3;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    margin-right: 0.5rem;
+  }
+  .side .back span:last-child {
     display: none;
   }
   .side nav {
-    grid-template-columns: repeat(2, minmax(5.25rem, 1fr));
+    grid-area: 3/1/4/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.375rem 0.5rem;
   }
   .side nav a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.3125rem;
-    min-height: 4rem;
-    padding: 0.4375rem 2px;
-    border-radius: 1.375rem;
-    font-size: 0.8125rem;
+    min-height: 3.375rem;
+    padding: 0.25rem 0;
   }
-  .side nav a svg {
-    padding: 0.375rem;
+  .app-main {
+    grid-area: 2/1/3/-1;
+    align-self: stretch;
+    --pad: 0.875rem;
+    border-radius: 0;
   }
-  .side nav span {
+  .duo .stage {
+    max-height: calc(100cqh - 26rem);
+  }
+  .scan {
     display: none;
   }
-  .side nav span:last-child {
-    display: block;
+  .panel {
+    padding: 1.125rem;
   }
-  .page-buttons {
-    display: grid;
+  .panel h2 {
+    font-size: 1.625rem;
+  }
+  .panel-buttons .btn,
+  .page-buttons .btn,
+  .page-buttons .btn.main ~ .btn,
+  .page-buttons .btn.main {
+    flex: 1 1 auto;
+    min-height: 3.5rem;
+  }
+  .ask {
+    display: flex;
+    flex-direction: column;
+  }
+  .ask .page-buttons {
+    align-self: stretch;
+    margin-top: auto;
   }
 }
-/* Phones held sideways, and a folding phone lying open: a slim column of icons,
-   with the stage and your turn still side by side. */
-@media (max-height: 600px) and (min-width: 561px) {
+/* A phone: a smaller stage, and the main button always in view */
+@container app (max-width: 560px) and (min-height: 481px) {
+  .app-main {
+    align-content: stretch;
+  }
+  .app-main > .top {
+    display: none;
+  }
+  .duo {
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+  }
+  .duo .stage {
+    aspect-ratio: auto;
+    height: clamp(13.5rem, 39cqh, 20rem);
+    max-height: none;
+  }
+  .duo:has(.picks, textarea) .stage {
+    height: clamp(8.5rem, 24cqh, 12rem);
+  }
+  .panel {
+    grid-template-rows: auto auto 1fr;
+    gap: 0.625rem;
+  }
+  .panel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .panel-buttons .btn {
+    padding: 0 0.75rem;
+  }
+}
+/* A phone on its side: icons at the left, the stage and your turn side by side */
+@container app (max-height: 480px) {
   .app {
-    grid-template: 1fr / 5.25rem minmax(0, 1fr);
-    padding: calc(0.375rem + var(--top)) calc(0.375rem + var(--right)) calc(0.375rem + var(--bottom))
-      calc(0.375rem + var(--left));
+    grid-template: minmax(0, 1fr) / 4.5rem minmax(0, 1fr);
+    align-items: stretch;
+    padding: calc(0.5rem + var(--top)) calc(0.5rem + var(--right)) calc(0.5rem + var(--bottom))
+      calc(0.5rem + var(--left));
   }
   .side {
-    position: sticky;
-    top: 0.375rem;
-    flex-direction: column;
-    justify-content: start;
-    gap: 0.375rem;
-    height: calc(100dvh - 0.75rem);
-    padding: 0 0.375rem 0 0;
-  }
-  .side .brand {
-    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5rem 0 0;
   }
   .side nav {
     grid-template-columns: 1fr;
-    align-self: stretch;
+    padding: 0;
   }
-  .side nav a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    min-height: 4rem;
-    padding: 0.375rem 2px;
-    border-radius: 1.375rem;
-    font-size: 0.8125rem;
-  }
-  .side nav span,
-  .side .brand span,
-  .side .in-line,
-  .side .join,
-  .side .season,
-  .side .back {
+  .side .brand,
+  .side .season {
     display: none;
   }
-  .side nav span:last-child {
+  .side nav a,
+  .side .back {
+    width: auto;
+    min-height: 3.5rem;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+  }
+  .side .back span:last-child {
     display: block;
   }
   .app-main {
-    gap: 0.625rem;
-    padding: 0.75rem;
+    grid-area: 1/2;
+    --pad: 0.625rem;
+    border-radius: 1rem;
   }
-  .app-main h1 {
-    font-size: 1.5rem;
+  .app-main > .top,
+  .scan {
+    display: none;
   }
   .duo {
-    grid-template-columns: minmax(0, 1fr) minmax(12rem, 34%);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: none;
     gap: 0.625rem;
   }
-  .panel,
-  .duo .broke {
+  .duo .stage,
+  .duo:has(.picks, textarea) .stage {
+    aspect-ratio: auto;
+    height: calc(100cqh - 2.25rem - var(--top) - var(--bottom));
+    max-height: none;
+    border-radius: 1rem;
+  }
+  .panel {
+    grid-template-rows: auto auto 1fr;
     gap: 0.5rem;
-    padding: 0.875rem;
+    max-height: calc(100cqh - 2.25rem - var(--top) - var(--bottom));
+    --pad: 0.875rem;
+    padding: var(--pad) 1rem;
+    border-radius: 1rem;
     font-size: 1rem;
+    overflow: auto;
   }
   .panel h2 {
     font-size: 1.375rem;
   }
-  .panel h2 + p {
-    margin-top: 0.25rem;
+  .panel .grows {
+    max-height: 8.5rem;
   }
-  .panel textarea {
-    height: 6.5rem;
-    padding: 0.625rem 0.75rem;
-    font-size: 1rem;
+  .ask .page-buttons {
+    margin: 0;
   }
   .panel-buttons {
-    grid-template-columns: 1fr;
-    margin-top: 0;
-  }
-  .page-buttons {
     display: flex;
+    flex-direction: column;
+  }
+  .panel-buttons .btn,
+  .page-buttons .btn,
+  .page-buttons .btn.main ~ .btn,
+  .page-buttons .btn.main {
+    flex: none;
+    min-height: 2.875rem;
   }
 }

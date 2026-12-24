@@ -10,17 +10,23 @@ type Who = { asking: string; asked: string };
 
 const TO_TALK = 30;
 const TO_TYPE = 60;
-const SMALLEST = 1.4;
+/** Words start no smaller than the names around them, and only shrink more to fit. */
+const LEAST = 2.8;
+const LEAST_PX = 17;
+const SMALLEST = 0.8;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Speech({
   view,
   who,
   sample,
+  scale,
 }: {
   view: View;
   who: Who;
   sample: boolean;
+  /** From the text size this screen is set to. */
+  scale: number;
 }) {
   const talking = view.stage === "talking";
   const now = split(talking ? view.words.map((one) => one.text).join(" ") : (view.question ?? ""));
@@ -47,7 +53,9 @@ export function Speech({
       const stage = words?.closest<HTMLElement>(".stage");
       if (!words || !stage) return;
       const letters = words.textContent!.length;
-      let size = kept ? questionSize(letters) : talkSize(letters);
+      const unit = Math.min(stage.clientWidth, stage.clientHeight * 1.778) / 100;
+      const wanted = scale * (kept ? questionSize(letters) : talkSize(letters));
+      let size = Math.max(wanted, LEAST, LEAST_PX / unit);
       const others = [...words.parentElement!.children].filter((one) => one !== words);
       const room =
         stage.clientHeight - others.reduce((sum, one) => sum + one.clientHeight, 0);

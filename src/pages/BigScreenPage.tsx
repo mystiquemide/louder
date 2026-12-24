@@ -8,8 +8,10 @@ import { momentOf, type Moment } from "../parts/moment";
 import { Panel } from "../parts/Panel";
 import { Qr } from "../parts/Qr";
 import { SafePart } from "../parts/SafePart";
+import { SizePicker } from "../parts/SizePicker";
 import { Stage } from "../parts/Stage";
 import type { Refusal } from "../refusal";
+import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
 import { useSample } from "../useSample";
 import type { useSampleRoom } from "../useSampleRoom";
@@ -47,6 +49,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   const sampleOn = !live && !returning && is !== "over";
   const [round, setRound] = useState(0);
   const sample = useSample(sampleOn, round);
+  const [size, pickSize] = useTextSize();
   const stage = useRef<HTMLDivElement>(null);
   const watch = () => {
     setRound(round + 1);
@@ -66,6 +69,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
     <main className="app-main">
       <div className="top">
         <h1>{WORDS.app.bigScreen}</h1>
+        <SizePicker size={size} pick={pickSize} />
         {turn && (
           <Link
             name="full-screen"
@@ -86,6 +90,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
               code={turn?.room.code ?? ""}
               says={says}
               mine={live !== undefined && mine}
+              size={size}
               sample
             />
           </SafePart>

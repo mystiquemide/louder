@@ -63,6 +63,13 @@ export function useLost() {
   return offline || gone || neverCame;
 }
 
+/** True while a color is changing to or from pink, which has to happen at once. Halfway to blue it's purple. */
+export function useCut(color: string) {
+  const [[was, is], set] = useState([color, color]);
+  if (color !== is) set([is, color]);
+  return was !== color && [was, color].includes("pink");
+}
+
 /** True when nobody has touched the mouse or the screen for 3 seconds. */
 export function useStill() {
   const [moves, setMoves] = useState(0);

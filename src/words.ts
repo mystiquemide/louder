@@ -45,6 +45,8 @@ export const WORDS = {
     lightsDown: "Lights down",
     lightsUp: "Lights up",
     fullScreen: "Full screen",
+    textSize: "Text size",
+    sizes: { small: "Small", medium: "Medium", large: "Large" },
   },
 
   phone: {
@@ -118,6 +120,7 @@ export const WORDS = {
     askAQuestion: "Ask a question",
     ask: "Ask",
     backToHome: "Back to home",
+    home: "Home",
     inLine: "In line",
     nobodyYet: "Nobody yet",
     joinWith: "Join with",
