@@ -111,5 +111,5 @@ export function waiting(ctx: QueryCtx, room: Id<"rooms">, upTo = Infinity) {
 
 /** Waiting, or in the middle of their turn. */
 function isInPlay(hand: Doc<"hands">) {
-  return ["waiting", "up", "opening", "talking"].includes(hand.state);
+  return ["waiting", "up", "opening", "talking", "picking"].includes(hand.state);
 }

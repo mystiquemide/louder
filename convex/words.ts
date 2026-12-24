@@ -2,7 +2,7 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { liveIn, myTurn, showQuestion } from "./floor";
+import { liveIn, myTurn, sentencesIn, showQuestion } from "./floor";
 import { fail } from "./limits";
 import { findHand } from "./line";
 import { findQuestion, trimStart } from "./question";
@@ -66,31 +66,39 @@ export const ask = mutation({
   },
 });
 
-/** Every sentence you said, while your question is up. */
+/** Every sentence you said, while your question is up or while you pick one. The question is null until you do. */
 export const mySentences = query({
   args: me,
   returns: v.union(
-    v.object({ sentences: v.array(v.string()), question: v.string() }),
+    v.object({ sentences: v.array(v.string()), question: v.union(v.string(), v.null()) }),
     v.null(),
   ),
   handler: async (ctx, { code, browser }) => {
-    const { asked } = await questionUp(ctx, code);
+    const { live, asked, picking } = await questionUp(ctx, code);
+    if (picking?.browser === browser) return { sentences: sentencesIn(live), question: null };
     if (asked?.browser !== browser) return null;
     return { sentences: asked.sentences, question: asked.question };
   },
 });
 
-/** Swaps the question for another of your own sentences, counted from 0. The count starts over, because people tapped for the old one. */
+/** Puts up one of your own sentences, counted from 0, or swaps the question for it. After a swap the count starts over, because people tapped for the old one. */
 export const choose = mutation({
   args: { ...me, sentence: v.number() },
   returns: v.null(),
   handler: async (ctx, { code, browser, sentence }) => {
-    const { live, asked } = await questionUp(ctx, code);
-    if (!asked) fail("wrong_moment");
-    if (asked.browser !== browser) fail("not_your_question");
-    const picked = asked.sentences[sentence];
+    const { live, asked, picking } = await questionUp(ctx, code);
+    const speaker = picking ?? asked;
+    if (!speaker) fail("wrong_moment");
+    if (speaker.browser !== browser) fail("not_your_question");
+    const sentences = asked?.sentences ?? sentencesIn(live);
+    const picked = sentences[sentence];
     if (picked === undefined) fail("no_sentence");
-    const question = asked.using === "typed" ? picked : trimStart(picked);
+    const question = asked?.using === "typed" ? picked : trimStart(picked);
+    if (picking) {
+      await showQuestion(ctx, live, picking, { question, sentences, using: "spoken" });
+      return null;
+    }
+    if (!asked) fail("wrong_moment");
     if (question === asked.question) return null;
     for (const tap of await tapsOn(ctx, asked._id).collect()) {
       await ctx.db.delete("taps", tap._id);
@@ -141,7 +149,10 @@ function tapsOn(ctx: QueryCtx, question: Id<"questions">, browser?: string) {
 }
 
 async function questionUp(ctx: QueryCtx, code: string) {
-  const live = await liveIn(ctx, (await findRoom(ctx, code))._id);
+  const room = await findRoom(ctx, code);
+  const live = await liveIn(ctx, room._id);
   const asked = live.asked && (await ctx.db.get("questions", live.asked));
-  return { live, asked };
+  const hand = room.floor && (await ctx.db.get("hands", room.floor));
+  const picking = hand?.state === "picking" ? hand : null;
+  return { live, asked, picking };
 }

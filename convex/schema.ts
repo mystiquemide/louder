@@ -34,6 +34,8 @@ export default defineSchema({
       v.literal("up"),
       v.literal("opening"),
       v.literal("talking"),
+      // No question was found, so they're choosing a sentence or skipping.
+      v.literal("picking"),
       v.literal("done"),
       v.literal("missed"),
       v.literal("skipped"),

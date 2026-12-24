@@ -23,6 +23,7 @@ const TO_TALK = 30;
 const TO_NUDGE = 15;
 const LAST_WORDS = 4;
 const THANKS = 4;
+const TO_PICK = 10;
 const QUESTION_STAYS = 180;
 
 const timer = v.union(
@@ -59,7 +60,9 @@ export const stage = query({
       const nothing = { name: null, words: [], question: null, shared: 0, nudge: false };
       return { stage: "cleared" as const, ...nothing, endsAt: null, step };
     }
-    const { stage, name, words, nudge, endsAt } = now;
+    const { stage, name, nudge, endsAt } = now;
+    // While they pick a sentence the words are still kept, for their phone only.
+    const words = stage === "talking" ? now.words : [];
     const question = stage === "question" ? now.question : null;
     const asked = now.asked && (await ctx.db.get("questions", now.asked));
     const shared = asked?.shared ?? 0;
@@ -113,6 +116,17 @@ export const finish = mutation({
   handler: async (ctx, args) => {
     const { live } = await myTurn(ctx, args, "talking");
     if (live.endsAt! > Date.now()) await stopTalking(ctx, live);
+    return null;
+  },
+});
+
+/** No question was found and they don't want to pick a sentence. */
+export const skip = mutation({
+  args: me,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room } = await myTurn(ctx, args, "picking");
+    await moveOn(ctx, room, "skipped");
     return null;
   },
 });
@@ -197,6 +211,9 @@ export async function moveOn(
   if (last && ["up", "opening", "talking"].includes(last.state)) {
     await ctx.db.patch("hands", last._id, { state: unfinished });
   }
+  if (last?.state === "picking") {
+    await ctx.db.patch("hands", last._id, { state: "done" });
+  }
   const live = await liveIn(ctx, room._id);
   const hand = await waiting(ctx, room._id).first();
   await ctx.db.patch("rooms", room._id, { floor: hand?._id ?? null });
@@ -236,18 +253,28 @@ async function stopTalking(ctx: MutationCtx, live: Doc<"live">) {
   await runLater(ctx, live.room, step, LAST_WORDS, "close");
 }
 
-/** The speech is over. Keep the question, or thank them and move on. */
+/** Everything said this turn, sentence by sentence. */
+export function sentencesIn(live: Doc<"live">) {
+  return splitSentences(live.words.map((one) => one.text).join(" "));
+}
+
+/**
+ * The speech is over. Keep the question, or thank them and move on. If they
+ * said something with no question in it, they get time to pick a sentence.
+ */
 async function close(ctx: MutationCtx, room: Doc<"rooms">, live: Doc<"live">) {
   const hand = room.floor && (await ctx.db.get("hands", room.floor));
   if (!hand) return;
+  const sentences = sentencesIn(live);
   if (!live.question) {
-    await ctx.db.patch("hands", hand._id, { state: "done" });
-    await next(ctx, live, { stage: "thanks", words: [] }, THANKS, "move on");
+    const spoke = sentences.length > 0;
+    await ctx.db.patch("hands", hand._id, { state: spoke ? "picking" : "done" });
+    await next(ctx, live, { stage: "thanks" }, spoke ? TO_PICK : THANKS, "move on");
     return;
   }
   await showQuestion(ctx, live, hand, {
     question: live.question,
-    sentences: splitSentences(live.words.map((one) => one.text).join(" ")),
+    sentences,
     using: "spoken",
   });
 }

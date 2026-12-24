@@ -107,7 +107,7 @@ test("an older save never replaces a newer one, and each turn starts over", asyn
   expect((await room.stage()).words).toEqual(toWords("one two three"));
   await room.finish("Ana");
   await wait(t, 4 * SECOND);
-  await wait(t, 4 * SECOND);
+  await room.skip("Ana");
   await room.raise("Ben");
   await room.startTalking("Ben");
   expect(await room.save("Ben", "hello", 1)).toBe("saved");
