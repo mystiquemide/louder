@@ -3,21 +3,21 @@
 - **Project:** Louder
 - **Event:** Build Break
 - **What it does:** Say your question into your phone and the whole room reads it. When you're done, the speech falls away and only your question stays.
-- **Live app:** not deployed
+- **Live app:** development version only, https://adamant-shrimp-384.convex.site
 - **Repo:** private
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
-- **Components:** @convex-dev/rate-limiter
+- **Frontend:** React, served by Convex static hosting on the development deployment
+- **Convex deployment:** development only
+- **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, firecrawl, assemblyai
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T12:25:34Z
+- **Last updated:** 2026-12-24T14:32:35Z
 
 ## Partner evidence
 
-- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`)
+- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), and it serves the app itself (`convex/convex.config.ts`)
 - **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`)
 - **AssemblyAI:** a one-time streaming pass for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`)
 
@@ -55,3 +55,10 @@ Tested each rule and its clock, and the question finder still gets 37 of the 40 
 What didn't work: an open screen isn't told the moment its time is up, only when something changes or the hourly clean-up runs, so screens need to watch the end time themselves. A sentence that really ends in "U.S." or "plan B." runs into the next one.
 Commits: "Tell real questions from mic checks", "Let people pick a line when no question is found", "Cap how much one browser or room can do", "Keep open screens calm when a room ends", "End the turn once the last words are saved".
 Proof: `convex/question.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/line.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`, `tests/ended.test.ts`, `tests/question.test.ts`.
+
+### 2026-12-24 - 76c4121
+Louder has screens now, in its real look, with typed questions and no mic yet. A question typed on a phone lands on the big screen, other people tap Same question and get counted, and `/app` puts the stage and your turn side by side so one computer is enough. A sample speech plays in the browser until somebody raises a hand, then drops everything except the question.
+Tested in real browsers on the development address: a full typed turn across a stage and two phones, a reload in the middle of it, every address opened cold, every refusal against its line, and a room ending with four screens open. Every main page was also pictured from a 360 px phone and a folding phone up to a 4K screen. The front page downloads 214 KB.
+What didn't work: on phones held sideways the main button started below the fold, so those got their own layout. When a second tab took over a place in line and closed, the first one stayed stuck until it learned to wait its turn. Not tried yet on a real phone, TV or projector.
+Commits: "Add the colors, fonts and logo", "Show live words on the stage", "Add the speaker's phone", "Drop the speech and keep the question", "Put the stage and phone side by side, with a sidebar", "Serve the app from Louder's own address", "Fit every screen from small phones to projectors", "Check that every refusal has a friendly line".
+Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/useSample.ts`, `src/pages/BigScreenPage.tsx`, `src/parts/Sidebar.tsx`, `src/words.ts`, `convex/convex.config.ts`, `tests/what-now.test.ts`, `tests/speech.test.ts`, `tests/refusals.test.ts`.
