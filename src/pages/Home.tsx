@@ -9,6 +9,7 @@ import { Answers, Foot, Tools, Voice } from "../home/End";
 import { Hosts } from "../home/Hosts";
 import { Ramble } from "../home/Ramble";
 import { Rooms } from "../home/Rooms";
+import { Snow } from "../home/Snow";
 import { Square } from "../home/Square";
 import { ThumbTryIt, TryIt } from "../home/TryIt";
 import { HOME } from "../homeWords";
@@ -67,6 +68,7 @@ export function Home() {
       </header>
       <main id="main" tabIndex={-1}>
         <section className="hero" data-part>
+          <Snow />
           <div className="say">
             <h1>{WORDS.headline}</h1>
             <p>{WORDS.underHeadline}</p>

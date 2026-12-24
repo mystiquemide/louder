@@ -73,7 +73,11 @@ export const HOME = {
     louder: {
       title: "Say it louder, it lands bigger",
       line: "Everyone reads along while you talk. Raise your voice and that word swells across the screen.",
-      speech: ["Every year we talk about the parking lot. It’s ", "huge", " and it’s always empty."],
+      speech: [
+        "Every year we talk about the parking lot. It’s ",
+        "huge",
+        " and it’s always empty.",
+      ],
     },
     time: {
       title: "Take your time, up to a point",

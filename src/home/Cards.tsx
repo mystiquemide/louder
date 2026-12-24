@@ -42,7 +42,7 @@ export function Cards() {
         </p>
       </Card>
       <Card {...stays}>
-        <div className="kept">
+        <div className="lands-here">
           <p>{WORDS.neighbor.name}</p>
           <p className="loud">{stays.question}</p>
           <p className="count">{WORDS.stage.same(4)}</p>

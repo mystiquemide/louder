@@ -175,10 +175,10 @@ figcaption {
 .count circle + circle {
   stroke-dashoffset: 50;
 }
-.show:has(.kept) {
+.show:has(.lands-here) {
   padding: 0.625rem;
 }
-.kept {
+.lands-here {
   display: grid;
   align-content: space-between;
   gap: 1.125rem;

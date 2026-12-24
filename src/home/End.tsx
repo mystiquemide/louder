@@ -8,6 +8,7 @@ import { Mark } from "../parts/Icon";
 import { Link } from "../parts/Link";
 import { GITHUB, WORDS } from "../words";
 import { Scene } from "./Photo";
+import { Snow } from "./Snow";
 import { TryIt } from "./TryIt";
 
 const { voice, answers, tools, foot, menu } = HOME;
@@ -72,6 +73,7 @@ export function Tools() {
 export function Foot() {
   return (
     <footer className="night" data-part>
+      <Snow />
       <div className="last">
         <h2>{foot.title}</h2>
         <TryIt name="foot-try" />

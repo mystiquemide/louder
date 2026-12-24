@@ -307,3 +307,6 @@
   width: 2.5rem;
   height: 2.5rem;
 }
+.menu-side .rows small {
+  font-size: 0.875rem;
+}

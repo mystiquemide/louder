@@ -6,10 +6,9 @@ export function useOnScreen(ref: RefObject<Element | null>, share = 0) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const watch = new IntersectionObserver(
-      (seen) => setOn(seen[seen.length - 1].isIntersecting),
-      { threshold: share },
-    );
+    const watch = new IntersectionObserver((seen) => setOn(seen[seen.length - 1].isIntersecting), {
+      threshold: share,
+    });
     watch.observe(ref.current);
     return () => watch.disconnect();
   }, [ref, share]);

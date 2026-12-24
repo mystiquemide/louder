@@ -21,7 +21,7 @@ export function Square() {
   const watching = useOnScreen(square, 0.1);
   const view = useSample(ready && watching && page === "stage", 0);
   return (
-    <div className="square" ref={square}>
+    <div className="town-square" ref={square}>
       {!photo && <i className="bone ground" aria-hidden="true" />}
       <Scene
         plain="square"
@@ -48,7 +48,12 @@ function Hands({ up }: { up: number }) {
       {[1, 2, 3, 4].map((one) => (
         <picture key={one} className={one <= up ? "up" : undefined}>
           <source media="(max-width: 560px)" srcSet={smallest(`hands-tall${end}`)} />
-          <img sizes={SIZES} srcSet={allWidths(`hands${end}`)} src={smallest(`hands${end}`)} alt="" />
+          <img
+            sizes={SIZES}
+            srcSet={allWidths(`hands${end}`)}
+            src={smallest(`hands${end}`)}
+            alt=""
+          />
         </picture>
       ))}
     </div>
