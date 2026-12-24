@@ -1,8 +1,10 @@
 // The big screen alone, at /r/CODE/stage.
 import { useQuery } from "convex/react";
+import { useEffect } from "react";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost, useStill } from "../clock";
 import { useHosting } from "../hosting";
+import { useDark } from "../lights";
 import { Button } from "../parts/Button";
 import { Lights } from "../parts/Lights";
 import { SizePicker } from "../parts/SizePicker";
@@ -20,6 +22,12 @@ export function BigScreen({ code }: { code: string }) {
   const hosting = useHosting();
   const [size, pickSize] = useTextSize();
   const [still, moved] = useStill();
+
+  const dark = useDark(code, room);
+  useEffect(() => {
+    document.documentElement.classList.toggle("night", dark);
+    return () => document.documentElement.classList.remove("night");
+  }, [dark]);
 
   if (is === "none") return <NoEvent />;
 
@@ -41,7 +49,7 @@ export function BigScreen({ code }: { code: string }) {
         code={code}
         says={says}
         sample={room?.kind === "sample"}
-        dark={room?.dark}
+        dark={dark}
         picture={room?.picture}
         size={size}
         whole

@@ -18,6 +18,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
+    <script>
+      // A big screen with its lights down is dark before anything else loads.
+      try {
+        const code = localStorage.getItem("louder.dark");
+        if (code && location.pathname.toUpperCase() === `/R/${code}/STAGE`)
+          document.documentElement.className = "night";
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

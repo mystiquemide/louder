@@ -1,10 +1,11 @@
 // The host's page, at /app/room. A host link opens /app/room/CODE with the key after a #.
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost } from "../clock";
 import { host, useHosting, type Hosting } from "../hosting";
+import { useDark } from "../lights";
 import { go, goInstead, useHash } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
@@ -105,6 +106,7 @@ function Instead({
 }
 
 function Controls({ room, event }: { room: Room; event: Hosting }) {
+  useDark(room.code, room);
   const { code } = event;
   const view = useQuery(api.floor.stage, { code });
   const line = useQuery(api.line.list, { code });
@@ -178,11 +180,21 @@ function Looks({ picture, event }: { picture: Picture | null; event: Hosting }) 
   );
 }
 
-/** Saved as soon as the host moves on to something else. */
+/** Saved on Enter, a moment after the typing stops, and when the host moves on to something else. */
 function FixNames({ names, event }: { names: string[]; event: Hosting }) {
   const save = useMutation(api.names.save);
   const [typed, setTyped] = useState<string[]>();
   const latest = useRef(0);
+  const { code, hostKey } = event;
+  const send = useCallback(
+    (names: string[]) => save({ code, hostKey, names }).catch(() => null),
+    [save, code, hostKey],
+  );
+  useEffect(() => {
+    if (!typed) return;
+    const timer = setTimeout(() => void send(typed), 800);
+    return () => clearTimeout(timer);
+  }, [typed, send]);
   return (
     <NameBoxes
       names={typed ?? names}
@@ -190,13 +202,14 @@ function FixNames({ names, event }: { names: string[]; event: Hosting }) {
         latest.current++;
         setTyped(names);
       }}
+      onEnter={() => typed && void send(typed)}
       onLeave={() => {
         if (!typed) return;
         const mine = latest.current;
         // What was kept comes back with the room. Typing since then is left alone.
-        void save({ ...event, names: typed }).then(
-          () => latest.current === mine && setTyped(undefined),
-        );
+        void send(typed).then((kept) => {
+          if (kept && latest.current === mine) setTyped(undefined);
+        });
       }}
     />
   );

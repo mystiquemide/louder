@@ -9,12 +9,14 @@ export function NameBoxes({
   names,
   change,
   free = 1,
+  onEnter,
   onLeave,
 }: {
   names: string[];
   change: (names: string[]) => void;
   /** How many empty boxes wait at the end. */
   free?: number;
+  onEnter?: () => void;
   /** They've moved on to something else. */
   onLeave?: () => void;
 }) {
@@ -42,6 +44,7 @@ export function NameBoxes({
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
               event.preventDefault();
+              onEnter?.();
               boxes.current?.querySelectorAll("input")[i + 1]?.focus();
             }}
             placeholder={WORDS.newEvent.addName}

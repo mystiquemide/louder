@@ -1,6 +1,6 @@
 // What's on the big screen right now, with the host's buttons under it.
 import { useMutation } from "convex/react";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { api } from "../../convex/_generated/api";
 import { useSecondsLeft } from "../clock";
 import type { Hosting } from "../hosting";
@@ -12,7 +12,7 @@ import { OpenScreen } from "./OpenScreen";
 import type { View } from "./Stage";
 
 const { room: words, buttons, stage } = WORDS;
-/** A second tap this soon was meant for the person who just left. */
+/** A second tap this soon was meant for what was there before. */
 const ONE_TAP = 1000;
 
 export function NowCard({
@@ -27,6 +27,13 @@ export function NowCard({
   const goNext = useMutation(api.floor.goNext);
   const clear = useMutation(api.floor.clear);
   const tapped = useRef(0);
+  // Next moves under the finger when the screen's cleared or put back.
+  const cleared = view.stage === "cleared";
+  const was = useRef(cleared);
+  useEffect(() => {
+    if (was.current !== cleared) tapped.current = Date.now();
+    was.current = cleared;
+  }, [cleared]);
   const name = view.name ?? "";
 
   const next = (main = true) => (

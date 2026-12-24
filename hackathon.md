@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T20:53:45Z
+- **Last updated:** 2026-12-24T21:19:10Z
 
 ## Partner evidence
 
@@ -93,3 +93,10 @@ Sentry now hears about crashes and a lost connection: the browser, the kind of p
 Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event. Then an event with three people typing and talking, with Next, Clear and Put it back at each moment, a double tap on Next that skipped nobody, and a 1,000 letter question on five screen sizes. Someone without the key gets no controls. With the big screen open in another window, it went dark 145 ms after the tap. Reading a page was tested with an answer Firecrawl gave earlier and with made-up ones for no names, a page that won't open, the daily limit and no answer at all. One live read of buildbreak.sh gave its 19 names and its share picture, for 5 credits. Pictures were tested with a big screen and a phone open: upright, sideways, wide and tiny ones, one too big, a text file named .jpg, a broken photo, Stop pressed halfway, the internet cut halfway, the sixth of the day, and someone without the key. An event was ended with every page open, with a picture and without one, and its links opened again after the clean-up and after a week. Every new screen was then checked at 20 sizes, from a 360 pixel phone both ways up to a 4K TV, and the big screen at six, for sideways scrolling, overlaps, small buttons and cut words. A crash with a name and a room code in its message was caught on the way out and held neither, then one test problem was sent and Sentry took it.
 Commits: "Let anyone start an event", "Show the names from the event page", "Give the host next and clear buttons", "Let the host turn the lights down", "Add the host pages to the menu", "Link the landing page to new events", "Let hosts add a picture of their event", "Show the event's picture after it ends", "Offer the picture from the event page", "Fit the app to every screen", "Report crashes to Sentry".
 Proof: `src/pages/NewEvent.tsx`, `src/pages/RunTheRoom.tsx`, `src/pages/PictureSteps.tsx`, `src/shrink.ts`, `convex/pictures.ts`, `src/parts/NowCard.tsx`, `src/parts/NameBoxes.tsx`, `src/parts/Lights.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`, `tests/pictures.test.ts`, `convex/pagePicture.ts`, `tests/page-picture.test.ts`, `convex/crons.ts`, `src/lib/report.ts`, `tests/report.test.ts`.
+
+### 2026-12-24 - a2cca7a
+The event screens are easier on the host. A wide poster can shrink until all of it shows, names are saved on Enter and a moment after typing stops, and leaving "Add a picture?" keeps the picture that's there. A dark hall gets a dark loading screen, and a double tap on "Clear the screen" can't skip the next person.
+Tested in a real browser with the picture from buildbreak.sh, on its saved copy: all of it shows and sits in the middle at every shape. Names came back after a reload, and every frame of a reload with the lights down was dark.
+What didn't work: stopping a new picture halfway used to lose the old one too. Now the old one comes back.
+Commits: "Take test pictures out", "Let hosts show their whole picture", "Save names sooner and keep dark rooms dark".
+Proof: `src/parts/Scene.tsx`, `src/pages/PictureSteps.tsx`, `convex/pictures.ts`, `tests/pictures.test.ts`, `src/pages/RunTheRoom.tsx`, `src/lights.ts`, `src/parts/NowCard.tsx`.
