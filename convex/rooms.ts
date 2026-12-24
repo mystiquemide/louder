@@ -73,6 +73,17 @@ export const rename = mutation({
   },
 });
 
+/** Host: turns the big screen's lights down, or back up. */
+export const setLights = mutation({
+  args: { code: v.string(), hostKey: v.string(), dark: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { code, hostKey, dark }) => {
+    const room = await findRoomAsHost(ctx, code, hostKey);
+    await ctx.db.patch("rooms", room._id, { dark });
+    return null;
+  },
+});
+
 export const open = query({
   args: { code: v.string() },
   returns: v.union(
@@ -81,6 +92,7 @@ export const open = query({
       title: v.string(),
       kind: v.union(v.literal("sample"), v.literal("real")),
       names: v.array(v.string()),
+      dark: v.boolean(),
       expiresAt: v.number(),
     }),
     v.null(),
@@ -88,8 +100,8 @@ export const open = query({
   handler: async (ctx, args) => {
     const room = await roomByCode(ctx, args.code);
     if (!room) return null;
-    const { code, title, kind, names, expiresAt } = room;
-    return { code, title, kind, names, expiresAt };
+    const { code, title, kind, names, dark = false, expiresAt } = room;
+    return { code, title, kind, names, dark, expiresAt };
   },
 });
 

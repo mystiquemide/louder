@@ -17,6 +17,8 @@ export default defineSchema({
     // Only real rooms have a host. The key itself is never stored.
     hostKeyHash: v.optional(v.string()),
     names: v.array(v.string()),
+    // The host turned the big screen's lights down.
+    dark: v.optional(v.boolean()),
     // Whose turn it is. Stays set while their question is up.
     floor: v.union(v.id("hands"), v.null()),
     expiresAt: v.number(),

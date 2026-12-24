@@ -86,6 +86,7 @@ test("every change to an ended room still says no_room", async () => {
     () => t.mutation(api.words.choose, { ...me, sentence: 0 }),
     () => t.mutation(api.words.same, { ...me, step: 1, leaveLine: false }),
     () => t.mutation(api.rooms.rename, { ...host, title: "Late" }),
+    () => t.mutation(api.rooms.setLights, { ...host, dark: true }),
     () => t.mutation(api.names.save, { ...host, names: [] }),
     () => t.action(api.mic.getPass, me),
   ]) {

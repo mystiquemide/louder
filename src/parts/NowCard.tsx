@@ -7,6 +7,7 @@ import type { Hosting } from "../hosting";
 import { WORDS } from "../words";
 import { Button } from "./Button";
 import { Clock } from "./Clock";
+import { Lights } from "./Lights";
 import { OpenScreen } from "./OpenScreen";
 import type { View } from "./Stage";
 
@@ -14,7 +15,15 @@ const { room: words, buttons, stage } = WORDS;
 /** A second tap this soon was meant for the person who just left. */
 const ONE_TAP = 1000;
 
-export function NowCard({ view, event }: { view: View; event: Hosting }) {
+export function NowCard({
+  view,
+  event,
+  dark,
+}: {
+  view: View;
+  event: Hosting;
+  dark: boolean;
+}) {
   const goNext = useMutation(api.floor.goNext);
   const clear = useMutation(api.floor.clear);
   const tapped = useRef(0);
@@ -63,7 +72,15 @@ export function NowCard({ view, event }: { view: View; event: Hosting }) {
 
   switch (view.stage) {
     case "empty":
-      return card("", words.nobody.title, words.nobody.line, <OpenScreen code={event.code} main />);
+      return card(
+        "",
+        words.nobody.title,
+        words.nobody.line,
+        <>
+          <OpenScreen code={event.code} main />
+          <Lights dark={dark} event={event} big />
+        </>,
+      );
     case "waiting":
       if (!view.typing) {
         return card("next", words.waitingFor(name), <MovingOn endsAt={view.endsAt} />, next());

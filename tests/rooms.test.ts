@@ -24,6 +24,7 @@ test("a sample room lasts an hour and a real one lasts a day", async () => {
     title: "PTA night",
     kind: "real",
     names: [],
+    dark: false,
     expiresAt: Date.now() + 24 * HOUR,
   });
 
@@ -136,4 +137,22 @@ test("only the host can rename an event, and the title has the same rules", asyn
   expect((await refusal(rename(" "))).code).toBe("bad_title");
   expect((await refusal(rename("x".repeat(81)))).code).toBe("bad_title");
   expect((await refusal(rename("Mine now", "wrong"))).code).toBe("not_host");
+});
+
+test("only the host can turn the lights down, and everyone's screen hears about it", async () => {
+  const t = startBackend();
+  const { code, hostKey } = await t.mutation(api.rooms.createEvent, {
+    browser: browser("a"),
+    title: "Town hall",
+  });
+  const lights = (dark: boolean, key = hostKey) =>
+    t.mutation(api.rooms.setLights, { code, hostKey: key, dark });
+  const isDark = async () => (await t.query(api.rooms.open, { code }))?.dark;
+  expect(await isDark()).toBe(false);
+  await lights(true);
+  expect(await isDark()).toBe(true);
+  expect((await refusal(lights(false, "wrong"))).code).toBe("not_host");
+  expect(await isDark()).toBe(true);
+  await lights(false);
+  expect(await isDark()).toBe(false);
 });

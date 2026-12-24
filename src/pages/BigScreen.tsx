@@ -1,10 +1,10 @@
 // The big screen alone, at /r/CODE/stage.
 import { useQuery } from "convex/react";
-import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost, useStill } from "../clock";
-import { keep, recall } from "../keep";
+import { useHosting } from "../hosting";
 import { Button } from "../parts/Button";
+import { Lights } from "../parts/Lights";
 import { SizePicker } from "../parts/SizePicker";
 import { NoEvent } from "../parts/Messages";
 import { Stage } from "../parts/Stage";
@@ -17,7 +17,7 @@ export function BigScreen({ code }: { code: string }) {
   const view = useQuery(api.floor.stage, { code }) ?? undefined;
   const lost = useLost();
   const slow = useAfter(3, is === "loading");
-  const [dark, setDark] = useState(() => recall("lights") === "down");
+  const hosting = useHosting();
   const [size, pickSize] = useTextSize();
   const [still, moved] = useStill();
 
@@ -41,22 +41,15 @@ export function BigScreen({ code }: { code: string }) {
         code={code}
         says={says}
         sample={room?.kind === "sample"}
-        dark={dark}
+        dark={room?.dark}
         size={size}
         whole
       />
       <div className="tools">
         <SizePicker size={size} pick={pickSize} />
-        <Button
-          name="lights"
-          icon={dark ? "sun" : "moon"}
-          onClick={() => {
-            keep("lights", dark ? "up" : "down");
-            setDark(!dark);
-          }}
-        >
-          {dark ? WORDS.stage.lightsUp : WORDS.stage.lightsDown}
-        </Button>
+        {is === "open" && hosting?.code === room.code && (
+          <Lights dark={room.dark} event={hosting} />
+        )}
         {document.fullscreenEnabled && (
           <Button
             name="full-screen"

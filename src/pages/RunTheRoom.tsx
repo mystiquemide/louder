@@ -9,6 +9,7 @@ import { go, goInstead, useHash } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Rows } from "../parts/LineList";
+import { Lights } from "../parts/Lights";
 import { NameBoxes } from "../parts/NameBoxes";
 import { NowCard } from "../parts/NowCard";
 import { OpenScreen } from "../parts/OpenScreen";
@@ -87,10 +88,15 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
     <main className="app-main" data-now="running">
       <div className="heading">
         <h1>{room.title}</h1>
-        {view.stage !== "empty" && <OpenScreen code={code} />}
+        {view.stage !== "empty" && (
+          <>
+            <OpenScreen code={code} />
+            <Lights dark={room.dark} event={event} />
+          </>
+        )}
       </div>
       <div className="run">
-        <NowCard view={view} event={event} />
+        <NowCard view={view} event={event} dark={room.dark} />
         <section className="box" data-part="line">
           <h2>{WORDS.app.inLine}</h2>
           {line.next.length > 0 ? (
