@@ -2,14 +2,14 @@ import { expect, test } from "vitest";
 import { findQuestion, splitSentences } from "../convex/question";
 import { speeches } from "./speeches";
 
-test("at least 36 of the 40 speeches leave the right question", () => {
+test("at least 37 of the 40 speeches leave the right question", () => {
   const misses = speeches.flatMap(({ said, question }, i) => {
     const got = findQuestion(said);
     return got === question ? [] : [{ speech: i + 1, got, question }];
   });
   console.log(`${speeches.length - misses.length} of ${speeches.length} right`, misses);
   expect(speeches).toHaveLength(40);
-  expect(misses.length).toBeLessThanOrEqual(4);
+  expect(misses.length).toBeLessThanOrEqual(3);
 });
 
 test("fillers go from the front only, and nothing else changes", () => {
@@ -25,4 +25,41 @@ test("numbers and addresses don't split a sentence", () => {
   expect(splitSentences("It's 3.5 miles to example.com today. Why? Go!")).toEqual([
     "It's 3.5 miles to example.com today.", "Why?", "Go!",
   ]);
+});
+
+test("short forms and initials don't end a sentence", () => {
+  for (const whole of [
+    "Does the 14 bus stop at St. Mary's on Sundays?",
+    "Did Mr. Hall, Mrs. Diaz and Ms. Chen agree with Dr. Osei?",
+    "Will Rev. Brown and Sam Jones Jr. be there?",
+    "Is this the only one in the U.S. right now?",
+    "Has J. Lopez or T. S. Reed signed it?",
+  ]) {
+    expect(findQuestion(`I live nearby. ${whole} Thanks.`)).toBe(whole);
+  }
+  for (const [said, first] of [
+    ["So do I. Who pays?", "So do I."],
+    ["It starts at 7 p.m. Who pays?", "It starts at 7 p.m."],
+    ["I came in first. Who pays?", "I came in first."],
+    ["We don't have WiFi or TVs. Who pays?", "We don't have WiFi or TVs."],
+  ]) {
+    expect(splitSentences(said)).toEqual([first, "Who pays?"]);
+  }
+});
+
+test("I'm just wondering counts as asking", () => {
+  expect(findQuestion("Hi. I'm just wondering who runs this.")).toBe("I'm just wondering who runs this.");
+  expect(findQuestion("So I’m just wondering who runs this")).toBe("I’m just wondering who runs this");
+});
+
+test("mic checks and okays aren't questions", () => {
+  for (const check of [
+    "Hello?", "Hello? Hello?", "Is this thing on?", "Can everyone hear me?", "Um, can everyone hear me?",
+    "I'll keep it short, okay?", "I'll keep it short, OK?",
+  ]) {
+    expect([check, findQuestion(check)]).toEqual([check, null]);
+    expect(findQuestion(`Who pays? ${check}`)).toBe("Who pays?");
+  }
+  expect(findQuestion("Is the park okay?")).toBe("Is the park okay?");
+  expect(findQuestion("Can everyone hear me out on the parking plan?")).toBe("Can everyone hear me out on the parking plan?");
 });

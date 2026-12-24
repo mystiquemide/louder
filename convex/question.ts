@@ -8,13 +8,16 @@ const TAGS = [
   "you know what i mean",
   "does that make sense",
   "can you hear me",
+  "can everyone hear me",
   "is this on",
+  "is this thing on",
+  "hello",
 ];
-const TAG_ENDING = /, (right|you know)\?$/i;
+const TAG_ENDING = /, (right|you know|okay|ok)\?$/i;
 
 /** How people ask without a question mark. */
 const OPENERS =
-  /\b(i was wondering|i was just wondering|i'm wondering|i wanted to ask|i want to ask|i'd like to ask|i'd like to know|i want to know|my question is|can you tell|could you tell|does anyone know)\b/i;
+  /\b(i was wondering|i was just wondering|i'm wondering|i'm just wondering|i wanted to ask|i want to ask|i'd like to ask|i'd like to know|i want to know|my question is|can you tell|could you tell|does anyone know)\b/i;
 
 const FILLERS = /^((so|um|uh|er|well|okay|like|hi|hey),?\s+)+/i;
 
@@ -27,11 +30,20 @@ export function findQuestion(said: string): string | null {
   return found ? trimStart(found) : null;
 }
 
+/**
+ * Dots that don't end a sentence: "St. Mary's", and single letters like
+ * "J. Lopez" or "U.S.". Capitals only, so "7 p.m." can end one, and so can "So do I."
+ */
+const NOT_AN_END = /(?<![\p{L}\p{N}'’])(?:St|Mrs?|Ms|Dr|Rev|Jr|[A-HJ-Z])\.$/u;
+
 export function splitSentences(said: string): string[] {
-  return said
-    .trim()
-    .split(/(?<=[.?!]["”’]?)\s+/)
-    .filter(Boolean);
+  const sentences: string[] = [];
+  for (const part of said.trim().split(/(?<=[.?!]["”’]?)\s+/).filter(Boolean)) {
+    const last = sentences.at(-1);
+    if (last && NOT_AN_END.test(last)) sentences[sentences.length - 1] = `${last} ${part}`;
+    else sentences.push(part);
+  }
+  return sentences;
 }
 
 /** Drops the "so, um" from the front and changes nothing else. */
