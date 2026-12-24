@@ -15,7 +15,7 @@ const quiet: Facts = {
   putAway: false,
 };
 const hand = (state: string, more: object = {}) =>
-  ({ name: "Dana", state, using: null, place: null, ...more }) as Hand;
+  ({ name: "Ana", state, using: null, place: null, ...more }) as Hand;
 const now = (facts: Partial<Facts>) => whatNow({ ...quiet, ...facts });
 const asking = { stage: "question" } as const;
 

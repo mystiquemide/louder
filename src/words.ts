@@ -18,7 +18,7 @@ export const WORDS = {
 
   /** The sample speech. The last sentence is the one that stays. */
   neighbor: {
-    name: "Dana",
+    name: "A neighbor",
     ramble:
       "So, I’ve lived on Maple Street for twenty-two years. My kids learned to ride bikes out there. I love a street fair, I ran the chili booth.",
     question: "If Main Street is closed on Saturdays, where are people going to park?",
@@ -53,7 +53,7 @@ export const WORDS = {
       line: "What should the screen call you? First name is plenty.",
     },
     yourName: "Your name",
-    exampleName: "Dana",
+    exampleName: "Your first name",
     noName: "The screen says “Someone in the room”.",
     longName: "Keep it under 20 letters so it fits the screen.",
     inLine: (place: number) => ({

@@ -31,7 +31,10 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   const waited = useAfter(2, true);
   const returning = came && !turn && is === "loading" && !waited;
 
-  const live = turn && turn.view.stage !== "empty" ? turn.view : undefined;
+  // Their turn takes the stage at the tap, so their words never sit under the sample's name.
+  const starting = turn?.busy ? { ...turn.view, stage: "waiting" as const } : undefined;
+  const live = turn && turn.view.stage !== "empty" ? turn.view : starting;
+  const mine = turn !== null && (turn.onStage || live === starting);
   const sampleOn = !live && !returning && is !== "over";
   const [round, setRound] = useState(0);
   const sample = useSample(sampleOn, round);
@@ -73,7 +76,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
               view={live ?? sample}
               code={turn?.room.code ?? ""}
               says={says}
-              mine={live !== undefined && turn?.onStage}
+              mine={live !== undefined && mine}
               sample
             />
           </SafePart>
