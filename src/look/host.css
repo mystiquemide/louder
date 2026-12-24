@@ -57,3 +57,175 @@
   height: 2.75rem;
   border-radius: 999px;
 }
+
+/* Running the room: what's showing, the line, and the names */
+.app-main:has(> .run) {
+  align-content: start;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.875rem;
+}
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr);
+  gap: 1rem;
+}
+.now-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+  min-height: 18.75rem;
+  /* However long the question is, its buttons stay on the page */
+  max-height: calc(100cqh - 8rem);
+  padding: clamp(1.375rem, 2.6cqw, 2.25rem);
+  border-radius: 1.75rem;
+  background: var(--snow);
+}
+.now-card > div:first-child {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: currentColor transparent;
+}
+.now-card h2 {
+  font-size: clamp(1.625rem, 2.7cqw, 2.375rem);
+  line-height: 1.28;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.now-card h2.long {
+  font-size: 1.375rem;
+}
+.now-card p {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.now-card.question {
+  background: var(--cobalt);
+  color: #fff;
+}
+.now-card.next {
+  background: var(--pink);
+}
+.now-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.now-buttons .btn:not(.main) {
+  background: var(--ice);
+}
+.now-card.question .btn {
+  background: #3f60dd;
+  color: #fff;
+}
+.now-card.question .btn.main {
+  background: #fff;
+  color: var(--ink);
+}
+.now-card.question :focus-visible {
+  outline-color: #fff;
+}
+.now-buttons .bone {
+  height: 3.75rem;
+  border-radius: 999px;
+}
+.box {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-radius: 1.75rem;
+  background: var(--snow);
+  --field: var(--ice);
+}
+.box.wide {
+  grid-column: 1/-1;
+}
+.box h2 {
+  padding: 0 0.375rem 0.25rem;
+  font: 700 1.0625rem/1.3 var(--body);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+.box > p {
+  padding: 0 0.375rem 0.375rem;
+}
+.box .rows {
+  display: grid;
+  gap: 0.5rem;
+}
+.box .rows li {
+  padding: 0.75rem 1.375rem 0.75rem 0.875rem;
+  border-radius: 999px;
+  background: var(--ice);
+}
+.box .rows small {
+  font-size: 0.9375rem;
+}
+.box > .bone {
+  height: 3.25rem;
+  border-radius: 999px;
+}
+@container app (max-width: 899px) {
+  .run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container app (max-width: 759px) {
+  .heading h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .now-card {
+    min-height: 15rem;
+    /* Under the title and its button, and over the tabs */
+    max-height: max(15rem, calc(100cqh - 19rem - var(--top) - var(--bottom)));
+  }
+  .now-buttons > * {
+    flex: 1 1 auto;
+    min-height: 3.5rem;
+  }
+}
+@container app (max-height: 480px) {
+  .run {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .heading {
+    flex-wrap: nowrap;
+  }
+  .heading h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 1.375rem;
+  }
+  .heading .btn {
+    flex: none;
+  }
+  .now-card {
+    min-height: 0;
+    /* What's left under the title */
+    max-height: calc(100cqh - 6.25rem - var(--top) - var(--bottom));
+    padding: 1.125rem;
+  }
+  .now-card h2,
+  .now-card h2.long {
+    font-size: 1.375rem;
+  }
+  .now-buttons {
+    gap: 0.5rem;
+  }
+  .now-buttons .btn {
+    min-height: 2.875rem;
+    padding: 0 1rem;
+    font-size: 1rem;
+  }
+}

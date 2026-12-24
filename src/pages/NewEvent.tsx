@@ -10,9 +10,8 @@ import { go, goInstead, useStep } from "../path";
 import { Block, Bones } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { HostLink } from "../parts/HostLink";
-import { Icon } from "../parts/Icon";
-import { Link } from "../parts/Link";
 import { NameBoxes } from "../parts/NameBoxes";
+import { OpenScreen } from "../parts/OpenScreen";
 import { Page } from "../parts/Page";
 import { readRefusal } from "../refusal";
 import { linesFor, WORDS } from "../words";
@@ -318,15 +317,12 @@ function Ready({ event }: { event: Hosting }) {
         says: newEvent.ready,
         body: <HostLink link={hostLink(event)} />,
         buttons: (
-          <Link
-            name="open-screen"
-            href={`/r/${event.code}/stage`}
-            target="_blank"
-            className="btn main"
-          >
-            <Icon name="monitor" />
-            {buttons.openBigScreen}
-          </Link>
+          <>
+            <OpenScreen code={event.code} main />
+            <Button name="run-room" big onClick={() => go("/app/room")}>
+              {buttons.runTheRoom}
+            </Button>
+          </>
         ),
       }}
     />

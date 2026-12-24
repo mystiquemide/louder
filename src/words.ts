@@ -197,6 +197,36 @@ export const WORDS = {
     },
   },
 
+  room: {
+    asked: (name: string, shared: string) => (shared ? `${name} asked, and ${shared}` : `${name} asked`),
+    waitingFor: (name: string) => `Waiting for ${name}`,
+    moveOn: (seconds: number) =>
+      `We’ll move on in ${seconds === 1 ? "1 second" : `${seconds} seconds`}.`,
+    nobody: {
+      title: "Nobody’s in line yet",
+      line: "Put the code on the big screen and give it a minute.",
+    },
+    cleared: { title: "Cleared", line: "The big screen stays clear until the next person." },
+    handsShow: "Hands show up here as they go up.",
+    names: "Names we’ll spell right",
+    noEvent: {
+      title: "No event to run yet",
+      line: "The sample runs itself. Start your own event and the controls show up here.",
+    },
+    notHost: {
+      title: "This page is for the host",
+      line: "If that’s you, open the host link you saved.",
+    },
+    ended: {
+      title: "This event has ended",
+      line: "Events last a day. The words from it are deleted.",
+    },
+    offline: {
+      title: "You’re offline",
+      line: "The event keeps going. Your controls come back when you do.",
+    },
+  },
+
   loading: { title: "Still loading", line: "Slow Wi-Fi, maybe." },
   offline: { title: "You’re offline", line: "This page will load when you’re back." },
   broke: {
@@ -234,6 +264,12 @@ export const WORDS = {
     copyHostLink: "Copy host link",
     copied: "Copied",
     openBigScreen: "Open the big screen",
+    runTheRoom: "Run the room",
+    clearTheScreen: "Clear the screen",
+    putItBack: "Put it back",
+    startAnEvent: "Start an event",
+    startANewEvent: "Start a new event",
+    askInstead: "Ask a question instead",
   },
 };
 

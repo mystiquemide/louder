@@ -7,7 +7,8 @@ import { usePassed } from "./clock";
 
 export type Room = NonNullable<FunctionReturnType<typeof api.rooms.open>>;
 export type RoomNow =
-  | { is: "loading" | "none"; room?: undefined }
+  | { is: "loading"; room?: undefined }
+  | { is: "none"; room?: undefined }
   | { is: "open" | "over"; room: Room };
 
 export function useRoom(code: string | null): RoomNow {

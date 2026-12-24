@@ -23,6 +23,9 @@ function onMove(changed: () => void) {
 
 export const usePath = () => useSyncExternalStore(onMove, () => window.location.pathname);
 
+/** What's after the #, which the browser keeps to itself. */
+export const useHash = () => useSyncExternalStore(onMove, () => window.location.hash.slice(1));
+
 /** Where someone is inside a page that has a few steps. The back button and a reload both keep it. */
 export const useStep = () =>
   useSyncExternalStore(onMove, () => {

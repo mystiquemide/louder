@@ -8,8 +8,16 @@ import { useSampleRoom } from "../useSampleRoom";
 import { AskPage } from "./AskPage";
 import { BigScreenPage } from "./BigScreenPage";
 import { NewEvent } from "./NewEvent";
+import { RunTheRoom } from "./RunTheRoom";
 
-export function InApp({ page }: { page: "/app" | "/app/ask" | "/app/new" }) {
+export function InApp({
+  page,
+  link,
+}: {
+  page: "/app" | "/app/ask" | "/app/room" | "/app/new";
+  /** The code in a host link. */
+  link?: string;
+}) {
   const sample = useSampleRoom(page === "/app");
   const [asking, setAsking] = useState(() => recall("asking"));
   // Letters typed just now, not ones this browser remembers from before.
@@ -35,6 +43,8 @@ export function InApp({ page }: { page: "/app" | "/app/ask" | "/app/new" }) {
             <BigScreenPage {...sample} />
           ) : page === "/app/new" ? (
             <NewEvent />
+          ) : page === "/app/room" ? (
+            <RunTheRoom link={link} />
           ) : (
             <AskPage code={asking} justTyped={justTyped} setCode={ask} />
           )}

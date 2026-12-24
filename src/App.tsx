@@ -21,6 +21,9 @@ function pageFor(path: string) {
   if (first === "app" && !second) return <InApp page="/app" />;
   if (first === "app" && second === "ask" && !third) return <InApp page="/app/ask" />;
   if (first === "app" && second === "new" && !third) return <InApp page="/app/new" />;
+  if (first === "app" && second === "room") {
+    return <InApp page="/app/room" link={third?.toUpperCase()} />;
+  }
   if (first === "r" && second && third === "stage") {
     return <BigScreen code={second.toUpperCase()} />;
   }

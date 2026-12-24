@@ -1,0 +1,187 @@
+// The host's page, at /app/room. A host link opens /app/room/CODE with the key after a #.
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useRef, useState } from "react";
+import "../look/host.css";
+import { api } from "../../convex/_generated/api";
+import { useAfter, useLost } from "../clock";
+import { host, useHosting, type Hosting } from "../hosting";
+import { go, goInstead, useHash } from "../path";
+import { Block, Bones, Line } from "../parts/Bones";
+import { Button } from "../parts/Button";
+import { Rows } from "../parts/LineList";
+import { NameBoxes } from "../parts/NameBoxes";
+import { NowCard } from "../parts/NowCard";
+import { OpenScreen } from "../parts/OpenScreen";
+import { Page } from "../parts/Page";
+import { placeRow } from "../parts/rows";
+import { useRoom, type Room } from "../useRoom";
+import { WORDS, type Lines } from "../words";
+
+const { room: words, buttons } = WORDS;
+
+export function RunTheRoom({ link }: { link?: string }) {
+  const keyInLink = useHash();
+  const hosting = useHosting();
+  const code = link ?? hosting?.code ?? null;
+  const kept = hosting?.code === code ? hosting?.hostKey : undefined;
+  const hostKey = (link && keyInLink) || kept;
+  const { is, room } = useRoom(code);
+  const isHost = useQuery(api.rooms.isHost, code && hostKey && room ? { code, hostKey } : "skip");
+  const lost = useLost();
+
+  useEffect(() => {
+    if (link && hostKey && is === "open" && isHost) {
+      // This browser hosts it from now on, and the key leaves the address bar.
+      host({ code: link, hostKey });
+      goInstead("/app/room");
+    } else if (link && keyInLink && (isHost === false || is === "none" || is === "over")) {
+      goInstead(`/app/room/${link}`);
+    } else if (!link && is === "none") {
+      host(null);
+    }
+  }, [link, keyInLink, hostKey, is, isHost]);
+
+  if (!code || (!link && is === "none")) {
+    return <Instead now="no-event" says={words.noEvent} start={buttons.startAnEvent} />;
+  }
+  if (is === "none") {
+    return <Instead now="none" says={WORDS.nothingHere} start={buttons.startAnEvent} />;
+  }
+  if (is === "over") {
+    return <Instead now="over" says={words.ended} start={buttons.startANewEvent} />;
+  }
+  if (lost) return <Page now="offline" moment={{ says: words.offline }} />;
+  if (is === "loading" || (hostKey && isHost === undefined)) return <Loading />;
+  if (!hostKey || !isHost) return <Instead now="not-host" says={words.notHost} />;
+  return <Controls room={room} event={{ code: room.code, hostKey }} />;
+}
+
+/** Why there are no controls, and where to go from here. */
+function Instead({ now, says, start }: { now: string; says: Lines; start?: string }) {
+  return (
+    <Page
+      now={now}
+      picture
+      moment={{
+        says,
+        buttons: start ? (
+          <Button name="start-event" main icon="plus" onClick={() => go("/app/new")}>
+            {start}
+          </Button>
+        ) : (
+          <Button name="ask-instead" main onClick={() => go("/app/ask")}>
+            {buttons.askInstead}
+          </Button>
+        ),
+      }}
+    />
+  );
+}
+
+function Controls({ room, event }: { room: Room; event: Hosting }) {
+  const { code } = event;
+  const view = useQuery(api.floor.stage, { code });
+  const line = useQuery(api.line.list, { code });
+  if (!view || !line) return <Loading />;
+  return (
+    <main className="app-main" data-now="running">
+      <div className="heading">
+        <h1>{room.title}</h1>
+        {view.stage !== "empty" && <OpenScreen code={code} />}
+      </div>
+      <div className="run">
+        <NowCard view={view} event={event} />
+        <section className="box" data-part="line">
+          <h2>{WORDS.app.inLine}</h2>
+          {line.next.length > 0 ? (
+            <Rows
+              rows={line.next.map((name, i) =>
+                i === 0 ? placeRow(name, i) : { name, says: WORDS.app.placeInLine(i + 2) },
+              )}
+            />
+          ) : (
+            <p>{words.handsShow}</p>
+          )}
+        </section>
+        <section className="box wide" data-part="names">
+          <h2>{words.names}</h2>
+          <FixNames names={room.names} event={event} />
+        </section>
+      </div>
+    </main>
+  );
+}
+
+/** Saved as soon as the host moves on to something else. */
+function FixNames({ names, event }: { names: string[]; event: Hosting }) {
+  const save = useMutation(api.names.save);
+  const [typed, setTyped] = useState<string[]>();
+  const latest = useRef(0);
+  return (
+    <NameBoxes
+      names={typed ?? names}
+      change={(names) => {
+        latest.current++;
+        setTyped(names);
+      }}
+      onLeave={() => {
+        if (!typed) return;
+        const mine = latest.current;
+        // What was kept comes back with the room. Typing since then is left alone.
+        void save({ ...event, names: typed }).then(
+          () => latest.current === mine && setTyped(undefined),
+        );
+      }}
+    />
+  );
+}
+
+function Loading() {
+  const slow = useAfter(3, true);
+  if (slow) return <Page now="loading" moment={{ says: WORDS.loading }} />;
+  return (
+    <main className="app-main" data-now="loading">
+      <Bones>
+        <div className="heading">
+          <h1>
+            <Line width="16rem" />
+          </h1>
+          <Block width="13.5rem" />
+        </div>
+        <div className="run">
+          <section className="now-card">
+            <div>
+              <h2>
+                <Line width="75%" />
+              </h2>
+              <p>
+                <Line width="90%" />
+              </p>
+            </div>
+            <div className="now-buttons">
+              <Block width="7.5rem" />
+              <Block width="11rem" />
+            </div>
+          </section>
+          <section className="box">
+            <h2>
+              <Line width="5rem" />
+            </h2>
+            <Block />
+            <Block />
+          </section>
+          <section className="box wide">
+            <h2>
+              <Line width="11rem" />
+            </h2>
+            <div className="name-boxes">
+              {[9, 10, 8].map((width) => (
+                <Block key={width} width={`${width}rem`} />
+              ))}
+            </div>
+          </section>
+        </div>
+      </Bones>
+    </main>
+  );
+}
