@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T20:09:43Z
+- **Last updated:** 2026-12-24T20:12:31Z
 
 ## Partner evidence
 
@@ -84,9 +84,9 @@ What didn't work: the first version of the long list squashed two-line sentences
 Commits: "Keep the menu solid and the footer easy to read", "Fix the small things on the app screens".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`, `src/parts/Stage.tsx`, `src/look/look.css`, `src/look/home.css`.
 
-### 2026-12-24 - 3e27f49
+### 2026-12-24 - 972dd82
 People can start their own event now. They name it, paste the event page if there is one, fix the speakers' names it finds, and get a private host link to save. The page and the names can both be skipped.
-The host link opens Run the room, with who's up, the line, Next, Clear the screen, Put it back and the names to fix. The key is saved in that browser and leaves the address bar. Lights down is the host's switch now, and it turns the room's big screen dark at once.
+The host link opens Run the room, with who's up, the line, Next, Clear the screen, Put it back and the names to fix. The key is saved in that browser and leaves the address bar. Lights down is the host's switch now, and it turns the room's big screen dark at once. Both pages are in the menu, where the line and the join code belong to the host's own event.
 Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event. Then an event with three people typing and talking, with Next, Clear and Put it back at each moment, a double tap on Next that skipped nobody, and a 1,000 letter question on five screen sizes. Someone without the key gets no controls. With the big screen open in another window, it went dark 145 ms after the tap. Reading a page was tested with an answer Firecrawl gave earlier and with made-up ones for no names, a page that won't open, the daily limit and no answer at all, so it cost no credits.
-Commits: "Let anyone start an event", "Show the names from the event page", "Give the host next and clear buttons", "Let the host turn the lights down".
+Commits: "Let anyone start an event", "Show the names from the event page", "Give the host next and clear buttons", "Let the host turn the lights down", "Add the host pages to the menu".
 Proof: `src/pages/NewEvent.tsx`, `src/pages/RunTheRoom.tsx`, `src/parts/NowCard.tsx`, `src/parts/NameBoxes.tsx`, `src/parts/Lights.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`.

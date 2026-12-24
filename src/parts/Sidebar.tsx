@@ -29,6 +29,20 @@ const PAGES: { href: string; name: string; icon: IconName; long: string; short: 
     long: WORDS.app.askAQuestion,
     short: WORDS.app.ask,
   },
+  {
+    href: "/app/room",
+    name: "nav-room",
+    icon: "users",
+    long: WORDS.buttons.runTheRoom,
+    short: WORDS.app.room,
+  },
+  {
+    href: "/app/new",
+    name: "nav-new",
+    icon: "plus",
+    long: WORDS.app.newEvent,
+    short: WORDS.app.new,
+  },
 ];
 
 export function Sidebar({

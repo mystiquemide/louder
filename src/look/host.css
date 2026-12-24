@@ -178,6 +178,9 @@
   }
 }
 @container app (max-width: 759px) {
+  .heading {
+    gap: 0.625rem 0.375rem;
+  }
   .heading h1 {
     display: -webkit-box;
     -webkit-box-orient: vertical;

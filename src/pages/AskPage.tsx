@@ -103,7 +103,17 @@ function InRoom({
       <Page
         now="over"
         picture
-        moment={{ says: WORDS.phone.ended, buttons: watchSample(true) }}
+        moment={{
+          says: WORDS.phone.ended,
+          buttons: (
+            <>
+              {watchSample(true)}
+              <Button name="start-event" onClick={() => go("/app/new")}>
+                {WORDS.buttons.startAnEvent}
+              </Button>
+            </>
+          ),
+        }}
       />
     );
   }

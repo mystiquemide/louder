@@ -1,6 +1,7 @@
 // The app: the sidebar, and whichever page is open beside it.
 import { useState } from "react";
 import "../look/app.css";
+import { useHosting } from "../hosting";
 import { keep, recall } from "../keep";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
@@ -18,6 +19,7 @@ export function InApp({
   /** The code in a host link. */
   link?: string;
 }) {
+  const hosting = useHosting();
   const sample = useSampleRoom(page === "/app");
   const [asking, setAsking] = useState(() => recall("asking"));
   // Letters typed just now, not ones this browser remembers from before.
@@ -33,7 +35,11 @@ export function InApp({
         <SafePart small>
           <Sidebar
             here={page}
-            code={(page === "/app/ask" && asking) || sample.code}
+            code={
+              page === "/app/room" || page === "/app/new"
+                ? (hosting?.code ?? null)
+                : (page === "/app/ask" && asking) || sample.code
+            }
             making={page === "/app" && !sample.code && !sample.trouble}
             leaveRoom={() => ask(null)}
           />
