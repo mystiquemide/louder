@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost } from "../clock";
-import type { SetName } from "../../convex/colors";
+import { isSet } from "../../convex/colors";
 import { COLORS, setFor } from "../colors";
 import { host, useHosting, type Hosting } from "../hosting";
 import { useDark } from "../lights";
@@ -214,7 +214,7 @@ function EventColors({ colors, event }: { colors: string; event: Hosting }) {
       <summary data-button="event-colors">
         {title}
         <i style={{ background: set.main }} />
-        <span>{WORDS.colors.sets[colors as SetName]}</span>
+        <span>{isSet(colors) ? WORDS.colors.sets[colors] : WORDS.colors.own}</span>
         <Icon name="plus" />
       </summary>
       <p>{shown}</p>

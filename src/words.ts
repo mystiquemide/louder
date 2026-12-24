@@ -29,6 +29,12 @@ export const WORDS = {
     event: "Event colors",
     shown: "These show on the big screen and everyone’s phone.",
     choose: "Color sets",
+    own: "Your color",
+    pickOwn: "Pick your own",
+    pickOwnColor: "Pick your own color",
+    easy: "We’ll keep the words easy to read on it.",
+    white: "The words on it are white, so they’re easy to read.",
+    dark: "The words on it went dark, so they’re easy to read.",
     sets: {
       louder: "Louder blue",
       evergreen: "Evergreen",

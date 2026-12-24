@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T21:51:33Z
+- **Last updated:** 2026-12-24T21:59:37Z
 
 ## Partner evidence
 
@@ -101,9 +101,9 @@ What didn't work: stopping a new picture halfway used to lose the old one too. N
 Commits: "Take test pictures out", "Let hosts show their whole picture", "Save names sooner and keep dark rooms dark".
 Proof: `src/parts/Scene.tsx`, `src/pages/PictureSteps.tsx`, `convex/pictures.ts`, `tests/pictures.test.ts`, `src/pages/RunTheRoom.tsx`, `src/lights.ts`, `src/parts/NowCard.tsx`.
 
-### 2026-12-24 - 2c07b23
-People can make Louder feel like theirs and find their way in. One Settings button, on computers and phones, holds the holiday look, the text size, help and the way home. It never opens by itself, and it closes the moment that person is called up. A first visit to the big screen gets three short cards beside it that follow the neighbor, and typing works the whole time without reading them. A phone that scans the code gets one card before the name. A host's first event starts with three things to do, and each one ticks itself off when it really happens. Hosts pick one of six color sets, and the big screen and every phone in the event change at once. People can pick their own set too, for their own screens only.
-Tested in a real browser on the development address, by mouse, touch and keyboard: a first visit, a second one, skipped, opened again from Settings, and called up in the middle of it. From the front page it's still one tap to start typing. The host's list was run from an empty room to the first Next, with a reload in the middle. A host switched through all six sets with a big screen and three phones open, and someone without the host key was refused. A phone kept its own colors in an event with different ones, and the event's big screen never took a person's. Every set was looked at on every stage, with two words and with 1,000 letters, lights up and down.
-What isn't right yet: the first thing on the host's list only ticks when the big screen is opened in the same browser.
-Commits: "Add settings", "Show first-time visitors how it works", "Show phones how to ask", "Help people start their first event", "Let hosts pick their event's colors", "Let people pick their own colors".
+### 2026-12-24 - cacd1d6
+People can make Louder feel like theirs and find their way in. One Settings button, on computers and phones, holds the holiday look, the text size, help and the way home. It never opens by itself, and it closes the moment that person is called up. A first visit to the big screen gets three short cards beside it that follow the neighbor, and typing works the whole time without reading them. A phone that scans the code gets one card before the name. A host's first event starts with three things to do, and each one ticks itself off when it really happens. Hosts pick one of six color sets, and the big screen and every phone in the event change at once. People can pick their own set too, for their own screens only. Either one can be any color at all, and Louder works out the rest so the words always read.
+Tested in a real browser on the development address, by mouse, touch and keyboard: a first visit, a second one, skipped, opened again from Settings, and called up in the middle of it. From the front page it's still one tap to start typing. The host's list was run from an empty room to the first Next, with a reload in the middle. A host switched through all six sets with a big screen and three phones open, and someone without the host key was refused. A phone kept its own colors in an event with different ones, and the event's big screen never took a person's. Every set was looked at on every stage, with two words and with 1,000 letters, lights up and down. Every new screen was checked at 21 sizes, from a small phone to 4K. Ten hard colors, from white to neon green, were measured on eight screens each: the words came out at 4.5 to 1 or better on all of them. A test does the same for 4,096 colors.
+What isn't right yet: the first thing on the host's list only ticks when the big screen is opened in the same browser, and none of this has been on a real phone yet.
+Commits: "Add settings", "Show first-time visitors how it works", "Show phones how to ask", "Help people start their first event", "Let hosts pick their event's colors", "Let people pick their own colors", "Let people use their own color".
 Proof: `src/parts/Settings.tsx`, `src/textSize.ts`, `src/useGuide.ts`, `src/parts/Guide.tsx`, `src/pages/Phone.tsx`, `src/startGuide.ts`, `src/parts/StartGuide.tsx`, `convex/colors.ts`, `src/colors.ts`, `tests/colors.test.ts`.

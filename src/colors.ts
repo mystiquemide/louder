@@ -1,7 +1,7 @@
 // Every color in the app has a name, and a set only swaps the values. Louder blue is what
 // look.css starts with, so it needs no painting.
 import { useEffect, useLayoutEffect } from "react";
-import type { SetName } from "../convex/colors";
+import { isOwn, isSet, type SetName } from "../convex/colors";
 import { keep, recall, useKept } from "./keep";
 
 type Set = {
@@ -117,6 +117,28 @@ export function contrast(one: string, other: string) {
 export const wordsOn = ({ main, ink }: Pick<Set, "main" | "ink">) =>
   contrast(WHITE, main) >= READS ? WHITE : ink;
 
+/** Everything else worked out from one color. Next up and done keep Louder's own. */
+export function setFrom(color: string): Set {
+  let ink = mix(color, "#0a0d14", 0.72);
+  while (contrast(ink, WHITE) < 11) ink = mix(ink, BLACK, 0.15);
+  // In between, neither white nor dark words read, so it gets lighter until dark ones do.
+  let main = color.toLowerCase();
+  while (contrast(wordsOn({ main, ink }), main) < READS) main = mix(main, WHITE, 0.08);
+  const ice = mix(color, WHITE, 0.91);
+  return {
+    main,
+    next: COLORS.louder.next,
+    done: COLORS.louder.done,
+    sky: mix(color, WHITE, 0.68),
+    // A pale color would leave boxes and quiet buttons white on white.
+    ice: contrast(ice, WHITE) < 1.08 ? mix(ice, ink, 0.07) : ice,
+    ink,
+    night: mix(ink, BLACK, 0.2),
+    raise: mix(ink, WHITE, 0.18),
+    icons: mix(color, WHITE, 0.52),
+  };
+}
+
 /** The value for each name in look.css. */
 export function valuesFor(set: Set) {
   const { main, next, done, sky, ice, ink, night, raise, icons } = set;
@@ -128,6 +150,8 @@ export function valuesFor(set: Set) {
       ? moved
       : mix(main, words === WHITE ? BLACK : WHITE, amount);
   };
+  const quiet = mix(ink, WHITE, 0.2);
+  const ghost = mix(ink, WHITE, 0.28);
   const outline = (behind: string) => contrast(main, behind) < 1.3;
   return {
     "--cobalt": main,
@@ -144,8 +168,8 @@ export function valuesFor(set: Set) {
     "--ice": ice,
     "--snow": mix(ice, WHITE, 0.72),
     "--ink": ink,
-    "--quiet": mix(ink, WHITE, 0.2),
-    "--ghost": mix(ink, WHITE, 0.28),
+    "--quiet": quiet,
+    "--ghost": contrast(ghost, ice) >= READS ? ghost : quiet,
     "--off": mix(ink, WHITE, 0.42),
     "--shade": `${ink}14`,
     "--night": night,
@@ -181,9 +205,10 @@ export function usePaint(colors: string | null) {
   }, [colors]);
 }
 
-/** Null for a name nobody here knows. */
+/** Null for something that isn't a set or a color. */
 export function setFor(colors: string | null): Set | null {
-  return colors !== null && Object.hasOwn(COLORS, colors) ? COLORS[colors as SetName] : null;
+  if (colors === null) return null;
+  return isSet(colors) ? COLORS[colors] : isOwn(colors) ? setFrom(colors) : null;
 }
 
 const MINE = "colors";
