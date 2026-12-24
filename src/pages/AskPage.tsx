@@ -4,8 +4,8 @@ import { useAfter, useLost } from "../clock";
 import { go } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
-import { momentOf, type Moment } from "../parts/moment";
-import { Town } from "../parts/Season";
+import { momentOf } from "../parts/moment";
+import { Page } from "../parts/Page";
 import { useRoom } from "../useRoom";
 import { useTurn } from "../useTurn";
 import { WORDS } from "../words";
@@ -22,33 +22,6 @@ export function AskPage({
   if (!code) return <Join setCode={setCode} />;
   return (
     <InRoom key={code} code={code} justTyped={justTyped} startOver={() => setCode(null)} />
-  );
-}
-
-function Page({
-  now,
-  moment: { says, clock, head, body, buttons },
-  picture = false,
-}: {
-  now: string;
-  moment: Moment;
-  picture?: boolean;
-}) {
-  return (
-    <main className="app-main ask" data-now={now}>
-      {(clock || head) && <div className="head">{clock ?? head}</div>}
-      <div aria-live="polite">
-        <h1>{says.title}</h1>
-        {says.line && <p>{says.line}</p>}
-      </div>
-      {body}
-      <div className="page-buttons">{buttons}</div>
-      {picture && (
-        <div className="peek">
-          <Town />
-        </div>
-      )}
-    </main>
   );
 }
 

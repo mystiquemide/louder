@@ -20,6 +20,7 @@ function pageFor(path: string) {
   if (onFrontPage(path)) return <Home />;
   if (first === "app" && !second) return <InApp page="/app" />;
   if (first === "app" && second === "ask" && !third) return <InApp page="/app/ask" />;
+  if (first === "app" && second === "new" && !third) return <InApp page="/app/new" />;
   if (first === "r" && second && third === "stage") {
     return <BigScreen code={second.toUpperCase()} />;
   }

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T19:55:36Z
+- **Last updated:** 2026-12-24T20:00:25Z
 
 ## Partner evidence
 
@@ -83,3 +83,9 @@ Tested each one in a real browser on the development address, with pictures take
 What didn't work: the first version of the long list squashed two-line sentences. A picture showed it, the measurements didn't.
 Commits: "Keep the menu solid and the footer easy to read", "Fix the small things on the app screens".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`, `src/parts/Stage.tsx`, `src/look/look.css`, `src/look/home.css`.
+
+### 2026-12-24 - aafd7fb
+People can start their own event now. Naming it is the first step, and the event comes with a private host link to save.
+Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event.
+Commits: "Let anyone start an event".
+Proof: `src/pages/NewEvent.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`.

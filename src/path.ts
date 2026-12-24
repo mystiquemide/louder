@@ -15,24 +15,31 @@ export function showPart(path: string, glide: boolean) {
   part?.focus({ preventScroll: true });
 }
 
-export function usePath() {
-  return useSyncExternalStore(
-    (changed) => {
-      window.addEventListener("popstate", changed);
-      window.addEventListener(MOVED, changed);
-      return () => {
-        window.removeEventListener("popstate", changed);
-        window.removeEventListener(MOVED, changed);
-      };
-    },
-    () => window.location.pathname,
-  );
+function onMove(changed: () => void) {
+  const moves = ["popstate", "hashchange", MOVED];
+  moves.forEach((move) => window.addEventListener(move, changed));
+  return () => moves.forEach((move) => window.removeEventListener(move, changed));
 }
 
-export function go(path: string) {
+export const usePath = () => useSyncExternalStore(onMove, () => window.location.pathname);
+
+/** Where someone is inside a page that has a few steps. The back button and a reload both keep it. */
+export const useStep = () =>
+  useSyncExternalStore(onMove, () => {
+    const step: unknown = window.history.state;
+    return typeof step === "string" ? step : null;
+  });
+
+export function go(path: string, step: string | null = null) {
   const from = window.location.pathname;
-  if (path !== from) window.history.pushState(null, "", path);
+  if (path !== from || step !== window.history.state) window.history.pushState(step, "", path);
   window.dispatchEvent(new Event(MOVED));
   if (onFrontPage(from) && onFrontPage(path)) showPart(path, true);
   else window.scrollTo(0, 0);
+}
+
+/** Changes the address without leaving the old one behind the back button. */
+export function goInstead(path: string, step: string | null = null) {
+  window.history.replaceState(step, "", path);
+  window.dispatchEvent(new Event(MOVED));
 }

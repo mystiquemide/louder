@@ -1,0 +1,45 @@
+// The event being made, kept so a reload or the back button loses nothing.
+import { useState } from "react";
+import type { Hosting } from "./hosting";
+import { keep, recall } from "./keep";
+
+export type Draft = {
+  id: string;
+  title: string;
+  /** Set once the event exists, so it's never made twice. */
+  made?: Hosting & { title: string };
+};
+
+function read(): Draft | null {
+  try {
+    return JSON.parse(recall("draft") ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+const save = (draft: Draft) => keep("draft", JSON.stringify(draft));
+
+/** The one they were in the middle of, or a new one. */
+export function openDraft(): Draft {
+  const last = read();
+  if (last && !last.made) return last;
+  const draft = { id: crypto.randomUUID(), title: "" };
+  save(draft);
+  return draft;
+}
+
+export function useDraft(id: string) {
+  const [draft, setDraft] = useState(() => {
+    const last = read();
+    return last?.id === id ? last : null;
+  });
+  const change = (changes: Partial<Draft>) => {
+    const last = read();
+    if (last?.id !== id) return;
+    const next = { ...last, ...changes };
+    save(next);
+    setDraft(next);
+  };
+  return [draft, change] as const;
+}

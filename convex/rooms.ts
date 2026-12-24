@@ -48,8 +48,7 @@ export const createEvent = mutation({
   returns: v.object({ code: v.string(), hostKey: v.string() }),
   handler: async (ctx, { browser, title }) => {
     checkBrowser(browser);
-    const cleanTitle = tidy(title);
-    if (!cleanTitle || cleanTitle.length > 80) fail("bad_title");
+    const cleanTitle = goodTitle(title);
     await limitEvents(ctx, browser);
     const hostKey = randomKey();
     const code = await addRoom(ctx, {
@@ -60,6 +59,17 @@ export const createEvent = mutation({
       expiresAt: Date.now() + 24 * HOUR,
     });
     return { code, hostKey };
+  },
+});
+
+/** Host: a better name for the event. */
+export const rename = mutation({
+  args: { code: v.string(), hostKey: v.string(), title: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, hostKey, title }) => {
+    const room = await findRoomAsHost(ctx, code, hostKey);
+    await ctx.db.patch("rooms", room._id, { title: goodTitle(title) });
+    return null;
   },
 });
 
@@ -109,6 +119,11 @@ export async function findRoomAsHost(
 
 export function checkBrowser(browser: string) {
   if (!/^[\w-]{16,64}$/.test(browser)) fail("bad_browser");
+}
+
+function goodTitle(typed: string) {
+  const title = tidy(typed);
+  return title && title.length <= 80 ? title : fail("bad_title");
 }
 
 /** One line, no doubled spaces. */

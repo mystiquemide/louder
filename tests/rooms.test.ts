@@ -122,3 +122,18 @@ test("a missing title or a made-up browser id is refused", async () => {
   expect((await make("x".repeat(81))).code).toBe("bad_title");
   expect((await make("Town hall", "short")).code).toBe("bad_browser");
 });
+
+test("only the host can rename an event, and the title has the same rules", async () => {
+  const t = startBackend();
+  const { code, hostKey } = await t.mutation(api.rooms.createEvent, {
+    browser: browser("a"),
+    title: "Town hall",
+  });
+  const rename = (title: string, key = hostKey) =>
+    t.mutation(api.rooms.rename, { code, hostKey: key, title });
+  await rename("  Maple   Street ");
+  expect((await t.query(api.rooms.open, { code }))?.title).toBe("Maple Street");
+  expect((await refusal(rename(" "))).code).toBe("bad_title");
+  expect((await refusal(rename("x".repeat(81)))).code).toBe("bad_title");
+  expect((await refusal(rename("Mine now", "wrong"))).code).toBe("not_host");
+});

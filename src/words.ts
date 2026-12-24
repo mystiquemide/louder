@@ -158,6 +158,22 @@ export const WORDS = {
     },
   },
 
+  newEvent: {
+    whatName: "What’s your event called?",
+    eventName: "Event name",
+    exampleName: "Maple Street town hall",
+    noName: "Give it a name so people know they’re in the right place.",
+    longName: "Keep it under 80 letters.",
+    lotOfEvents: {
+      title: "That’s a lot of events",
+      line: "Give it an hour, or go back to one you’ve made.",
+    },
+    ready: {
+      title: "Your event is ready",
+      line: "Save this host link. It’s the only way back to these controls.",
+    },
+  },
+
   loading: { title: "Still loading", line: "Slow Wi-Fi, maybe." },
   offline: { title: "You’re offline", line: "This page will load when you’re back." },
   broke: {
@@ -190,6 +206,10 @@ export const WORDS = {
     readAlong: "Read along",
     join: "Join",
     useThisOne: "Use this one",
+    next: "Next",
+    copyHostLink: "Copy host link",
+    copied: "Copied",
+    openBigScreen: "Open the big screen",
   },
 };
 

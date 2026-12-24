@@ -7,8 +7,9 @@ import { Sidebar } from "../parts/Sidebar";
 import { useSampleRoom } from "../useSampleRoom";
 import { AskPage } from "./AskPage";
 import { BigScreenPage } from "./BigScreenPage";
+import { NewEvent } from "./NewEvent";
 
-export function InApp({ page }: { page: "/app" | "/app/ask" }) {
+export function InApp({ page }: { page: "/app" | "/app/ask" | "/app/new" }) {
   const sample = useSampleRoom(page === "/app");
   const [asking, setAsking] = useState(() => recall("asking"));
   // Letters typed just now, not ones this browser remembers from before.
@@ -32,6 +33,8 @@ export function InApp({ page }: { page: "/app" | "/app/ask" }) {
         <SafePart key={page}>
           {page === "/app" ? (
             <BigScreenPage {...sample} />
+          ) : page === "/app/new" ? (
+            <NewEvent />
           ) : (
             <AskPage code={asking} justTyped={justTyped} setCode={ask} />
           )}
