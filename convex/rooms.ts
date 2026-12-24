@@ -1,0 +1,169 @@
+// Makes a sample room or a real one, and opens a room by its code.
+import { v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
+import {
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
+import { fail, limitEvents, limitSampleRooms } from "./limits";
+
+const HOUR = 60 * 60 * 1000;
+// Consonants can't spell much, and L looks like a 1.
+const LETTERS = "BCDFGHJKMNPQRSTVWXYZ";
+
+export const createSample = mutation({
+  args: { browser: v.string() },
+  returns: v.object({ code: v.string() }),
+  handler: async (ctx, { browser }) => {
+    checkBrowser(browser);
+    await limitSampleRooms(ctx, browser);
+    const code = await addRoom(ctx, {
+      title: "Sample town hall",
+      kind: "sample",
+      names: [],
+      expiresAt: Date.now() + HOUR,
+    });
+    return { code };
+  },
+});
+
+/** The only time the host key is ever sent out. */
+export const createEvent = mutation({
+  args: { browser: v.string(), title: v.string() },
+  returns: v.object({ code: v.string(), hostKey: v.string() }),
+  handler: async (ctx, { browser, title }) => {
+    checkBrowser(browser);
+    const cleanTitle = tidy(title);
+    if (!cleanTitle || cleanTitle.length > 80) fail("bad_title");
+    await limitEvents(ctx, browser);
+    const hostKey = randomKey();
+    const code = await addRoom(ctx, {
+      title: cleanTitle,
+      kind: "real",
+      hostKeyHash: await scramble(hostKey),
+      names: [],
+      expiresAt: Date.now() + 24 * HOUR,
+    });
+    return { code, hostKey };
+  },
+});
+
+export const open = query({
+  args: { code: v.string() },
+  returns: v.union(
+    v.object({
+      code: v.string(),
+      title: v.string(),
+      kind: v.union(v.literal("sample"), v.literal("real")),
+      names: v.array(v.string()),
+      expiresAt: v.number(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, args) => {
+    const room = await roomByCode(ctx, args.code);
+    if (!room) return null;
+    const { code, title, kind, names, expiresAt } = room;
+    return { code, title, kind, names, expiresAt };
+  },
+});
+
+export const isHost = query({
+  args: { code: v.string(), hostKey: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { code, hostKey }) => {
+    const room = await roomByCode(ctx, code);
+    return room !== null && (await keyFits(room, hostKey));
+  },
+});
+
+/** The room, or a stop if it's gone or never was. */
+export async function findRoom(ctx: QueryCtx, code: string) {
+  return (await roomByCode(ctx, code)) ?? fail("no_room");
+}
+
+export async function findRoomAsHost(
+  ctx: QueryCtx,
+  code: string,
+  hostKey: string,
+) {
+  const room = await findRoom(ctx, code);
+  if (!(await keyFits(room, hostKey))) fail("not_host");
+  return room;
+}
+
+export function checkBrowser(browser: string) {
+  if (!/^[\w-]{16,64}$/.test(browser)) fail("bad_browser");
+}
+
+/** One line, no doubled spaces. */
+export function tidy(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+async function roomByCode(ctx: QueryCtx, code: string) {
+  const room = await ctx.db
+    .query("rooms")
+    .withIndex("by_code", (q) => q.eq("code", code.trim().toUpperCase()))
+    .first();
+  return room && room.expiresAt > Date.now() ? room : null;
+}
+
+async function addRoom(
+  ctx: MutationCtx,
+  room: Pick<
+    Doc<"rooms">,
+    "title" | "kind" | "hostKeyHash" | "names" | "expiresAt"
+  >,
+) {
+  const code = await freeCode(ctx);
+  const id = await ctx.db.insert("rooms", { ...room, code, floor: null });
+  await ctx.db.insert("live", {
+    room: id,
+    stage: "empty",
+    cleared: false,
+    name: null,
+    words: [],
+    question: null,
+    nudge: false,
+    endsAt: null,
+    step: 0,
+  });
+  return code;
+}
+
+async function freeCode(ctx: MutationCtx) {
+  for (;;) {
+    const code = Array.from(
+      { length: 4 },
+      () => LETTERS[Math.floor(Math.random() * LETTERS.length)],
+    ).join("");
+    const taken = await ctx.db
+      .query("rooms")
+      .withIndex("by_code", (q) => q.eq("code", code))
+      .first();
+    if (!taken) return code;
+  }
+}
+
+function randomKey() {
+  return toHex(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+async function scramble(key: string) {
+  const bytes = new TextEncoder().encode(key);
+  return toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+}
+
+function toHex(bytes: Uint8Array) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function keyFits(room: Doc<"rooms">, hostKey: string) {
+  return (
+    room.hostKeyHash !== undefined &&
+    room.hostKeyHash === (await scramble(hostKey))
+  );
+}

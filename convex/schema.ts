@@ -1,6 +1,81 @@
+// The tables: rooms, the hands in line, what each stage shows, and the questions asked.
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+export const word = v.object({
+  text: v.string(),
+  size: v.union(v.literal(0), v.literal(1), v.literal(2)),
+});
+
+export const spokenOrTyped = v.union(v.literal("spoken"), v.literal("typed"));
+
 export default defineSchema({
+  rooms: defineTable({
+    code: v.string(),
+    title: v.string(),
+    kind: v.union(v.literal("sample"), v.literal("real")),
+    // Only real rooms have a host. The key itself is never stored.
+    hostKeyHash: v.optional(v.string()),
+    names: v.array(v.string()),
+    // Whose turn it is. Stays set while their question is up.
+    floor: v.union(v.id("hands"), v.null()),
+    expiresAt: v.number(),
+  })
+    .index("by_code", ["code"])
+    .index("by_expiry", ["expiresAt"]),
+
+  hands: defineTable({
+    room: v.id("rooms"),
+    // The browser's own random id. Private: whoever knows it is that person.
+    browser: v.string(),
+    name: v.string(),
+    state: v.union(
+      v.literal("waiting"),
+      v.literal("up"),
+      v.literal("opening"),
+      v.literal("talking"),
+      v.literal("done"),
+      v.literal("missed"),
+      v.literal("skipped"),
+    ),
+    // Picked once they tap Talk or Type.
+    using: v.union(spokenOrTyped, v.null()),
+    raisedAt: v.number(),
+  })
+    .index("by_room_and_browser", ["room", "browser"])
+    .index("by_room_and_state", ["room", "state", "raisedAt"]),
+
+  // One row per room. Apart from rooms because it changes every second.
+  live: defineTable({
+    room: v.id("rooms"),
+    stage: v.union(
+      v.literal("empty"),
+      v.literal("waiting"),
+      v.literal("talking"),
+      v.literal("question"),
+      v.literal("thanks"),
+    ),
+    // The host hid the stage. The turn goes on underneath.
+    cleared: v.boolean(),
+    name: v.union(v.string(), v.null()),
+    words: v.array(word),
+    // Found while they talk, shown only once the turn ends.
+    question: v.union(v.string(), v.null()),
+    nudge: v.boolean(),
+    endsAt: v.union(v.number(), v.null()),
+    // Goes up at every change of turn, so a late timer can tell it's late.
+    step: v.number(),
+  }).index("by_room", ["room"]),
+
+  questions: defineTable({
+    room: v.id("rooms"),
+    browser: v.string(),
+    name: v.string(),
+    sentences: v.array(v.string()),
+    question: v.string(),
+    using: spokenOrTyped,
+    shared: v.number(),
+  }).index("by_room", ["room"]),
+
   status: defineTable({ message: v.string() }),
 });

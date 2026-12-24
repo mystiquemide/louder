@@ -1,3 +1,4 @@
+// Placeholder value for the first page, until the real screens replace it.
 import { v } from "convex/values";
 import { internalMutation, query } from "./_generated/server";
 

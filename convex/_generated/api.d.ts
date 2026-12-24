@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as limits from "../limits.js";
+import type * as rooms from "../rooms.js";
 import type * as status from "../status.js";
 
 import type {
@@ -17,6 +19,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  limits: typeof limits;
+  rooms: typeof rooms;
   status: typeof status;
 }>;
 
@@ -46,4 +50,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

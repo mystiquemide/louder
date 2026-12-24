@@ -1,0 +1,56 @@
+// Every cap in Louder, so nobody can flood the site or use up the free credit.
+import { MINUTE, HOUR, RateLimiter } from "@convex-dev/rate-limiter";
+import { ConvexError } from "convex/values";
+import { components } from "./_generated/api";
+import type { MutationCtx } from "./_generated/server";
+
+// 1 ms short, because an exact hour adds up to 0.9999999 of a place.
+const AN_HOUR = HOUR - 1;
+
+const limiter = new RateLimiter(components.rateLimiter, {
+  // These two are per place, and each place refills on its own. See takePlace.
+  sampleRoomsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
+  eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
+  sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
+});
+
+/** Stops with a code the screens can read. `seconds` says when to try again. */
+export function fail(code: string, seconds?: number): never {
+  throw new ConvexError(seconds === undefined ? { code } : { code, seconds });
+}
+
+function tooMany(waitMs: number): never {
+  fail("too_many", Math.ceil(waitMs / 1000));
+}
+
+/**
+ * Takes one of a few places, each free again a full period after it was used.
+ * A plain "10 an hour" window can let 20 through around the moment it resets.
+ * This never lets more than `places` through in any stretch that long.
+ */
+async function takePlace(
+  ctx: MutationCtx,
+  name: "sampleRoomsPerBrowser" | "eventsPerBrowser",
+  places: number,
+  who: string,
+) {
+  let wait = Infinity;
+  for (let place = 0; place < places; place++) {
+    const result = await limiter.limit(ctx, name, { key: `${who}:${place}` });
+    if (result.ok) return;
+    wait = Math.min(wait, result.retryAfter);
+  }
+  tooMany(wait);
+}
+
+/** 10 an hour from one browser, and 60 a minute in all. */
+export async function limitSampleRooms(ctx: MutationCtx, browser: string) {
+  await takePlace(ctx, "sampleRoomsPerBrowser", 10, browser);
+  const all = await limiter.limit(ctx, "sampleRoomsInAll");
+  if (!all.ok) tooMany(all.retryAfter);
+}
+
+/** 5 an hour from one browser. */
+export async function limitEvents(ctx: MutationCtx, browser: string) {
+  await takePlace(ctx, "eventsPerBrowser", 5, browser);
+}
