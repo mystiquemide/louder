@@ -23,17 +23,6 @@ recordings/
 *.webm
 *.pcm
 
-# Local tools and notes
-CLAUDE.md
-AGENTS.md
-.claude/
-.agents/
-SKILL.md
-skills/
-skills-lock.json
-PLAN.md
-TODO.md
-docs/
 
 # Editors
 .DS_Store
