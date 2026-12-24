@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T15:41:12Z
+- **Last updated:** 2026-12-24T19:33:37Z
 
 ## Partner evidence
 
@@ -69,3 +69,10 @@ Tested in real browsers on the development address, at 20 window sizes and 17 bi
 What didn't work: a single question over about 550 letters gets too small for the back row at the normal size, though it still fits. The names on the screen used to end up bigger than a question that long, so now they shrink with it.
 Commits: "Call the sample speaker a neighbor", "Show an example before anyone types, and take longer questions", "Ask for a name when someone new asks another", "Fit every window, and let people pick the text size", "Tidy the list of ignored files", "Smooth the sky in the town photos", "Show soft shapes while things load", "Keep names smaller than long questions".
 Proof: `convex/floor.ts`, `convex/words.ts`, `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/parts/Bones.tsx`, `src/textSize.ts`, `src/look/app.css`, `src/look/stage.css`, `tests/what-now.test.ts`.
+
+### 2026-12-24 - bc301da
+The landing page is up. The app's own stage plays the sample speech on an outdoor movie screen in a town square, and four neighbors raise a hand as the count goes up. Each part of the page has its own address, and one switch turns the snowy look on and off.
+Tested in real browsers on the development address at 21 window sizes, from a small phone to a 4K TV, plus keyboard only, less motion, the holiday switch after a reload, and every line compared with the design. The first screen is 314 to 340 KB on a phone and 347 to 418 KB on a computer, and it never contacts the backend.
+What didn't work: a card shared a style name with the stage, so the final question shrank to tiny words until the card was renamed. On a TV a pale strip showed above the sky.
+Commits: "Add the top of the landing page", "Play Louder on the outdoor screen", "Add the cards and the rooms", "Add the answers, tools and footer", "Add falling snow", "Add the icon and share picture".
+Proof: `src/pages/Home.tsx`, `src/home/Square.tsx`, `src/home/Preview.tsx`, `src/home/Rooms.tsx`, `src/home/Snow.tsx`, `src/look/home.css`, `public/share.png`.
