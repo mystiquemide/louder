@@ -238,6 +238,10 @@ export const WORDS = {
     fiveADay: "You can change it five times a day.",
     staysUp: "The one you have stays up.",
     townForNow: "Your event will use the town for now.",
+    fromPage: {
+      title: "We couldn’t get that picture",
+      line: "Your event page wouldn’t share it. Pick one of your own.",
+    },
     looks: "How your event looks",
   },
 
@@ -313,6 +317,7 @@ export const WORDS = {
     putItBack: "Put it back",
     choosePicture: "Choose a picture",
     chooseAnother: "Choose another",
+    useThePages: "Use the one from your event page",
     useThisPicture: "Use this picture",
     useTheTown: "Skip, use the town",
     stop: "Stop",

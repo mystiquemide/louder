@@ -119,6 +119,8 @@ export default defineSchema({
   pages: defineTable({
     url: v.string(),
     names: v.array(v.string()),
+    // The address of the picture it shares.
+    picture: v.optional(v.string()),
     readAt: v.number(),
   })
     .index("by_url", ["url"])

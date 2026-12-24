@@ -1,10 +1,11 @@
 // Adding the event's picture: choose it, move it into place, and save it. It's part of
 // New event, and Run the room opens it at /app/room/picture.
-import { useMutation } from "convex/react";
-import { useRef, useState } from "react";
+import { useAction, useMutation } from "convex/react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { useAfter, useLost } from "../clock";
+import { pageWithPicture } from "../draft";
 import type { Hosting } from "../hosting";
 import { browserId } from "../keep";
 import { Block, Bones } from "../parts/Bones";
@@ -26,7 +27,7 @@ type Step =
   /** Without `made` it's the saved one, and only its place changes. */
   | { at: "place"; made?: Shrunk; frame: Frame }
   | { at: "adding" | "lost"; made: Shrunk; frame: Frame }
-  | { at: "today" }
+  | { at: "today" | "wontShare" }
   | { at: "problem"; why: Problem };
 
 export function PictureSteps({
@@ -64,14 +65,16 @@ export function PictureSteps({
   const slow = useAfter(60, adding);
   if (step.at === "adding" && (dropped || slow)) setStep({ ...step, at: "lost" });
 
-  const open = async (file: Blob) => {
+  const fromPage = usePagePicture(code);
+
+  const open = async (file: Blob, whenBroken?: Step) => {
     const mine = ++looking.current;
     setStep({ at: "opening" });
     const made = await shrink(file);
     if (mine !== looking.current) return;
     setStep(
       typeof made === "string"
-        ? { at: "problem", why: made }
+        ? (whenBroken ?? { at: "problem", why: made })
         : { at: "place", made, frame: MIDDLE },
     );
   };
@@ -146,6 +149,23 @@ export function PictureSteps({
                     <strong>{buttons.choosePicture}</strong>
                     <small>{words.kinds}</small>
                   </label>
+                  {fromPage === "coming" ? (
+                    <Bones quiet>
+                      <Block height="100%" />
+                    </Bones>
+                  ) : (
+                    fromPage && (
+                      <button
+                        type="button"
+                        className="choice"
+                        data-button="page-picture"
+                        onClick={() => void open(fromPage.file, { at: "wontShare" })}
+                      >
+                        <img src={fromPage.url} alt="" />
+                        <strong>{buttons.useThePages}</strong>
+                      </button>
+                    )
+                  )}
                 </div>
               ),
               buttons: skip,
@@ -289,6 +309,23 @@ export function PictureSteps({
           }}
         />
       );
+    case "wontShare":
+      return (
+        <Page
+          now="page-wont-share"
+          moment={{
+            says: words.fromPage,
+            buttons: (
+              <>
+                <Button name="choose-picture" main onClick={choose}>
+                  {buttons.choosePicture}
+                </Button>
+                {skip}
+              </>
+            ),
+          }}
+        />
+      );
     case "lost":
       return (
         <Page
@@ -324,4 +361,39 @@ export function PictureSteps({
         />
       );
   }
+}
+
+/** The event page's own picture, fetched for us by the backend. Nothing when there isn't one. */
+function usePagePicture(code: string) {
+  const get = useAction(api.pagePicture.get);
+  const [page] = useState(() => pageWithPicture(code));
+  const [found, setFound] = useState<{ file: Blob; url: string } | "coming" | null>(
+    page ? "coming" : null,
+  );
+  useEffect(() => {
+    if (!page) return;
+    let wanted = true;
+    // One that never comes back is as good as none.
+    const timer = setTimeout(() => setFound(null), 15_000);
+    get({ browser: browserId(), url: page })
+      .then(async (bytes) => {
+        if (!bytes) return null;
+        const file = new Blob([bytes]);
+        const url = URL.createObjectURL(file);
+        const photo = new Image();
+        photo.src = url;
+        await photo.decode();
+        return { file, url };
+      })
+      .catch(() => null)
+      .then((picture) => {
+        clearTimeout(timer);
+        if (wanted) setFound(picture);
+      });
+    return () => {
+      wanted = false;
+      clearTimeout(timer);
+    };
+  }, [get, page]);
+  return found;
 }

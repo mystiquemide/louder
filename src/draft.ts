@@ -8,7 +8,7 @@ export type Draft = {
   title: string;
   /** The event page, and how reading it went. */
   url: string;
-  read?: { result: "found" | "no names" | "won't open" | "daily limit"; count: number };
+  read?: { result: "found" | "no names" | "won't open" | "daily limit"; count: number; picture?: boolean };
   names: string[];
   /** Set once the event exists, so it's never made twice. */
   made?: Hosting & { title: string };
@@ -20,6 +20,12 @@ function read(): Draft | null {
   } catch {
     return null;
   }
+}
+
+/** The page an event was made from, if it has a picture of its own. */
+export function pageWithPicture(code: string) {
+  const draft = read();
+  return draft?.made?.code === code && draft.read?.picture ? draft.url : undefined;
 }
 
 const save = (draft: Draft) => keep("draft", JSON.stringify(draft));

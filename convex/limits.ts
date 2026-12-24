@@ -18,6 +18,8 @@ const limiter = new RateLimiter(components.rateLimiter, {
   pagesADay: { kind: "fixed window", rate: 6, period: DAY, start: 0 },
   picturesADayPerBrowser: { kind: "fixed window", rate: 5, period: DAY, start: 0 },
   picturesADay: { kind: "fixed window", rate: 60, period: DAY, start: 0 },
+  pagePicturesADayPerBrowser: { kind: "fixed window", rate: 15, period: DAY, start: 0 },
+  pagePicturesADay: { kind: "fixed window", rate: 90, period: DAY, start: 0 },
   sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
 });
 
@@ -89,4 +91,10 @@ export async function limitPictures(ctx: MutationCtx, browser: string) {
   const mine = await limiter.limit(ctx, "picturesADayPerBrowser", { key: browser });
   const today = mine.ok ? await limiter.limit(ctx, "picturesADay") : mine;
   if (!today.ok) fail("no_more_pictures", Math.ceil(today.retryAfter / 1000));
+}
+
+/** Fetching a page's own picture: 15 a day from one browser, and 90 in all. */
+export async function limitPagePictures(ctx: MutationCtx, browser: string) {
+  const mine = await limiter.limit(ctx, "pagePicturesADayPerBrowser", { key: browser });
+  return mine.ok && (await limiter.limit(ctx, "pagePicturesADay")).ok;
 }

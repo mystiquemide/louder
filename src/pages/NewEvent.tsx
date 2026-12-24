@@ -196,10 +196,11 @@ function PageLink({
       return;
     }
     const { result } = answer;
+    const picture = "picture" in answer && answer.picture;
     if (answer.result === "found") {
-      change({ names: answer.names, read: { result, count: answer.names.length } });
+      change({ names: answer.names, read: { result, count: answer.names.length, picture } });
     } else {
-      change({ read: { result, count: 0 } });
+      change({ read: { result, count: 0, picture } });
     }
     onRead();
   };

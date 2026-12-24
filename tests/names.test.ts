@@ -34,7 +34,7 @@ test("names found, asked for the right way", async () => {
   const calls = pretend(() => page(["Dana Reyes", "Miles O'Brien"]));
   expect(await read(startBackend(), "https://event.example.com/night#talks")).toEqual({
     result: "found",
-    names: ["Dana Reyes", "Miles O'Brien"],
+    names: ["Dana Reyes", "Miles O'Brien"], picture: false
   });
   expect(calls).toHaveLength(1);
   expect(calls[0].url).toBe("https://api.firecrawl.dev/v2/scrape");
@@ -57,12 +57,12 @@ test("names found, asked for the right way", async () => {
 
 test("the saved answer for a real event page comes through whole", async () => {
   pretend(() => page(BUILD_BREAK));
-  expect(await read(startBackend(), "https://buildbreak.sh")).toEqual({ result: "found", names: BUILD_BREAK });
+  expect(await read(startBackend(), "https://buildbreak.sh")).toEqual({ result: "found", names: BUILD_BREAK, picture: false });
 });
 
 test("a page with nobody on it says no names", async () => {
   pretend(() => page([]));
-  expect(await read(startBackend(), "example.com")).toEqual({ result: "no names" });
+  expect(await read(startBackend(), "example.com")).toEqual({ result: "no names", picture: false });
 });
 
 test("a page that won't open says so, and stops waiting at 20 seconds", async () => {
@@ -92,7 +92,7 @@ test("the same page comes from our copy for a day", async () => {
   const calls = pretend(() => page(["Dana Reyes"]));
   await read(t, "https://event.example.com");
   vi.setSystemTime(Date.now() + 24 * 3600 * SECOND - 1);
-  expect(await read(t, "event.example.com/#again")).toEqual({ result: "found", names: ["Dana Reyes"] });
+  expect(await read(t, "event.example.com/#again")).toEqual({ result: "found", names: ["Dana Reyes"], picture: false });
   expect(calls).toHaveLength(1);
   vi.setSystemTime(Date.now() + 1);
   await read(t, "https://event.example.com");
@@ -162,4 +162,27 @@ test("the host can fix the names, and nobody else can", async () => {
   expect(await save(room.hostKey, ["Dana Reyez"])).toEqual(["Dana Reyez"]);
   expect((await refusal(save("guess", ["Eve"]))).code).toBe("not_host");
   expect((await t.query(api.rooms.open, { code: room.code }))?.names).toEqual(["Dana Reyez"]);
+});
+
+test("the address of the page's share picture is kept with it, if it's a public one", async () => {
+  const t = startBackend();
+  const kept = async () =>
+    (await t.run((ctx) => ctx.db.query("pages").order("desc").first()))?.picture;
+  const tries: [unknown, string | undefined][] = [
+    ["https://cdn.example.com/share.png", "https://cdn.example.com/share.png"],
+    ["/share.png", "https://e0.example.com/share.png"],
+    ["http://127.0.0.1/a.png", undefined],
+    ["data:image/png;base64,AAAA", undefined],
+    [["https://a.example.com/1.png"], undefined],
+    [undefined, undefined],
+  ];
+  for (const [i, [ogImage, address]] of tries.entries()) {
+    pretend(() =>
+      Response.json({ data: { json: { names: [] }, metadata: { statusCode: 200, ogImage } } }),
+    );
+    const url = `https://e${i === 1 ? 0 : i}.example.com/${i}`;
+    const answer = await read(t, url, `reader ${i}`);
+    expect(answer).toEqual({ result: "no names", picture: address !== undefined });
+    expect(await kept()).toBe(address);
+  }
 });

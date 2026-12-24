@@ -14,9 +14,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const ANSWER_WITHIN_MS = 20_000;
 const MOST_NAMES = 100;
 
+const page = v.object({ names: v.array(v.string()), picture: v.optional(v.string()) });
+
+// `picture` says whether the page has one of its own.
 const result = v.union(
-  v.object({ result: v.literal("found"), names: v.array(v.string()) }),
-  v.object({ result: v.literal("no names") }),
+  v.object({ result: v.literal("found"), names: v.array(v.string()), picture: v.boolean() }),
+  v.object({ result: v.literal("no names"), picture: v.boolean() }),
   v.object({ result: v.literal("won't open") }),
   v.object({ result: v.literal("daily limit"), seconds: v.number() }),
   v.object({ result: v.literal("not a web address") }),
@@ -34,10 +37,10 @@ export const read = action({
     if (copy) return foundOrNot(copy);
     const seconds = await ctx.runMutation(internal.names.countPage, { browser });
     if (seconds !== null) return { result: "daily limit", seconds };
-    const names = await askFirecrawl(url);
-    if (!names) return { result: "won't open" };
-    await ctx.runMutation(internal.names.keepCopy, { url, names });
-    return foundOrNot(names);
+    const page = await askFirecrawl(url);
+    if (!page) return { result: "won't open" };
+    await ctx.runMutation(internal.names.keepCopy, { url, ...page });
+    return foundOrNot(page);
   },
 });
 
@@ -55,14 +58,15 @@ export const save = mutation({
 
 export const copyOf = internalQuery({
   args: { url: v.string() },
-  returns: v.union(v.array(v.string()), v.null()),
+  returns: v.union(page, v.null()),
   handler: async (ctx, { url }) => {
     const page = await ctx.db
       .query("pages")
       .withIndex("by_url", (q) => q.eq("url", url))
       .order("desc")
       .first();
-    return page && page.readAt > Date.now() - DAY ? page.names : null;
+    if (!page || page.readAt <= Date.now() - DAY) return null;
+    return { names: page.names, picture: page.picture };
   },
 });
 
@@ -73,7 +77,7 @@ export const countPage = internalMutation({
 });
 
 export const keepCopy = internalMutation({
-  args: { url: v.string(), names: v.array(v.string()) },
+  args: { url: v.string(), ...page.fields },
   returns: v.null(),
   handler: async (ctx, page) => {
     await ctx.db.insert("pages", { ...page, readAt: Date.now() });
@@ -81,7 +85,7 @@ export const keepCopy = internalMutation({
   },
 });
 
-/** The names on the page, or null if it won't open. Costs 5 credits. */
+/** The names on the page and the address of its share picture, or null if it won't open. Costs 5 credits. */
 async function askFirecrawl(url: string) {
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
@@ -111,7 +115,10 @@ async function askFirecrawl(url: string) {
     if (!response.ok) return null;
     const { data } = await response.json();
     if (data?.metadata?.statusCode >= 400 || !Array.isArray(data?.json?.names)) return null;
-    return cleanNames(data.json.names);
+    const names = cleanNames(data.json.names);
+    const { ogImage } = data.metadata ?? {};
+    const picture = typeof ogImage === "string" && publicAddress(new URL(ogImage, url).href);
+    return picture ? { names, picture } : { names };
   } catch {
     return null;
   } finally {
@@ -130,7 +137,7 @@ function cleanNames(list: unknown[]) {
 }
 
 /** The tidied address if it's http or https on a public site, or null. */
-function publicAddress(typed: string) {
+export function publicAddress(typed: string) {
   const text = typed.trim();
   if (!text || text.length > 2000 || /\s/.test(text)) return null;
   let url: URL;
@@ -152,6 +159,7 @@ function publicAddress(typed: string) {
   return isPublic ? url.href : null;
 }
 
-function foundOrNot(names: string[]): Infer<typeof result> {
-  return names.length ? { result: "found", names } : { result: "no names" };
+function foundOrNot({ names, picture: address }: Infer<typeof page>): Infer<typeof result> {
+  const picture = address !== undefined;
+  return names.length ? { result: "found", names, picture } : { result: "no names", picture };
 }
