@@ -13,6 +13,17 @@ const HOUR = 60 * 60 * 1000;
 // Consonants can't spell much, and L looks like a 1.
 const LETTERS = "BCDFGHJKMNPQRSTVWXYZ";
 
+/** What the live row goes back to before each turn. */
+export const FRESH_TURN = {
+  cleared: false,
+  words: [],
+  save: -1,
+  savedAt: [],
+  question: null,
+  asked: null,
+  nudge: false,
+};
+
 export const createSample = mutation({
   args: { browser: v.string() },
   returns: v.object({ code: v.string() }),
@@ -123,11 +134,8 @@ async function addRoom(
   await ctx.db.insert("live", {
     room: id,
     stage: "empty",
-    cleared: false,
+    ...FRESH_TURN,
     name: null,
-    words: [],
-    question: null,
-    nudge: false,
     endsAt: null,
     step: 0,
   });

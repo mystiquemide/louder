@@ -11,8 +11,10 @@
 import type * as floor from "../floor.js";
 import type * as limits from "../limits.js";
 import type * as line from "../line.js";
+import type * as question from "../question.js";
 import type * as rooms from "../rooms.js";
 import type * as status from "../status.js";
+import type * as words from "../words.js";
 
 import type {
   ApiFromModules,
@@ -24,8 +26,10 @@ declare const fullApi: ApiFromModules<{
   floor: typeof floor;
   limits: typeof limits;
   line: typeof line;
+  question: typeof question;
   rooms: typeof rooms;
   status: typeof status;
+  words: typeof words;
 }>;
 
 /**

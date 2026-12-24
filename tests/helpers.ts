@@ -48,6 +48,10 @@ export async function refusal(call: Promise<unknown>) {
   throw new Error("Expected this to be refused, and it went through");
 }
 
+export function toWords(said: string) {
+  return said.split(" ").map((text) => ({ text, size: 0 as const }));
+}
+
 /**
  * A room to test in, with everything a phone, a stage and a host can do.
  * convex-test moves a call 1 ms later when another ran in the same millisecond,
@@ -80,6 +84,13 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
     type: (who: string) => tap(() => t.mutation(api.floor.type, as(who))),
     listening: (who: string) => tap(() => t.mutation(api.floor.listening, as(who))),
     finish: (who: string) => tap(() => t.mutation(api.floor.finish, as(who))),
+    save: (who: string, said: string, save = Date.now()) =>
+      tap(() => t.mutation(api.words.save, { ...as(who), words: toWords(said), save })),
+    ask: (who: string, question: string) =>
+      tap(() => t.mutation(api.words.ask, { ...as(who), question })),
+    choose: (who: string, sentence: number) =>
+      tap(() => t.mutation(api.words.choose, { ...as(who), sentence })),
+    mySentences: (who: string) => t.query(api.words.mySentences, as(who)),
     next: () =>
       tap(async () => t.mutation(api.floor.goNext, { ...host, step: (await stage()).step })),
     clear: (cleared: boolean) => tap(() => t.mutation(api.floor.clear, { ...host, cleared })),

@@ -11,7 +11,8 @@ import {
 } from "./_generated/server";
 import { fail } from "./limits";
 import { findHand, waiting } from "./line";
-import { findRoom, findRoomAsHost } from "./rooms";
+import { splitSentences } from "./question";
+import { findRoom, findRoomAsHost, FRESH_TURN } from "./rooms";
 import schema, { word } from "./schema";
 
 /** In seconds. */
@@ -193,15 +194,14 @@ export async function moveOn(
     await ctx.db.patch("hands", last._id, { state: unfinished });
   }
   const live = await liveIn(ctx, room._id);
-  const fresh = { cleared: false, words: [], question: null, nudge: false };
   const hand = await waiting(ctx, room._id).first();
   await ctx.db.patch("rooms", room._id, { floor: hand?._id ?? null });
   if (!hand) {
-    await next(ctx, live, { ...fresh, stage: "empty", name: null });
+    await next(ctx, live, { ...FRESH_TURN, stage: "empty", name: null });
     return;
   }
   await ctx.db.patch("hands", hand._id, { state: "up" });
-  const shown = { ...fresh, stage: "waiting" as const, name: hand.name };
+  const shown = { ...FRESH_TURN, stage: "waiting" as const, name: hand.name };
   await next(ctx, live, shown, TO_ANSWER, "too slow");
 }
 
@@ -236,30 +236,33 @@ async function stopTalking(ctx: MutationCtx, live: Doc<"live">) {
 async function close(ctx: MutationCtx, room: Doc<"rooms">, live: Doc<"live">) {
   const hand = room.floor && (await ctx.db.get("hands", room.floor));
   if (!hand) return;
-  await ctx.db.patch("hands", hand._id, { state: "done" });
   if (!live.question) {
+    await ctx.db.patch("hands", hand._id, { state: "done" });
     await next(ctx, live, { stage: "thanks", words: [] }, THANKS, "move on");
     return;
   }
   await showQuestion(ctx, live, hand, {
     question: live.question,
-    sentences: [live.question],
+    sentences: splitSentences(live.words.map((one) => one.text).join(" ")),
     using: "spoken",
   });
 }
 
-async function showQuestion(
+/** Leaves only the question on the stage. */
+export async function showQuestion(
   ctx: MutationCtx,
   live: Doc<"live">,
   hand: Doc<"hands">,
   asked: Pick<Doc<"questions">, "question" | "sentences" | "using">,
 ) {
   const { room, browser, name } = hand;
-  await ctx.db.insert("questions", { room, browser, name, ...asked, shared: 0 });
+  const { question } = asked;
+  const id = await ctx.db.insert("questions", { room, browser, name, ...asked, shared: 0 });
+  await ctx.db.patch("hands", hand._id, { state: "done" });
   await next(
     ctx,
     live,
-    { stage: "question", question: asked.question, words: [] },
+    { stage: "question", question, asked: id, words: [] },
     QUESTION_STAYS,
     "move on if someone's waiting",
   );

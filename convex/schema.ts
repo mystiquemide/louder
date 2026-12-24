@@ -59,8 +59,13 @@ export default defineSchema({
     cleared: v.boolean(),
     name: v.union(v.string(), v.null()),
     words: v.array(word),
+    // Which save the words came from, and when the last few landed.
+    save: v.number(),
+    savedAt: v.array(v.number()),
     // Found while they talk, shown only once the turn ends.
     question: v.union(v.string(), v.null()),
+    // The saved row for the question that's up.
+    asked: v.union(v.id("questions"), v.null()),
     nudge: v.boolean(),
     endsAt: v.union(v.number(), v.null()),
     // Goes up at every change of turn, so a late timer can tell it's late.
