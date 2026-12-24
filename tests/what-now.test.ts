@@ -33,6 +33,7 @@ test("follows a turn from the line to the question", () => {
   expect(now({ hand: hand("waiting", { place: 1 }), view: talking })).toBe("next");
   expect(now({ hand: hand("up") })).toBe("up");
   expect(now({ hand: hand("opening", { using: "typed" }) })).toBe("typing");
+  expect(now({ hand: hand("talking", { using: "typed" }) })).toBe("sent");
   expect(now({ hand: hand("picking") })).toBe("picking");
   const done = { hand: hand("done"), view: asking, mine: true, named: true };
   expect(now(done)).toBe("sees");

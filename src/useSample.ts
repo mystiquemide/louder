@@ -17,6 +17,7 @@ const start = (): View => ({
   shared: 0,
   nudge: false,
   endsAt: Date.now() + 30_000,
+  typing: null,
   step: 0,
 });
 

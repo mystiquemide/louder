@@ -100,6 +100,8 @@ export function momentOf(turn: Turn, where: Where): Moment {
         clock: <Clock endsAt={view.endsAt} total={30} says={phone.secondsLeft} />,
         buttons: button("done", buttons.imDone, turn.finish, { main: true }),
       };
+    case "sent":
+      return { says: { title: phone.roomSees }, head: phone.onScreen };
     case "picking":
       return {
         says: phone.noQuestion,

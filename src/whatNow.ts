@@ -12,6 +12,7 @@ export type Now =
   | "up"
   | "typing"
   | "listening"
+  | "sent"
   | "picking"
   | "sees"
   | "along"
@@ -49,7 +50,7 @@ export function whatNow({
     case "opening":
       return hand.using === "typed" ? "typing" : "up";
     case "talking":
-      return "listening";
+      return hand.using === "typed" ? "sent" : "listening";
     case "picking":
       return "picking";
   }

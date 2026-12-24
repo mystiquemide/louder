@@ -3,6 +3,8 @@ import { useId } from "react";
 import { letters, MOST_IN_QUESTION, type Turn } from "../useTurn";
 import { WORDS } from "../words";
 
+const TELL_THE_LAST = 100;
+
 export function NameField({
   turn,
   labeled,
@@ -56,24 +58,31 @@ export function QuestionField({ turn }: { turn: Turn }) {
     <div>
       <label>
         <span className="unseen">{WORDS.phone.yourQuestion}</span>
-        <textarea
-          data-field="question"
-          rows={5}
-          autoFocus
-          value={turn.text}
-          onChange={(event) => turn.write(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            if (turn.canPutUp) turn.putUp();
-          }}
-          placeholder={WORDS.phone.exampleQuestion}
-          enterKeyHint="send"
-          aria-describedby={hint}
-        />
+        <span className="grows">
+          <textarea
+            data-field="question"
+            rows={3}
+            autoFocus
+            value={turn.text}
+            onChange={(event) => turn.write(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (turn.canPutUp) turn.putUp();
+            }}
+            enterKeyHint="send"
+            aria-describedby={hint}
+          />
+          {/* The box grows to fit whichever of these is behind it. */}
+          <span className={turn.text ? "size" : "ghost"} aria-hidden="true">
+            {turn.text || WORDS.phone.ghost}
+          </span>
+        </span>
       </label>
       <p className="hint" id={hint} aria-live="polite">
-        {left < 0 ? WORDS.phone.longQuestion : WORDS.phone.lettersLeft(left)}
+        {left < 0
+          ? WORDS.phone.longQuestion
+          : left <= TELL_THE_LAST && WORDS.phone.lettersLeft(left)}
       </p>
     </div>
   );

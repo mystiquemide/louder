@@ -76,7 +76,7 @@ test("a full typed turn, second by second", async () => {
     await until(t, ends - left * SECOND);
     expect(await room.stage()).toMatchObject({ stage: "waiting", name: "Ana", question: null });
   }
-  const typed = "so  when does it open?? <b>weekends</b>";
+  const typed = "so  when does it open on <b>weekends</b>??";
   await room.ask("Ana", typed);
   expect(await room.stage()).toMatchObject({ stage: "question", name: "Ana", question: typed });
   expect(await room.state("Ana")).toBe("done");
@@ -86,7 +86,44 @@ test("a full typed turn, second by second", async () => {
   expect((await room.stage()).stage).toBe("question");
 });
 
-test("typed questions stop at 280 letters and can't be blank", async () => {
+test("more than one typed sentence works like a speech", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "sample");
+  await room.raise("Ana");
+  await room.type("Ana");
+  const long = "I live on Oak Street. so, when does the bridge open? My bus was late.";
+  await room.ask("Ana", long);
+  expect(await room.stage()).toMatchObject({
+    stage: "talking", words: toWords(long), question: null, typing: null,
+  });
+  await wait(t, 4 * SECOND);
+  expect(await room.stage()).toMatchObject({
+    stage: "question", question: "When does the bridge open?",
+  });
+  const sentences = ["I live on Oak Street.", "so, when does the bridge open?", "My bus was late."];
+  expect(await room.mySentences("Ana")).toEqual({ sentences, question: "When does the bridge open?" });
+  await room.same("Ben");
+  await room.choose("Ana", 1);
+  expect((await room.stage()).shared).toBe(1);
+  await room.choose("Ana", 2);
+  expect(await room.stage()).toMatchObject({ question: "My bus was late.", shared: 0 });
+});
+
+test("typing with no question in it leaves them to pick a line", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "sample");
+  await room.raise("Ana");
+  await room.type("Ana");
+  await room.ask("Ana", "The pancakes were great. Thank you.");
+  await wait(t, 4 * SECOND);
+  expect(await room.state("Ana")).toBe("picking");
+  await room.choose("Ana", 0);
+  expect((await room.stage()).question).toBe("The pancakes were great.");
+  const saved = await t.run((ctx) => ctx.db.query("questions").collect());
+  expect(saved).toMatchObject([{ using: "typed" }]);
+});
+
+test("typed questions stop at 1,000 letters and can't be blank", async () => {
   const room = await makeRoom(startBackend(), "sample");
   await room.raise("Ana");
   expect(await refusal(room.ask("Ana", "Why?"))).toEqual({ code: "wrong_moment" });
@@ -94,9 +131,9 @@ test("typed questions stop at 280 letters and can't be blank", async () => {
   expect(await refusal(room.ask("Ana", "Why?"))).toEqual({ code: "wrong_moment" });
   await room.type("Ana");
   expect(await refusal(room.ask("Ana", " \n "))).toEqual({ code: "empty" });
-  expect(await refusal(room.ask("Ana", "é".repeat(281)))).toEqual({ code: "too_long" });
-  await room.ask("Ana", "é".repeat(280));
-  expect((await room.stage()).question).toHaveLength(280);
+  expect(await refusal(room.ask("Ana", "é".repeat(1001)))).toEqual({ code: "too_long" });
+  await room.ask("Ana", "é".repeat(1000));
+  expect((await room.stage()).question).toHaveLength(1000);
 });
 
 test("an older save never replaces a newer one, and each turn starts over", async () => {

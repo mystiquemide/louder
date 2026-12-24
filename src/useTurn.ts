@@ -1,6 +1,6 @@
 // Everything one person can do in a room: raise a hand, type, pick a line, tap Same question.
 import { useConvex, useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { browserId, keep, recall } from "./keep";
 import { readRefusal, type Refusal } from "./refusal";
@@ -9,7 +9,9 @@ import { whatNow, type Hand } from "./whatNow";
 import { linesFor } from "./words";
 
 const MOST_IN_NAME = 20;
-export const MOST_IN_QUESTION = 280;
+export const MOST_IN_QUESTION = 1000;
+/** How often the room hears that someone's still typing. */
+const SAY_SO = 5000;
 export const letters = (text: string) => Array.from(text).length;
 
 /** In the middle of their own turn. */
@@ -34,6 +36,7 @@ export function useTurn(room: Room | undefined) {
   const raise = useMutation(api.line.raise);
   const lower = useMutation(api.line.lower);
   const type = useMutation(api.floor.type);
+  const stillTyping = useMutation(api.floor.stillTyping);
   const finish = useMutation(api.floor.finish);
   const skip = useMutation(api.floor.skip);
   const ask = useMutation(api.words.ask);
@@ -50,6 +53,15 @@ export function useTurn(room: Room | undefined) {
   // Kept with its room, so a reload in the middle of typing loses nothing.
   const [draft, setDraft] = useState(() => recall("draft") ?? "");
   const text = draft.startsWith(code) ? draft.slice(code.length) : "";
+  const begun = text !== "";
+  const told = useRef({ begun, at: 0 });
+
+  // It's up, so the box starts empty next time.
+  const mine = Boolean(said?.question);
+  if (mine && begun) setDraft("");
+  useEffect(() => {
+    if (mine) keep("draft", null);
+  }, [mine]);
 
   if (!room || !view || hand === undefined || said === undefined || tapped === undefined || !line) {
     return null;
@@ -86,9 +98,13 @@ export function useTurn(room: Room | undefined) {
     const oneLine = typed.replace(/\s*\n\s*/g, " ");
     setDraft(code + oneLine);
     keep("draft", oneLine ? code + oneLine : null);
+    const begun = oneLine !== "";
+    if (begun === told.current.begun && Date.now() - told.current.at < SAY_SO) return;
+    told.current = { begun, at: Date.now() };
+    // If this one is lost, the next letters say it again.
+    stillTyping({ ...me, begun }).catch(() => {});
   }
 
-  const mine = said !== null && said.question !== null;
   return {
     room,
     view,
@@ -132,16 +148,12 @@ export function useTurn(room: Room | undefined) {
         () => raise({ ...me, name }),
         async () => {
           const now = await convex.query(api.line.mine, me);
-          if (now?.state === "up") await type(me);
+          if (now?.state === "up") await type({ ...me, begun });
         },
       ),
     leave: () => void tap(() => lower(me)),
-    type: () => void tap(() => type(me)),
-    putUp: () =>
-      void tap(async () => {
-        await ask({ ...me, question: text });
-        write("");
-      }),
+    type: () => void tap(() => type({ ...me, begun })),
+    putUp: () => void tap(() => ask({ ...me, question: text })),
     finish: () => void tap(() => finish(me)),
     skip: () => void tap(() => skip(me)),
     askAgain: () => void tap(() => skip(me), raiseHand),

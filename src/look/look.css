@@ -190,6 +190,40 @@ textarea::placeholder {
   font-weight: 500;
   opacity: 1;
 }
+/* The question box, with the example or a hidden copy of the words behind it to set its height */
+.grows {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  max-height: var(--tallest, 17rem);
+  border-radius: 1.125rem;
+  overflow: hidden;
+  background: var(--field, var(--ice));
+}
+.grows > * {
+  grid-area: 1/1;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.grows textarea {
+  height: 100%;
+  background: none;
+  overflow-y: auto;
+}
+.grows > span {
+  padding: 0.9375rem 1.125rem;
+  font: 600 1.1875rem/1.4 var(--body);
+  white-space: pre-wrap;
+  pointer-events: none;
+  user-select: none;
+}
+.grows > .size {
+  overflow: hidden;
+  visibility: hidden;
+}
+.grows > .ghost {
+  color: #5a6993;
+  font-weight: 500;
+}
 .hint {
   min-height: 1.4em;
   margin-top: 0.5rem;

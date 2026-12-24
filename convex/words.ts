@@ -2,16 +2,16 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { liveIn, myTurn, sentencesIn, showQuestion } from "./floor";
+import { liveIn, myTurn, sentencesIn, showQuestion, showTyped } from "./floor";
 import { fail } from "./limits";
 import { findHand } from "./line";
-import { findQuestion, trimStart } from "./question";
+import { findQuestion, splitSentences, trimStart } from "./question";
 import { checkBrowser, findRoom, roomByCode } from "./rooms";
 import { word } from "./schema";
 
 const SAVES_A_SECOND = 4;
 const LETTERS_A_TURN = 2000;
-const LETTERS_TYPED = 280;
+const LETTERS_TYPED = 1000;
 const MOST_SHARED = 500;
 
 const me = { code: v.string(), browser: v.string() };
@@ -49,7 +49,7 @@ export const save = mutation({
   },
 });
 
-/** Puts a typed question up, exactly as typed. */
+/** Puts a typed question up. One sentence goes up exactly as typed. More of them work like a speech. */
 export const ask = mutation({
   args: { ...me, question: v.string() },
   returns: v.null(),
@@ -58,6 +58,10 @@ export const ask = mutation({
     if (hand.using !== "typed") fail("wrong_moment");
     if (!question.trim()) fail("empty");
     if (Array.from(question).length > LETTERS_TYPED) fail("too_long");
+    if (splitSentences(question).length > 1) {
+      await showTyped(ctx, live, hand, question);
+      return null;
+    }
     await showQuestion(ctx, live, hand, {
       question,
       sentences: [question],
@@ -96,9 +100,11 @@ export const choose = mutation({
     const sentences = asked?.sentences ?? sentencesIn(live);
     const picked = sentences[sentence];
     if (picked === undefined) fail("no_sentence");
-    const question = asked?.using === "typed" ? picked : trimStart(picked);
+    // A single typed sentence is up exactly as typed.
+    const question = asked && sentences.length === 1 ? asked.question : trimStart(picked);
     if (picking) {
-      await showQuestion(ctx, live, picking, { question, sentences, using: "spoken" });
+      const using = picking.using ?? "spoken";
+      await showQuestion(ctx, live, picking, { question, sentences, using });
       return null;
     }
     if (!asked) fail("wrong_moment");

@@ -69,6 +69,46 @@ test("typing has 60 seconds, even after the mic failed, and tapping again adds n
   expect(await room.state("Ana")).toBe("missed");
 });
 
+test("a turn waits for someone still typing, up to 3 minutes in all", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.raise("Ben");
+  expect(await refusal(room.stillTyping("Ana"))).toEqual({ code: "wrong_moment" });
+  await room.type("Ana");
+  const started = Date.now();
+  expect((await room.stage()).typing).toBe("nothing yet");
+  await room.stillTyping("Ana");
+  expect(await room.stage()).toMatchObject({ typing: "something", endsAt: started + 60 * SECOND });
+  for (let at = 50; at < 180; at += 20) {
+    await until(t, started + at * SECOND);
+    await room.stillTyping("Ana");
+    const { endsAt } = await room.stage();
+    expect(endsAt! - Date.now()).toBe(Math.min(35 * SECOND, started + 180 * SECOND - Date.now()));
+  }
+  await room.stillTyping("Ana", false);
+  expect((await room.stage()).typing).toBe("nothing yet");
+  await until(t, started + 180 * SECOND - 1);
+  expect(await room.state("Ana")).toBe("opening");
+  await until(t, started + 180 * SECOND);
+  expect(await room.state("Ana")).toBe("missed");
+  expect(await room.stage()).toMatchObject({ stage: "waiting", name: "Ben", typing: null });
+});
+
+test("a typing turn ends 35 seconds after the last letter", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.type("Ana");
+  await wait(t, 55 * SECOND);
+  await room.stillTyping("Ana");
+  const last = Date.now();
+  await until(t, last + 35 * SECOND - 1);
+  expect(await room.state("Ana")).toBe("opening");
+  await until(t, last + 35 * SECOND);
+  expect(await room.state("Ana")).toBe("missed");
+});
+
 test("the 30 seconds start at listening, the nudge comes at 15, and last words get 4 more", async () => {
   const t = startBackend();
   const room = await makeRoom(t, "real");

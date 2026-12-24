@@ -69,9 +69,11 @@ export const WORDS = {
       left === 1 ? "1 second left" : `${left} seconds left`,
     typing: "Type your question",
     yourQuestion: "Your question",
-    exampleQuestion: "When does the bridge open again?",
+    /** Faded, until the first letter. It's only ever drawn, never sent. */
+    ghost:
+      "Hi, my name is Sam. I live on Oak Street, and I’d like to know when the bridge opens again.",
     lettersLeft: (left: number) => (left === 1 ? "1 letter left" : `${left} letters left`),
-    longQuestion: "Keep it under 280 letters so it fits the screen.",
+    longQuestion: "Keep it under 1,000 letters so it fits the screen.",
     listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
     onScreen: "On the screen now",
     roomSees: "Here’s what the room sees",

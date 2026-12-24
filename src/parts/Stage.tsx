@@ -5,7 +5,7 @@ import "../look/stage.css";
 import { WORDS, type Lines } from "../words";
 import { Qr } from "./Qr";
 import { Town } from "./Season";
-import { Speech } from "./Speech";
+import { Speech, Typing } from "./Speech";
 
 type Live = NonNullable<FunctionReturnType<typeof api.floor.stage>>;
 export type View = { [Key in keyof Live]: Live[Key] };
@@ -50,6 +50,9 @@ export function Stage({
   }
 
   const name = view.name ?? "";
+  const who = mine
+    ? { asking: WORDS.stage.youreAsking, asked: WORDS.you }
+    : { asking: WORDS.stage.asking(name), asked: name };
   switch (view.stage) {
     case "empty":
       return (
@@ -66,6 +69,13 @@ export function Stage({
         </div>
       );
     case "waiting":
+      if (view.typing) {
+        return (
+          <div className={look("")} data-stage="typing">
+            <Typing view={view} who={who} sample={sample} />
+          </div>
+        );
+      }
       return (
         <div className={look("next")} data-stage="waiting">
           {one({ title: mine ? WORDS.phone.up : WORDS.stage.upNext(name) })}
@@ -84,15 +94,11 @@ export function Stage({
         </div>
       );
     case "talking":
-    case "question": {
-      const who = mine
-        ? { asking: WORDS.stage.youreAsking, asked: WORDS.you }
-        : { asking: WORDS.stage.asking(name), asked: name };
+    case "question":
       return (
         <div className={look(view.stage === "question" ? "question" : "")} data-stage={view.stage}>
           <Speech view={view} who={who} sample={sample} />
         </div>
       );
-    }
   }
 }

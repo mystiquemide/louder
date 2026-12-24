@@ -11,7 +11,7 @@ import {
 } from "./_generated/server";
 import { fail } from "./limits";
 import { findHand, waiting } from "./line";
-import { splitSentences } from "./question";
+import { findQuestion, splitSentences } from "./question";
 import { findRoom, findRoomAsHost, FRESH_TURN, roomByCode } from "./rooms";
 import schema, { word } from "./schema";
 
@@ -19,6 +19,9 @@ import schema, { word } from "./schema";
 const TO_ANSWER = 10;
 const TO_OPEN_MIC = 20;
 const TO_TYPE = 60;
+// Each time they type they get at least 30 more. The phone only says so every 5.
+const STILL_TYPING = 35;
+const MOST_TYPING = 180;
 const TO_TALK = 30;
 const TO_NUDGE = 15;
 const LAST_WORDS = 4;
@@ -51,6 +54,7 @@ export const stage = query({
       shared: v.number(),
       nudge: v.boolean(),
       endsAt: live.endsAt,
+      typing: v.union(v.literal("nothing yet"), v.literal("something"), v.null()),
       step: v.number(),
     }),
     v.null(),
@@ -61,7 +65,7 @@ export const stage = query({
     const now = await liveIn(ctx, room._id);
     const { step } = now;
     if (now.cleared) {
-      const nothing = { name: null, words: [], question: null, shared: 0, nudge: false };
+      const nothing = { name: null, words: [], question: null, shared: 0, nudge: false, typing: null };
       return { stage: "cleared" as const, ...nothing, endsAt: null, step };
     }
     const { stage, name, nudge, endsAt } = now;
@@ -70,7 +74,9 @@ export const stage = query({
     const question = stage === "question" ? now.question : null;
     const asked = now.asked && (await ctx.db.get("questions", now.asked));
     const shared = asked?.shared ?? 0;
-    return { stage, name, words, question, shared, nudge, endsAt, step };
+    const box = now.typing?.begun ? ("something" as const) : ("nothing yet" as const);
+    const typing = now.typing ? box : null;
+    return { stage, name, words, question, shared, nudge, endsAt, typing, step };
   },
 });
 
@@ -86,15 +92,31 @@ export const talk = mutation({
   },
 });
 
-/** Tapping Type, or falling back to it when the mic won't open. */
+/** Tapping Type, or falling back to it when the mic won't open. `begun` is true if words from last time are still in the box. */
 export const type = mutation({
-  args: me,
+  args: { ...me, begun: v.boolean() },
   returns: v.null(),
-  handler: async (ctx, args) => {
+  handler: async (ctx, { begun, ...args }) => {
     const { hand, live } = await myTurn(ctx, args, "up", "opening");
     if (hand.using === "typed") return null;
     await ctx.db.patch("hands", hand._id, { state: "opening", using: "typed" });
-    await next(ctx, live, {}, TO_TYPE, "too slow");
+    const typing = { since: Date.now(), begun };
+    await next(ctx, live, { typing }, TO_TYPE, "too slow");
+    return null;
+  },
+});
+
+/** They're still typing, so the turn waits for them, up to 3 minutes in all. What they typed never comes along. */
+export const stillTyping = mutation({
+  args: { ...me, begun: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { begun, ...args }) => {
+    const { live } = await myTurn(ctx, args, "opening");
+    if (!live.typing) fail("wrong_moment");
+    const { since } = live.typing;
+    const more = Math.max(live.endsAt!, Date.now() + STILL_TYPING * 1000);
+    const endsAt = Math.min(more, since + MOST_TYPING * 1000);
+    await ctx.db.patch("live", live._id, { typing: { since, begun }, endsAt });
     return null;
   },
 });
@@ -187,6 +209,11 @@ export const onTime = internalMutation({
     if (live.step !== args.step) return null;
     switch (args.then) {
       case "too slow":
+        // They typed some more since this was set, so look again later.
+        if (live.typing && live.endsAt! > Date.now()) {
+          await runLater(ctx, room._id, live.step, (live.endsAt! - Date.now()) / 1000, "too slow");
+          break;
+        }
         await moveOn(ctx, room, "missed");
         break;
       case "nudge":
@@ -294,8 +321,16 @@ async function close(ctx: MutationCtx, room: Doc<"rooms">, live: Doc<"live">) {
   await showQuestion(ctx, live, hand, {
     question: live.question,
     sentences,
-    using: "spoken",
+    using: hand.using ?? "spoken",
   });
+}
+
+/** A long typed question goes up whole for a moment, then ends the way a speech does. */
+export async function showTyped(ctx: MutationCtx, live: Doc<"live">, hand: Doc<"hands">, said: string) {
+  await ctx.db.patch("hands", hand._id, { state: "talking" });
+  const words = said.trim().split(/\s+/).map((text) => ({ text, size: 0 as const }));
+  const shown = { stage: "talking" as const, words, question: findQuestion(said), typing: null };
+  await next(ctx, live, shown, LAST_WORDS, "close");
 }
 
 /** Leaves only the question on the stage. */
@@ -312,7 +347,7 @@ export async function showQuestion(
   await next(
     ctx,
     live,
-    { stage: "question", question, asked: id, words: [] },
+    { stage: "question", question, asked: id, words: [], typing: null },
     QUESTION_STAYS,
     "move on if someone's waiting",
   );

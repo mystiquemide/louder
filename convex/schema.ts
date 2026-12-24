@@ -69,6 +69,8 @@ export default defineSchema({
     // The saved row for the question that's up.
     asked: v.union(v.id("questions"), v.null()),
     nudge: v.boolean(),
+    // Set while they type: when they started, and whether the box has anything in it.
+    typing: v.optional(v.union(v.object({ since: v.number(), begun: v.boolean() }), v.null())),
     // Mic passes given out this turn.
     passes: v.number(),
     endsAt: v.union(v.number(), v.null()),

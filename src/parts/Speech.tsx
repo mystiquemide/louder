@@ -5,7 +5,11 @@ import { Ring } from "./Ring";
 import { findIn, questionSize, split, talkSize } from "./speech";
 import type { View } from "./Stage";
 
+/** What to call them while they talk, and once the question is up. */
+type Who = { asking: string; asked: string };
+
 const TO_TALK = 30;
+const TO_TYPE = 60;
 const SMALLEST = 1.4;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -15,8 +19,7 @@ export function Speech({
   sample,
 }: {
   view: View;
-  /** What to call them while they talk, and once the question is up. */
-  who: { asking: string; asked: string };
+  who: Who;
   sample: boolean;
 }) {
   const talking = view.stage === "talking";
@@ -152,6 +155,23 @@ export function Speech({
         {kept && view.shared > 0 && <span>{WORDS.stage.same(view.shared)}</span>}
         {talking && view.nudge && <span className="nudge">{WORDS.stage.nudge}</span>}
       </div>
+    </>
+  );
+}
+
+/** While they type, with an example in the words' place until the first letter. */
+export function Typing({ view, who, sample }: { view: View; who: Who; sample: boolean }) {
+  return (
+    <>
+      <div className="who">
+        <Ring endsAt={view.endsAt} total={TO_TYPE} />
+        <span>{who.asking}</span>
+        {sample && <span className="sample">{WORDS.stage.sample}</span>}
+      </div>
+      <div className="words" aria-hidden="true">
+        {view.typing === "nothing yet" && <p className="ghost">{WORDS.phone.ghost}</p>}
+      </div>
+      <div className="foot" />
     </>
   );
 }

@@ -133,6 +133,12 @@
   word-spacing: 0.12em;
   overflow-wrap: anywhere;
 }
+/* An example, plainly fainter than anything someone really said */
+.stage .ghost {
+  font: inherit;
+  opacity: 0.5;
+  user-select: none;
+}
 .stage .words.kept {
   align-self: center;
   line-height: 1.28;

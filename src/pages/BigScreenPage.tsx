@@ -32,9 +32,18 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   const returning = came && !turn && is === "loading" && !waited;
 
   // Their turn takes the stage at the tap, so their words never sit under the sample's name.
-  const starting = turn?.busy ? { ...turn.view, stage: "waiting" as const } : undefined;
-  const live = turn && turn.view.stage !== "empty" ? turn.view : starting;
-  const mine = turn !== null && (turn.onStage || live === starting);
+  const typing =
+    turn && (turn.now === "typing" || (turn.busy && /empty|waiting/.test(turn.view.stage)));
+  const mine = turn !== null && (turn.onStage || typing === true);
+  const live = typing
+    ? {
+        ...turn.view,
+        stage: "waiting" as const,
+        typing: turn.text ? ("something" as const) : ("nothing yet" as const),
+      }
+    : turn && turn.view.stage !== "empty"
+      ? turn.view
+      : undefined;
   const sampleOn = !live && !returning && is !== "over";
   const [round, setRound] = useState(0);
   const sample = useSample(sampleOn, round);
