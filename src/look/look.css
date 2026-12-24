@@ -220,6 +220,15 @@ textarea {
   object-position: 50% 100%;
 }
 
+/* When one part of a page breaks */
+.broke {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 12px;
+  padding: 26px 22px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,0 +1,79 @@
+/* What people hold: one color, one title, buttons at the bottom. */
+.screen {
+  display: grid;
+  justify-content: center;
+  min-height: 100dvh;
+  background: var(--snow);
+  font-size: 18px;
+  line-height: 1.4;
+  transition: background-color 0.3s;
+}
+.screen > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(460px, 100vw);
+  min-height: min(100dvh, 780px);
+  padding: 26px 22px max(24px, env(safe-area-inset-bottom));
+}
+.screen .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.screen h1 {
+  overflow-wrap: anywhere;
+}
+.screen .thumb {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.screen .thumb .btn {
+  min-height: 54px;
+  font-size: 17px;
+  background: rgb(20 39 90 / 0.08);
+}
+.screen .thumb .btn.main {
+  min-height: 60px;
+  background: var(--cobalt);
+}
+.screen.ice {
+  background: var(--ice);
+}
+.screen.blue {
+  background: var(--blue);
+}
+.screen.pink {
+  background: var(--pink);
+}
+.screen.cobalt {
+  background: var(--cobalt);
+  color: #fff;
+}
+.screen.pine {
+  background: var(--pine);
+  color: #fff;
+}
+.screen:is(.cobalt, .pine) .thumb .btn {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+.screen:is(.cobalt, .pine) .thumb .btn.main {
+  background: #fff;
+  color: var(--ink);
+}
+.screen:is(.cobalt, .pine) :focus-visible {
+  outline-color: #fff;
+}
+.peek {
+  position: relative;
+  height: 230px;
+  border-radius: 22px;
+  overflow: hidden;
+}

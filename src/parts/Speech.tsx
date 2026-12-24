@@ -1,0 +1,157 @@
+// The words on the stage: they land one by one, the ramble falls away, and the question stays.
+import { useLayoutEffect, useRef, useState } from "react";
+import { WORDS } from "../words";
+import { Ring } from "./Ring";
+import { findIn, questionSize, split, talkSize } from "./speech";
+import type { View } from "./Stage";
+
+const TO_TALK = 30;
+const SMALLEST = 1.4;
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function Speech({
+  view,
+  who,
+  sample,
+}: {
+  view: View;
+  /** What to call them while they talk, and once the question is up. */
+  who: { asking: string; asked: string };
+  sample: boolean;
+}) {
+  const talking = view.stage === "talking";
+  const now = split(talking ? view.words.map((one) => one.text).join(" ") : (view.question ?? ""));
+
+  // The words from a moment ago, so the ones around the question have something to fall from.
+  const [spoken, setSpoken] = useState<string[]>([]);
+  if (talking && now.join(" ") !== spoken.join(" ")) setSpoken(now);
+  const [landed, setLanded] = useState(false);
+  if (talking && landed) setLanded(false);
+
+  const start = talking ? -1 : findIn(spoken, now);
+  const falling = start >= 0 && !landed && !calm();
+  const kept = !talking && !falling;
+  const words = falling ? spoken : now;
+  const stays = (i: number) => i >= start && i < start + now.length;
+
+  const box = useRef<HTMLDivElement>(null);
+  const before = useRef<DOMRect[]>([]);
+
+  // Start from the size in the design, then shrink until it all fits.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const words = box.current;
+      const stage = words?.closest<HTMLElement>(".stage");
+      if (!words || !stage) return;
+      const letters = words.textContent!.length;
+      let size = kept ? questionSize(letters) : talkSize(letters);
+      const others = [...words.parentElement!.children].filter((one) => one !== words);
+      const room =
+        stage.clientHeight - others.reduce((sum, one) => sum + one.clientHeight, 0);
+      do {
+        words.style.setProperty("--fs", String(size));
+        size *= 0.95;
+      } while (words.offsetHeight > room && size > SMALLEST);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    if (box.current) watch.observe(box.current.closest(".stage")!);
+    document.fonts?.ready.then(fit);
+    return () => watch.disconnect();
+  });
+
+  // Everything but the question drops off the bottom.
+  useLayoutEffect(() => {
+    if (!falling || !box.current) return;
+    const all = [...box.current.querySelectorAll("span")];
+    const far = box.current.closest(".stage")!.clientHeight;
+    const drops = all
+      .filter((one) => one.dataset.falls)
+      .map((one, i) => {
+        const lean = i % 2 ? 14 : -12;
+        return one.animate(
+          [
+            { transform: "none", opacity: 1 },
+            { transform: `translateY(${far * 0.5}px) rotate(${lean}deg)`, opacity: 1, offset: 0.82 },
+            { transform: `translateY(${far * 0.6}px) rotate(${lean * 1.3}deg)`, opacity: 0 },
+          ],
+          {
+            duration: 720,
+            delay: (i * 47) % 420,
+            fill: "forwards",
+            easing: "cubic-bezier(.5,0,.9,.6)",
+          },
+        );
+      });
+    let here = true;
+    Promise.all(drops.map((one) => one.finished)).then(
+      () => {
+        if (!here) return;
+        before.current = all
+          .filter((one) => !one.dataset.falls)
+          .map((one) => one.getBoundingClientRect());
+        setLanded(true);
+      },
+      () => {},
+    );
+    return () => {
+      here = false;
+      drops.forEach((one) => one.cancel());
+    };
+  }, [falling]);
+
+  // The question glides from where it was said to the middle, and grows.
+  useLayoutEffect(() => {
+    if (!landed || !box.current) return;
+    box.current.querySelectorAll("span").forEach((one, i) => {
+      const was = before.current[i];
+      const is = one.getBoundingClientRect();
+      if (!was || !is.width) return;
+      const move = `translate(${was.left - is.left}px, ${was.top - is.top}px) scale(${was.width / is.width})`;
+      one.animate(
+        [
+          { transformOrigin: "0 0", transform: move },
+          { transformOrigin: "0 0", transform: "none" },
+        ],
+        { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+    });
+    before.current = [];
+  }, [landed]);
+
+  return (
+    <>
+      <div className="who">
+        {!kept && <Ring endsAt={view.endsAt} total={TO_TALK} />}
+        <span>{kept ? who.asked : who.asking}</span>
+        {sample && <span className="sample">{WORDS.stage.sample}</span>}
+      </div>
+      <div
+        ref={box}
+        className={`words${kept ? " kept" : ""}${falling ? " falling" : ""}`}
+        // A swapped question lands fresh, and a kept one carries on from the speech.
+        key={kept && start < 0 ? now.join(" ") : "speech"}
+      >
+        {words.map((word, i) => {
+          const place = kept && start >= 0 ? start + i : i;
+          const step = Math.min(60, 1500 / words.length);
+          return [
+            <span
+              key={place}
+              className={start < 0 ? "lands" : undefined}
+              style={kept && start < 0 ? { animationDelay: `${i * step}ms` } : undefined}
+              data-falls={falling && !stays(i) ? "yes" : undefined}
+            >
+              {falling && stays(i) ? now[i - start] : word}
+            </span>,
+            " ",
+          ];
+        })}
+      </div>
+      <div className="foot">
+        {kept && view.shared > 0 && <span>{WORDS.stage.same(view.shared)}</span>}
+        {talking && view.nudge && <span className="nudge">{WORDS.stage.nudge}</span>}
+      </div>
+    </>
+  );
+}
