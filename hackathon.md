@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T12:02:51Z
+- **Last updated:** 2026-12-24T12:25:34Z
 
 ## Partner evidence
 
@@ -48,3 +48,10 @@ Tested with pretend answers for every way a page can fail, plus two real reads o
 What didn't work: the names come back as the page writes them, so some are a first name or a username.
 Commits: "Count people with the same question", "Read speaker names from the event page", "Delete old rooms every hour".
 Proof: `convex/words.ts`, `convex/names.ts`, `convex/crons.ts`, `tests/same.test.ts`, `tests/names.test.ts`, `tests/saved-names.ts`, `tests/crons.test.ts`.
+
+### 2026-12-24 - 1e24754
+Five fixes before the screens. "St. Mary's" and "J. Lopez" stay in one piece, and "Is this thing on?" isn't taken for a question. If no question is found, the speaker has 10 seconds to pick one of their own sentences or skip. A turn closes as soon as the phone says the last words are saved. An open screen gets nothing instead of an error when its room ends, and there are caps on events, the line, mic passes, page reads and Same question.
+Tested each rule and its clock, and the question finder still gets 37 of the 40 written speeches. On the development deployment, four real browsers ran a whole event with typed questions and pretend speech, 33 checks in all: a picked line, a skip, a phone that went quiet, and a room ending with every screen open. The stage changed about a tenth of a second after Done. No live voice yet.
+What didn't work: an open screen isn't told the moment its time is up, only when something changes or the hourly clean-up runs, so screens need to watch the end time themselves. A sentence that really ends in "U.S." or "plan B." runs into the next one.
+Commits: "Tell real questions from mic checks", "Let people pick a line when no question is found", "Cap how much one browser or room can do", "Keep open screens calm when a room ends", "End the turn once the last words are saved".
+Proof: `convex/question.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/line.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`, `tests/ended.test.ts`, `tests/question.test.ts`.

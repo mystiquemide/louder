@@ -264,7 +264,7 @@ test("only the person who's up can act, and only at the right moment", async () 
   const room = await makeRoom(t, "real");
   await room.raise("Ana");
   await room.raise("Ben");
-  for (const act of [room.talk, room.type, room.listening, room.finish]) {
+  for (const act of [room.talk, room.type, room.listening, room.finish, room.lastWordsSaved, room.skip]) {
     expect(await refusal(act("Ben"))).toEqual({ code: "not_your_turn" });
     expect(await refusal(act("a stranger"))).toEqual({ code: "not_your_turn" });
   }

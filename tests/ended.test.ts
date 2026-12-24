@@ -70,22 +70,23 @@ test("every change to an ended room still says no_room", async () => {
   const me = room.as("Ana");
   const host = { code: room.code, hostKey: room.hostKey };
   for (const change of [
-    t.mutation(api.line.raise, { ...me, name: "Ana" }),
-    t.mutation(api.line.lower, me),
-    t.mutation(api.floor.talk, me),
-    t.mutation(api.floor.type, me),
-    t.mutation(api.floor.listening, me),
-    t.mutation(api.floor.finish, me),
-    t.mutation(api.floor.skip, me),
-    t.mutation(api.floor.goNext, { ...host, step: 1 }),
-    t.mutation(api.floor.clear, { ...host, cleared: true }),
-    t.mutation(api.words.save, { ...me, words: [], save: 1 }),
-    t.mutation(api.words.ask, { ...me, question: "Why?" }),
-    t.mutation(api.words.choose, { ...me, sentence: 0 }),
-    t.mutation(api.words.same, { ...me, step: 1, leaveLine: false }),
-    t.mutation(api.names.save, { ...host, names: [] }),
-    t.action(api.mic.getPass, me),
+    () => t.mutation(api.line.raise, { ...me, name: "Ana" }),
+    () => t.mutation(api.line.lower, me),
+    () => t.mutation(api.floor.talk, me),
+    () => t.mutation(api.floor.type, me),
+    () => t.mutation(api.floor.listening, me),
+    () => t.mutation(api.floor.finish, me),
+    () => t.mutation(api.floor.lastWordsSaved, me),
+    () => t.mutation(api.floor.skip, me),
+    () => t.mutation(api.floor.goNext, { ...host, step: 1 }),
+    () => t.mutation(api.floor.clear, { ...host, cleared: true }),
+    () => t.mutation(api.words.save, { ...me, words: [], save: 1 }),
+    () => t.mutation(api.words.ask, { ...me, question: "Why?" }),
+    () => t.mutation(api.words.choose, { ...me, sentence: 0 }),
+    () => t.mutation(api.words.same, { ...me, step: 1, leaveLine: false }),
+    () => t.mutation(api.names.save, { ...host, names: [] }),
+    () => t.action(api.mic.getPass, me),
   ]) {
-    expect(await refusal(change)).toEqual({ code: "no_room" });
+    expect(await refusal(change())).toEqual({ code: "no_room" });
   }
 });

@@ -113,13 +113,28 @@ export const listening = mutation({
   },
 });
 
-/** Done talking early. The last words still get their 4 seconds. */
+/** Done talking early. The last words still get up to 4 seconds. */
 export const finish = mutation({
   args: me,
   returns: v.null(),
   handler: async (ctx, args) => {
     const { live } = await myTurn(ctx, args, "talking");
     if (live.endsAt! > Date.now()) await stopTalking(ctx, live);
+    return null;
+  },
+});
+
+/**
+ * The phone has saved the last words, so the turn closes now. If it never says
+ * so, the 4 seconds still run out by themselves.
+ */
+export const lastWordsSaved = mutation({
+  args: me,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room, live } = await myTurn(ctx, args, "talking");
+    if (live.endsAt! > Date.now()) fail("wrong_moment");
+    await close(ctx, room, live);
     return null;
   },
 });
