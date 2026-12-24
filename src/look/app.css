@@ -1,9 +1,19 @@
 /* The app: a sidebar and the page beside it. */
+.app {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: 12px;
+  background: var(--snow);
+  --field: var(--snow);
+}
 .app-main {
   display: grid;
   align-content: start;
   gap: 18px;
-  padding: clamp(14px, 2.2vw, 30px);
+  padding: clamp(16px, 2.2vw, 30px);
+  border-radius: 24px;
+  background: var(--ice);
 }
 .app-main > .top {
   display: flex;
@@ -14,4 +24,338 @@
 .app-main h1 {
   font-size: clamp(27px, 2.8vw, 38px);
   line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+/* The sidebar */
+.side {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: calc(100dvh - 24px);
+  padding: 0 12px 2px 2px;
+  font-size: 15px;
+  overflow-y: auto;
+}
+.side .brand {
+  padding: 2px 12px 12px;
+}
+.side nav {
+  display: grid;
+  gap: 4px;
+}
+.side nav a,
+.side .back {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  color: inherit;
+  font: 600 15px/1.1 var(--body);
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.side nav a:hover,
+.side .back:hover,
+.side .season:hover {
+  background: var(--ice);
+}
+.side nav a[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.side nav svg,
+.side .back svg {
+  box-sizing: content-box;
+  width: 17px;
+  height: 17px;
+  padding: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--ink);
+}
+.side nav span:last-child {
+  display: none;
+}
+.side .season {
+  flex: none;
+  justify-content: space-between;
+  padding: 0 6px 0 14px;
+  font-size: 15px;
+}
+.in-line {
+  margin-bottom: auto;
+}
+.in-line h2 {
+  margin: 14px 14px 4px;
+  color: var(--quiet);
+  font: 700 14px/1.2 var(--body);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+.in-line > p {
+  padding: 6px 14px;
+  font-weight: 500;
+}
+.join {
+  display: grid;
+  grid-template-columns: 1fr 62px;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 6px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--ice);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.join strong {
+  display: block;
+  font: 400 28px/1.15 var(--disp);
+  letter-spacing: 0.06em;
+}
+
+/* People in line */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.rows span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--ink);
+  font: 800 13px/1 var(--body);
+}
+.rows li:nth-child(3n + 1) span:first-child {
+  background: var(--pink);
+}
+.rows li:nth-child(3n + 2) span:first-child {
+  background: var(--pine);
+  color: #fff;
+}
+.rows span + span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rows small {
+  margin-left: auto;
+  flex: none;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The big screen with your turn beside it */
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
+  gap: 16px;
+}
+.panel,
+.duo .broke {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--snow);
+  font-size: 17px;
+  line-height: 1.4;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+  --field: var(--ice);
+}
+.panel h2 {
+  font-size: 28px;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.panel h2 + p {
+  margin-top: 10px;
+}
+.panel.hot {
+  background: var(--cobalt);
+  color: #fff;
+}
+.panel.hot .ring circle + circle {
+  stroke: #fff;
+}
+.panel.hot .btn {
+  background: #fff;
+  color: var(--ink);
+}
+.panel .head,
+.ask .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.panel-buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.scan {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  align-items: center;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* Asking from the app */
+.ask > * {
+  width: 100%;
+  max-width: 640px;
+}
+.ask h1 + p {
+  margin-top: 12px;
+}
+.ask .head {
+  justify-content: start;
+  gap: 24px;
+}
+.ask .head > svg:not(.ring) {
+  width: 26px;
+  height: 26px;
+}
+.ask label > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.ask .hint {
+  font-size: 17px;
+  font-weight: 400;
+}
+.ask .code {
+  max-width: 260px;
+  font: 400 44px/1.1 var(--disp);
+  letter-spacing: 0.14em;
+}
+.ask .code::placeholder {
+  font-weight: 400;
+  opacity: 0.35;
+}
+.ask .rows {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--snow);
+}
+.ask .rows li {
+  padding: 12px 22px 12px 14px;
+  border-radius: 999px;
+  background: var(--ice);
+}
+.ask .rows small {
+  font-size: 15px;
+}
+.page-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page-buttons .btn.main {
+  min-height: 60px;
+  padding: 0 30px;
+  font-size: 19px;
+}
+.page-buttons .btn.main ~ .btn {
+  min-height: 60px;
+}
+.ask .peek {
+  max-width: none;
+  height: clamp(150px, 24vw, 340px);
+}
+
+@media (max-width: 1080px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    grid-template-rows: auto 1fr;
+    padding: 8px;
+  }
+  .app-main {
+    padding: 14px;
+  }
+  .side {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    padding: 0 0 8px;
+  }
+  .side .brand {
+    padding: 0 10px;
+  }
+  .side .brand span,
+  .side .in-line,
+  .side .join,
+  .side .season,
+  .side .back {
+    display: none;
+  }
+  .side nav {
+    grid-template-columns: repeat(2, minmax(84px, 1fr));
+  }
+  .side nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 64px;
+    padding: 7px 2px;
+    border-radius: 22px;
+    font-size: 13px;
+  }
+  .side nav a svg {
+    padding: 6px;
+  }
+  .side nav span {
+    display: none;
+  }
+  .side nav span:last-child {
+    display: block;
+  }
+  .page-buttons {
+    display: grid;
+  }
 }

@@ -1,0 +1,99 @@
+// The app's sidebar. On a phone it's a row along the top.
+import { useQuery } from "convex/react";
+import { useState } from "react";
+import { api } from "../../convex/_generated/api";
+import { browserId } from "../keep";
+import { hasFloor } from "../useTurn";
+import { WORDS } from "../words";
+import { Icon, Mark, type IconName } from "./Icon";
+import { Rows } from "./LineList";
+import { Link } from "./Link";
+import { Qr } from "./Qr";
+import { onFloor, placeRow } from "./rows";
+import { SafePart } from "./SafePart";
+import { HolidaySwitch } from "./Season";
+
+const PAGES: { href: string; name: string; icon: IconName; long: string; short: string }[] = [
+  {
+    href: "/app",
+    name: "nav-screen",
+    icon: "monitor",
+    long: WORDS.app.bigScreen,
+    short: WORDS.app.screen,
+  },
+  {
+    href: "/app/ask",
+    name: "nav-ask",
+    icon: "mic",
+    long: WORDS.app.askAQuestion,
+    short: WORDS.app.ask,
+  },
+];
+
+export function Sidebar({ here, code }: { here: string; code: string | null }) {
+  return (
+    <div className="side">
+      <Link name="home" href="/" className="brand" aria-label={WORDS.louder}>
+        <Mark />
+        <span>{WORDS.louder}</span>
+      </Link>
+      <nav>
+        {PAGES.map(({ href, name, icon, long, short }) => (
+          <Link
+            key={href}
+            name={name}
+            href={href}
+            aria-label={long}
+            aria-current={href === here ? "page" : undefined}
+          >
+            <Icon name={icon} />
+            <span>{long}</span>
+            <span>{short}</span>
+          </Link>
+        ))}
+      </nav>
+      <SafePart small>
+        <InLine code={code} />
+      </SafePart>
+      <HolidaySwitch />
+      <Link name="back-home" href="/" className="back">
+        <Icon name="house" />
+        <span>{WORDS.app.backToHome}</span>
+      </Link>
+    </div>
+  );
+}
+
+const MOST_SHOWN = 4;
+
+function InLine({ code }: { code: string | null }) {
+  const view = useQuery(api.floor.stage, code ? { code } : "skip");
+  const line = useQuery(api.line.list, code ? { code } : "skip");
+  const [browser] = useState(browserId);
+  const me = code ? { code, browser } : "skip";
+  const hand = useQuery(api.line.mine, me);
+  const said = useQuery(api.words.mySentences, me);
+  const rows = [
+    ...(view ? onFloor(view, hasFloor(hand) || Boolean(said)) : []),
+    ...(line?.next.slice(0, MOST_SHOWN).map((name, i) =>
+      placeRow(i + 1 === hand?.place ? WORDS.you : name, i),
+    ) ?? []),
+  ];
+  return (
+    <>
+      <div className="in-line">
+        <h2>{WORDS.app.inLine}</h2>
+        {rows.length > 0 ? <Rows rows={rows} /> : <p>{WORDS.app.nobodyYet}</p>}
+      </div>
+      {code && view && (
+        <div className="join">
+          <span>
+            {WORDS.app.joinWith}
+            <strong data-code>{code}</strong>
+          </span>
+          <Qr code={code} />
+        </div>
+      )}
+    </>
+  );
+}

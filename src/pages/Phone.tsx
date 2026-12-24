@@ -50,11 +50,13 @@ function InRoom({ room }: { room: Room }) {
     );
   }
 
-  const { says, body, ...rest } = momentOf(turn);
+  const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone");
   const inLine = turn.now === "line" || turn.now === "next";
   return (
     <Screen
-      {...rest}
+      tone={tone}
+      head={clock ?? head}
+      buttons={buttons}
       now={turn.refused ? "refused" : turn.now}
       says={back && inLine ? { title: WORDS.phone.back, line: `${says.title}.` } : says}
     >

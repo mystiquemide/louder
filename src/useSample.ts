@@ -20,8 +20,8 @@ const start = (): View => ({
   step: 0,
 });
 
-/** Plays from the top, over and over, for as long as `on` is true. */
-export function useSample(on: boolean) {
+/** Plays from the top, over and over, for as long as `on` is true. A new `round` starts it again. */
+export function useSample(on: boolean, round: number) {
   const [view, setView] = useState(start);
   useEffect(() => {
     if (!on) return;
@@ -52,6 +52,6 @@ export function useSample(on: boolean) {
 
     timer = setTimeout(play, 0);
     return () => clearTimeout(timer);
-  }, [on]);
+  }, [on, round]);
   return view;
 }

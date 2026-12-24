@@ -3,13 +3,24 @@ import { useId } from "react";
 import { letters, MOST_IN_QUESTION, type Turn } from "../useTurn";
 import { WORDS } from "../words";
 
-export function NameField({ turn, onDone }: { turn: Turn; onDone: () => void }) {
+export function NameField({
+  turn,
+  labeled,
+  onDone,
+}: {
+  turn: Turn;
+  /** Next to the sidebar the question sits on the field, not in the title. */
+  labeled: boolean;
+  onDone: () => void;
+}) {
   const hint = useId();
   const says = !turn.canRaise
     ? WORDS.phone.longName
-    : turn.name.trim()
-      ? ""
-      : WORDS.phone.noName;
+    : labeled
+      ? WORDS.app.firstName
+      : turn.name.trim()
+        ? ""
+        : WORDS.phone.noName;
   return (
     <form
       onSubmit={(event) => {
@@ -18,7 +29,9 @@ export function NameField({ turn, onDone }: { turn: Turn; onDone: () => void }) 
       }}
     >
       <label>
-        <span className="unseen">{WORDS.phone.yourName}</span>
+        <span className={labeled ? undefined : "unseen"}>
+          {labeled ? WORDS.app.whatName : WORDS.phone.yourName}
+        </span>
         <input
           data-field="name"
           value={turn.name}

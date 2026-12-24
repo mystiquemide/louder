@@ -1,20 +1,180 @@
-// The big screen in the app, at /app. The sample plays until somebody raises a hand.
-import "../look/app.css";
+// The big screen with your turn beside it, at /app. The sample plays until somebody raises a hand.
+import { useEffect, useRef, useState } from "react";
+import { useAfter, useLost, usePassed, useSecondsLeft } from "../clock";
+import { Button } from "../parts/Button";
+import { Icon } from "../parts/Icon";
+import { Link } from "../parts/Link";
+import { momentOf, type Moment } from "../parts/moment";
+import { Panel } from "../parts/Panel";
+import { Qr } from "../parts/Qr";
 import { SafePart } from "../parts/SafePart";
 import { Stage } from "../parts/Stage";
+import type { Refusal } from "../refusal";
+import { useRoom } from "../useRoom";
 import { useSample } from "../useSample";
-import { WORDS } from "../words";
+import type { useSampleRoom } from "../useSampleRoom";
+import { useTurn, type Turn } from "../useTurn";
+import { linesFor, WORDS } from "../words";
 
-export function BigScreenPage() {
-  const sample = useSample(true);
+export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSampleRoom>) {
+  const { is, room } = useRoom(code);
+  const turn = useTurn(is === "open" ? room : undefined);
+  const lost = useLost();
+
+  // An hour-old room is gone after a reload, so start a new one.
+  useEffect(() => {
+    if (is === "none") renew();
+  }, [is, renew]);
+
+  // After a reload, give a turn in progress a moment to come back before the sample starts.
+  const [came] = useState(code !== null);
+  const waited = useAfter(2, true);
+  const returning = came && !turn && is === "loading" && !waited;
+
+  const live = turn && turn.view.stage !== "empty" ? turn.view : undefined;
+  const sampleOn = !live && !returning && is !== "over";
+  const [round, setRound] = useState(0);
+  const sample = useSample(sampleOn, round);
+  const stage = useRef<HTMLDivElement>(null);
+  const watch = () => {
+    setRound(round + 1);
+    stage.current?.scrollIntoView({ block: "center" });
+  };
+
+  const says =
+    is === "over"
+      ? { lines: WORDS.stage.ended, town: true }
+      : live && lost
+        ? { lines: WORDS.stage.lost, town: false }
+        : returning
+          ? { town: true }
+          : undefined;
+
   return (
     <main className="app-main">
       <div className="top">
         <h1>{WORDS.app.bigScreen}</h1>
+        {turn && (
+          <Link
+            name="full-screen"
+            href={`/r/${turn.room.code}/stage`}
+            target="_blank"
+            className="btn"
+          >
+            <Icon name="full" />
+            {WORDS.stage.fullScreen}
+          </Link>
+        )}
       </div>
-      <SafePart>
-        <Stage view={sample} code="" sample />
-      </SafePart>
+      <div className="duo">
+        <div ref={stage}>
+          <SafePart>
+            <Stage
+              view={live ?? sample}
+              code={turn?.room.code ?? ""}
+              says={says}
+              mine={live !== undefined && turn?.onStage}
+              sample
+            />
+          </SafePart>
+        </div>
+        <SafePart>
+          {is === "over" ? (
+            <Panel
+              now="over"
+              moment={{
+                says: WORDS.phone.ended,
+                buttons: (
+                  <Button name="watch-sample" main onClick={renew}>
+                    {WORDS.buttons.watchTheSample}
+                  </Button>
+                ),
+              }}
+            />
+          ) : trouble ? (
+            <Trouble trouble={trouble} renew={renew} watch={watch} />
+          ) : (
+            <YourTurn turn={turn} lost={lost} />
+          )}
+        </SafePart>
+      </div>
+      {turn && (
+        <div className="scan">
+          <Qr code={turn.room.code} />
+          <p>{WORDS.app.scan}</p>
+        </div>
+      )}
     </main>
   );
+}
+
+function YourTurn({ turn, lost }: { turn: Turn | null; lost: boolean }) {
+  const slow = useAfter(3, !turn);
+  if (lost && turn?.now !== "typing") {
+    return (
+      <Panel
+        now="offline"
+        moment={{
+          says: WORDS.offline,
+          buttons: (
+            <Button
+              name="try-again"
+              main
+              onClick={() => navigator.onLine && window.location.reload()}
+            >
+              {WORDS.buttons.tryAgain}
+            </Button>
+          ),
+        }}
+      />
+    );
+  }
+  if (!turn) {
+    return <Panel now="loading" moment={{ says: slow ? WORDS.loading : { title: "" } }} />;
+  }
+  return (
+    <Panel now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "panel")} />
+  );
+}
+
+/** No sample room to be had. The sample itself needs none, so it plays on. */
+function Trouble({
+  trouble: { code, until },
+  renew,
+  watch,
+}: {
+  trouble: Refusal;
+  renew: () => void;
+  watch: () => void;
+}) {
+  const left = Math.ceil(useSecondsLeft(until ?? null, Infinity));
+  const again = usePassed(until);
+  useEffect(() => {
+    if (again) renew();
+  }, [again, renew]);
+
+  const tooMany = code === "too_many" && until !== undefined;
+  // The whole site's limit clears within a minute. One browser's takes longer.
+  const [wasLong] = useState(left > 60);
+  const { lotOfTries, busy } = WORDS.app;
+  const moment: Moment = tooMany
+    ? {
+        says: wasLong
+          ? { title: lotOfTries.title, line: lotOfTries.line(Math.max(1, Math.ceil(left / 60))) }
+          : { title: busy.title, line: busy.line(Math.max(1, left)) },
+        buttons: (
+          <Button name="watch-sample" main onClick={watch}>
+            {WORDS.buttons.watchTheSample}
+          </Button>
+        ),
+      }
+    : {
+        says: linesFor(code) ?? WORDS.broke,
+        buttons: (
+          <Button name="reload" main onClick={() => window.location.reload()}>
+            {WORDS.buttons.reload}
+          </Button>
+        ),
+      };
+  return <Panel now="trouble" moment={moment} />;
 }

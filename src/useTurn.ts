@@ -1,30 +1,36 @@
 // Everything one person can do in a room: raise a hand, type, pick a line, tap Same question.
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { browserId, keep, recall } from "./keep";
 import { readRefusal, type Refusal } from "./refusal";
 import type { Room } from "./useRoom";
-import { whatNow } from "./whatNow";
+import { whatNow, type Hand } from "./whatNow";
 import { linesFor } from "./words";
 
 const MOST_IN_NAME = 20;
 export const MOST_IN_QUESTION = 280;
 export const letters = (text: string) => Array.from(text).length;
 
+/** In the middle of their own turn. */
+export const hasFloor = (hand: Hand | undefined) =>
+  ["up", "opening", "talking", "picking"].includes(hand?.state ?? "");
+
 export type Turn = NonNullable<ReturnType<typeof useTurn>>;
 
-export function useTurn(room: Room) {
-  const { code } = room;
+/** Null while it loads, or when there's no room yet. */
+export function useTurn(room: Room | undefined) {
+  const code = room?.code ?? "";
   const [browser] = useState(browserId);
   const me = { code, browser };
 
-  const view = useQuery(api.floor.stage, { code });
-  const hand = useQuery(api.line.mine, me);
-  const said = useQuery(api.words.mySentences, me);
-  const tapped = useQuery(api.words.tappedSame, me);
-  const line = useQuery(api.line.list, { code });
+  const view = useQuery(api.floor.stage, room ? { code } : "skip");
+  const hand = useQuery(api.line.mine, room ? me : "skip");
+  const said = useQuery(api.words.mySentences, room ? me : "skip");
+  const tapped = useQuery(api.words.tappedSame, room ? me : "skip");
+  const line = useQuery(api.line.list, room ? { code } : "skip");
 
+  const convex = useConvex();
   const raise = useMutation(api.line.raise);
   const lower = useMutation(api.line.lower);
   const type = useMutation(api.floor.type);
@@ -38,20 +44,19 @@ export function useTurn(room: Room) {
   const [named, setNamed] = useState(() => recall("name") !== null);
   const [naming, setNaming] = useState(false);
   // The step whose screen they've put away. The next step brings screens back.
-  const [putAway, setPutAway] = useState<number>();
+  const [putAway, setPutAway] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<Refusal>();
   // Kept with its room, so a reload in the middle of typing loses nothing.
-  const [text, setText] = useState(() => {
-    const draft = recall("draft");
-    return draft?.startsWith(code) ? draft.slice(code.length) : "";
-  });
+  const [draft, setDraft] = useState(() => recall("draft") ?? "");
+  const text = draft.startsWith(code) ? draft.slice(code.length) : "";
 
-  if (!view || hand === undefined || said === undefined || tapped === undefined || !line) {
+  if (!room || !view || hand === undefined || said === undefined || tapped === undefined || !line) {
     return null;
   }
 
   const { step } = view;
+  const thisStep = `${code}:${step}`;
 
   /** Runs one tap. A no from the backend turns into its own screen, or into nothing at all. */
   async function tap(...steps: (() => Promise<unknown>)[]) {
@@ -72,17 +77,18 @@ export function useTurn(room: Room) {
     keep("name", name.trim());
     setNamed(true);
     setNaming(false);
-    setPutAway(step);
+    setPutAway(thisStep);
     return raise({ ...me, name });
   }
 
   function write(typed: string) {
     // One line, because that's how it goes up.
-    const text = typed.replace(/\s*\n\s*/g, " ");
-    setText(text);
-    keep("draft", text ? code + text : null);
+    const oneLine = typed.replace(/\s*\n\s*/g, " ");
+    setDraft(code + oneLine);
+    keep("draft", oneLine ? code + oneLine : null);
   }
 
+  const mine = said !== null && said.question !== null;
   return {
     room,
     view,
@@ -93,12 +99,14 @@ export function useTurn(room: Room) {
     now: whatNow({
       hand,
       view,
-      mine: said !== null && said.question !== null,
+      mine,
       tapped: tapped === true,
       named,
       naming,
-      putAway: putAway === step,
+      putAway: putAway === thisStep,
     }),
+    /** What's on the stage is theirs. */
+    onStage: mine || hasFloor(hand),
     busy,
     refused,
     name,
@@ -109,7 +117,7 @@ export function useTurn(room: Room) {
     write,
     putAway: () => {
       setRefused(undefined);
-      setPutAway(step);
+      setPutAway(thisStep);
     },
     /** Raises a hand, asking who they are first if we've never been told. */
     raise: () => {
@@ -120,10 +128,12 @@ export function useTurn(room: Room) {
     joinLine: () => void tap(raiseHand),
     /** For the computer: straight to typing if nobody's ahead, or into the line. */
     raiseAndType: () =>
-      void tap(() => raise({ ...me, name }), () =>
-        type(me).catch((thrown: unknown) => {
-          if (readRefusal(thrown).code !== "not_your_turn") throw thrown;
-        }),
+      void tap(
+        () => raise({ ...me, name }),
+        async () => {
+          const now = await convex.query(api.line.mine, me);
+          if (now?.state === "up") await type(me);
+        },
       ),
     leave: () => void tap(() => lower(me)),
     type: () => void tap(() => type(me)),

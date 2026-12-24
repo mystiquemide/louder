@@ -10,11 +10,12 @@ export type RoomNow =
   | { is: "loading" | "none"; room?: undefined }
   | { is: "open" | "over"; room: Room };
 
-export function useRoom(code: string): RoomNow {
-  const room = useQuery(api.rooms.open, { code });
+export function useRoom(code: string | null): RoomNow {
+  const room = useQuery(api.rooms.open, code ? { code } : "skip");
   // Remembered, so a room that ends while we watch isn't taken for a wrong code.
-  const [seen, setSeen] = useState<Room>();
-  if (room && room !== seen) setSeen(room);
+  const [last, setLast] = useState<Room>();
+  if (room && room !== last) setLast(room);
+  const seen = last?.code === code ? last : undefined;
   const over = usePassed(seen?.expiresAt);
   if (seen && (over || room === null)) return { is: "over", room: seen };
   if (room === undefined) return { is: "loading" };

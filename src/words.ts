@@ -131,6 +131,7 @@ export const WORDS = {
     placeInLine: (place: number) => `${nth(place)} in line`,
     join: "Join an event",
     fourLetters: "The four letters on the big screen",
+    exampleCode: "MAPL",
     whatName: "What should the screen call you?",
     firstName:
       "First name is plenty. Leave it blank and the screen says “Someone in the room”.",

@@ -6,6 +6,7 @@ import { linesFor, nth, WORDS, type Lines } from "../words";
 import { Button } from "./Button";
 import { Clock } from "./Clock";
 import { NameField, Picks, QuestionField } from "./Fields";
+import { LineList } from "./LineList";
 import { Icon, type IconName } from "./Icon";
 import type { Tone } from "./Screen";
 import { Stage } from "./Stage";
@@ -14,11 +15,15 @@ export type Moment = {
   says: Lines;
   tone?: Tone;
   head?: ReactNode;
+  clock?: ReactNode;
   body?: ReactNode;
   buttons?: ReactNode;
 };
 
-export function momentOf(turn: Turn): Moment {
+/** Where it's drawn: a whole phone, a page beside the sidebar, or the panel beside the stage. */
+export type Where = "phone" | "page" | "panel";
+
+export function momentOf(turn: Turn, where: Where): Moment {
   const { phone, buttons, stage } = WORDS;
   const { view, hand, busy } = turn;
   const place = (hand?.place ?? 1) + 1;
@@ -33,23 +38,34 @@ export function momentOf(turn: Turn): Moment {
       {label}
     </Button>
   );
+  // Beside the stage, raising a hand goes straight to typing when nobody's ahead.
+  const panel = where === "panel";
+  const typeIt = (main = true) =>
+    button("type", buttons.typeIt, turn.raiseAndType, { main });
   const raise = (main = true) =>
-    button("raise", buttons.raiseMyHand, turn.raise, { main, icon: "hand" });
+    button("raise", buttons.raiseMyHand, panel ? turn.raiseAndType : turn.raise, {
+      main,
+      icon: "hand",
+    });
   const leave = button("leave-line", buttons.leaveTheLine, turn.leave);
-  const big = (
-    <div className="place" aria-hidden="true">
-      {nth(place)}
-    </div>
-  );
+  const spot =
+    where === "phone" ? (
+      <div className="place" aria-hidden="true">
+        {nth(place)}
+      </div>
+    ) : where === "page" ? (
+      <LineList turn={turn} />
+    ) : null;
 
-  if (turn.refused) return refusedMoment(turn);
+  if (turn.refused) return refusedMoment(turn, where);
 
   switch (turn.now) {
     case "name":
+      if (panel) return { says: WORDS.app.nowYouTry, buttons: typeIt() };
       return {
-        says: phone.joined,
+        says: where === "page" ? { title: phone.joined.title } : phone.joined,
         head: turn.room.title,
-        body: <NameField turn={turn} onDone={turn.joinLine} />,
+        body: <NameField turn={turn} labeled={where === "page"} onDone={turn.joinLine} />,
         buttons: button("raise", buttons.raiseMyHand, turn.joinLine, {
           main: true,
           icon: "hand",
@@ -57,20 +73,20 @@ export function momentOf(turn: Turn): Moment {
         }),
       };
     case "line":
-      return { says: phone.inLine(place), tone: "blue", body: big, buttons: leave };
+      return { says: phone.inLine(place), tone: "blue", body: spot, buttons: leave };
     case "next":
-      return { says: phone.next, tone: "pink", body: big, buttons: leave };
+      return { says: phone.next, tone: "pink", body: spot, buttons: leave };
     case "up":
       return {
         says: { title: phone.up, line: phone.tapToStart },
         tone: "pink",
-        head: <Clock endsAt={view.endsAt} total={10} says={phone.seconds} />,
+        clock: <Clock endsAt={view.endsAt} total={10} says={phone.seconds} />,
         buttons: button("type", buttons.typeIt, turn.type, { main: true }),
       };
     case "typing":
       return {
         says: { title: phone.typing },
-        head: <Clock endsAt={view.endsAt} total={60} says={phone.secondsLeft} />,
+        clock: <Clock endsAt={view.endsAt} total={60} says={phone.secondsLeft} />,
         body: <QuestionField turn={turn} />,
         buttons: button("put-up", buttons.putItUp, turn.putUp, {
           main: true,
@@ -81,13 +97,13 @@ export function momentOf(turn: Turn): Moment {
       return {
         says: phone.listening,
         tone: "cobalt",
-        head: <Clock endsAt={view.endsAt} total={30} says={phone.secondsLeft} />,
+        clock: <Clock endsAt={view.endsAt} total={30} says={phone.secondsLeft} />,
         buttons: button("done", buttons.imDone, turn.finish, { main: true }),
       };
     case "picking":
       return {
         says: phone.noQuestion,
-        head: <Clock endsAt={view.endsAt} total={10} says={phone.seconds} />,
+        clock: <Clock endsAt={view.endsAt} total={10} says={phone.seconds} />,
         body: <Picks turn={turn} />,
         buttons: (
           <>
@@ -104,7 +120,9 @@ export function momentOf(turn: Turn): Moment {
         },
         head: phone.onScreen,
         body: <Picks turn={turn} />,
-        buttons: (
+        buttons: panel ? (
+          button("ask-another", buttons.askAnother, turn.raiseAndType, { main: true })
+        ) : (
           <>
             {button("looks-good", buttons.looksGood, turn.putAway, { main: true })}
             {button("ask-another", buttons.askAnother, turn.raise)}
@@ -112,6 +130,7 @@ export function momentOf(turn: Turn): Moment {
         ),
       };
     case "along":
+      if (panel) return { says: WORDS.app.nowYouTry, buttons: typeIt() };
       return {
         says: { title: phone.along },
         tone: "ice",
@@ -120,14 +139,16 @@ export function momentOf(turn: Turn): Moment {
             view={view}
             code={turn.room.code}
             sample={turn.room.kind === "sample"}
-            mini
+            mini={where === "phone"}
           />
         ),
         buttons: raise(),
       };
     case "question":
       return {
-        says: { title: view.question ?? "", line: Object.values(phone.same).join(" ") },
+        says: panel
+          ? phone.same
+          : { title: view.question ?? "", line: `${phone.same.title} ${phone.same.line}` },
         tone: "cobalt",
         head: (
           <>
@@ -138,7 +159,7 @@ export function momentOf(turn: Turn): Moment {
         buttons: (
           <>
             {button("same", buttons.sameQuestion, turn.same, { main: true })}
-            {hand?.state === "waiting" ? leave : raise(false)}
+            {hand?.state === "waiting" ? leave : panel ? typeIt(false) : raise(false)}
           </>
         ),
       };
@@ -156,6 +177,8 @@ export function momentOf(turn: Turn): Moment {
             {button("stay", buttons.stayInLine, turn.putAway, { main: true })}
             {leave}
           </>
+        ) : panel ? (
+          typeIt()
         ) : (
           raise()
         ),
@@ -170,11 +193,16 @@ export function momentOf(turn: Turn): Moment {
   }
 }
 
-function refusedMoment(turn: Turn): Moment {
+function refusedMoment(turn: Turn, where: Where): Moment {
   const { code } = turn.refused!;
   const says = linesFor(code) ?? WORDS.broke;
   const raise = (name: string, label: string) => (
-    <Button name={name} main disabled={turn.busy} onClick={turn.joinLine}>
+    <Button
+      name={name}
+      main
+      disabled={turn.busy}
+      onClick={where === "panel" ? turn.raiseAndType : turn.joinLine}
+    >
       {label}
     </Button>
   );
