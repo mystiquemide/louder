@@ -16,7 +16,6 @@ import type * as mic from "../mic.js";
 import type * as names from "../names.js";
 import type * as question from "../question.js";
 import type * as rooms from "../rooms.js";
-import type * as status from "../status.js";
 import type * as words from "../words.js";
 
 import type {
@@ -34,7 +33,6 @@ declare const fullApi: ApiFromModules<{
   names: typeof names;
   question: typeof question;
   rooms: typeof rooms;
-  status: typeof status;
   words: typeof words;
 }>;
 

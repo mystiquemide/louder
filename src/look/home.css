@@ -1,0 +1,50 @@
+/* The front page. */
+.front {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  padding: 14px var(--gut) max(25vw, 240px);
+  overflow: hidden;
+  background: var(--sky);
+}
+.front .town {
+  top: auto;
+  bottom: 0;
+  z-index: -1;
+  width: max(100%, 900px);
+  height: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.front header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 8px 8px 22px;
+  border-radius: 32px;
+  background: rgb(248 251 254 / 0.74);
+}
+.front main {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding-top: clamp(40px, 7vh, 90px);
+  text-align: center;
+}
+.front h1 {
+  max-width: 12.6em;
+  font-size: clamp(40px, 6.2vw, 90px);
+  line-height: 1.08;
+}
+.front p {
+  max-width: 29em;
+  font-size: clamp(18px, 1.55vw, 21px);
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .front header {
+    padding-left: 18px;
+  }
+}

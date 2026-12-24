@@ -103,6 +103,4 @@ export default defineSchema({
   })
     .index("by_url", ["url"])
     .index("by_read_time", ["readAt"]),
-
-  status: defineTable({ message: v.string() }),
 });
