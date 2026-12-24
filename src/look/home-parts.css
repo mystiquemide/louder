@@ -1,0 +1,675 @@
+/* Everything on the front page below the first screen. */
+
+/* The speech dims as you scroll, and the question doesn't */
+.front > main > .ramble {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(2.5rem, 7vw, 6.875rem);
+  align-items: center;
+  padding-inline: var(--wide);
+}
+.front > main > :is(.ramble, .hosts, .voice, .answers) > * {
+  margin: 0;
+}
+.ramble p {
+  max-width: 26em;
+  margin-top: 2.25rem;
+  font-size: clamp(1.25rem, 1.95vw, 1.6875rem);
+  font-weight: 500;
+  line-height: 1.75;
+}
+.ramble span {
+  transition: opacity 0.35s;
+}
+.ramble .dim {
+  opacity: 0.2;
+}
+.ramble strong {
+  display: block;
+  margin-top: 1.875rem;
+  font: 400 clamp(1.625rem, 2.9vw, 2.5rem) / 1.5 var(--disp);
+  word-spacing: 0.1em;
+}
+.ramble em {
+  padding: 0.1em 0.34em 0.16em;
+  border-radius: 0.34em;
+  background: var(--pink);
+  font-style: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ramble .photo {
+  aspect-ratio: 4 / 4.7;
+  object-fit: cover;
+  object-position: 50% 100%;
+  border-radius: 2rem;
+}
+figcaption {
+  max-width: 25em;
+  margin: 1.625rem 0 0 auto;
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.7;
+  text-align: justify;
+  hyphens: none;
+}
+
+/* Four linked cards */
+.front > main > .cards {
+  padding-top: 0;
+}
+.front > main > .cards > * {
+  max-width: 56.25rem;
+}
+.cards h2 {
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+}
+.card {
+  position: sticky;
+  top: calc(5.75rem + var(--at, 0) * 1rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1.625rem, 3.4vw, 2.875rem);
+  align-items: center;
+  min-height: min(24.375rem, 60vh);
+  margin-bottom: 2.375rem;
+  padding: clamp(1.5rem, 3.2vw, 2.75rem);
+  border-radius: 2.125rem;
+  background: var(--cobalt);
+  color: #fff;
+}
+.card:nth-of-type(2) {
+  --at: 1;
+  background: var(--pink);
+  color: var(--ink);
+}
+.card:nth-of-type(3) {
+  --at: 2;
+  background: var(--pine);
+}
+.card:nth-of-type(4) {
+  --at: 3;
+  margin-bottom: 0;
+  background: var(--blue);
+  color: var(--ink);
+}
+.card + .card::before {
+  content: "";
+  position: absolute;
+  top: -1.25rem;
+  left: clamp(3rem, 6vw, 5.25rem);
+  width: 3.125rem;
+  height: 3.125rem;
+  border-radius: 50%;
+  background: inherit;
+}
+.card > * {
+  position: relative;
+}
+.card h3 {
+  font-size: clamp(1.6875rem, 2.6vw, 2.1875rem);
+  line-height: 1.18;
+}
+.card h3 + p {
+  max-width: 23em;
+  margin-top: 0.875rem;
+}
+.show {
+  display: grid;
+  align-content: center;
+  gap: 0.875rem;
+  min-height: 16.875rem;
+  padding: clamp(1.125rem, 2vw, 1.75rem);
+  border-radius: 1.5rem;
+  background: var(--snow);
+  color: var(--ink);
+}
+.show .rows li {
+  background: var(--ice);
+}
+.show .rows li:nth-child(2) {
+  background: var(--ink);
+  color: #fff;
+}
+.show .rows li:nth-child(2) small {
+  color: var(--nmute);
+}
+.show .rows + .loud {
+  margin-top: 0.625rem;
+}
+.loud {
+  font-size: clamp(1.375rem, 2vw, 1.6875rem);
+  line-height: 1.36;
+}
+.loud em {
+  display: inline-block;
+  font-size: 1.8em;
+  font-style: normal;
+  line-height: 1.05;
+}
+.loud.push {
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+}
+.bars {
+  display: flex;
+  align-items: end;
+  gap: 0.375rem;
+  height: 4.625rem;
+  margin-top: 0.875rem;
+}
+.bars i {
+  flex: 1;
+  border-radius: 0.5625rem;
+  background: var(--blue);
+}
+.bars i:nth-child(n + 9):nth-child(-n + 11) {
+  background: var(--cobalt);
+}
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+.count circle + circle {
+  stroke-dashoffset: 50;
+}
+.show:has(.kept) {
+  padding: 0.625rem;
+}
+.kept {
+  display: grid;
+  align-content: space-between;
+  gap: 1.125rem;
+  min-height: 15.625rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 1rem;
+  background: var(--cobalt);
+  color: #fff;
+}
+
+/* Five rooms */
+.theater {
+  position: relative;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  aspect-ratio: 16 / 10;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: var(--raise);
+}
+.room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s,
+    visibility 0s 0.7s;
+}
+.room.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s;
+}
+.night .photo.coming {
+  background: var(--raise);
+}
+.wall-screen {
+  position: absolute;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--disp);
+  letter-spacing: 0.006em;
+  word-spacing: 0.1em;
+  text-align: center;
+}
+.wall-screen p {
+  padding: 0 9cqi;
+  font-size: 8.3cqi;
+  line-height: 1.32;
+}
+.wall-screen span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(-0.4em);
+}
+.photo.coming + .wall-screen {
+  visibility: hidden;
+}
+.room.on .wall-screen span {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.2s,
+    transform 0.35s var(--ease);
+}
+.room-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+}
+.room-names button {
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nmute);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+@media (hover: hover) {
+  .room-names button:hover {
+    background: var(--raise);
+    color: #fff;
+  }
+}
+.room-names button[aria-pressed="true"] {
+  background: var(--snow);
+  color: var(--ink);
+}
+
+/* For hosts */
+.front > main > .hosts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(3rem, 8vw, 8.125rem);
+  align-items: center;
+  padding-inline: var(--wide);
+}
+.hosts > div > p {
+  max-width: 25em;
+  margin-top: 1.125rem;
+  font-size: 1.25rem;
+}
+.hosts h2 + p {
+  margin-top: 1.75rem;
+}
+.hosts > div > .btn {
+  margin-top: 2.125rem;
+}
+.desk {
+  position: relative;
+  padding: 0 0 4.375rem 3.75rem;
+}
+.desk .photo {
+  border-radius: 2rem;
+}
+.console,
+.note {
+  position: absolute;
+  display: grid;
+  border-radius: 1.75rem;
+  background: var(--snow);
+  box-shadow: 0 1.375rem 3.125rem rgb(12 26 66 / 0.24);
+}
+.console {
+  left: 0;
+  bottom: 0;
+  gap: 0.75rem;
+  width: min(21.25rem, 74%);
+  padding: 1.375rem;
+}
+.console h3 {
+  font-size: 1.6875rem;
+  line-height: 1.2;
+}
+.console .pretend {
+  gap: 0.5rem;
+  margin: 0.125rem 0 0.375rem;
+}
+.console .pretend span {
+  padding: 0 1.125rem;
+}
+.console .pretend span + span,
+.console .rows li {
+  background: var(--ice);
+}
+.note {
+  right: -2.75rem;
+  top: 4%;
+  gap: 0.5rem;
+  width: min(15.25rem, 56%);
+  padding: 1.125rem 1.25rem;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.note strong {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.note s {
+  margin-right: 0.5rem;
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+/* Your voice, and short answers */
+.front > main > .voice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 6.875rem);
+  align-items: end;
+  padding-inline: var(--wide);
+  background: var(--pine);
+  color: #fff;
+}
+.voice p {
+  max-width: 25em;
+  font-size: 1.25rem;
+}
+.voice p + p {
+  margin-top: 1.125rem;
+}
+.front > main > .answers {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2.25rem, 7vw, 6.875rem);
+  padding-inline: var(--wide);
+}
+.answers > div {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+details {
+  border-radius: 2rem;
+  background: var(--snow);
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.875rem 1.875rem;
+  border-radius: 2rem;
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: auto;
+  background: var(--cobalt);
+  clip-path: polygon(
+    41% 0,
+    59% 0,
+    59% 41%,
+    100% 41%,
+    100% 59%,
+    59% 59%,
+    59% 100%,
+    41% 100%,
+    41% 59%,
+    0 59%,
+    0 41%,
+    41% 41%
+  );
+  transition: transform 0.25s var(--ease);
+}
+details[open] summary::after {
+  transform: rotate(45deg);
+}
+details p {
+  max-width: 36em;
+  padding: 0 1.875rem 1.75rem;
+}
+
+/* The four tools */
+.front > main > .tools-list {
+  padding-top: 0;
+}
+.tools-list ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.875rem;
+  margin: clamp(2.5rem, 4.6vw, 4.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tools-list li {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 2rem 1.75rem 2.125rem;
+  border-radius: 2.25rem;
+  background: var(--snow);
+}
+.tools-list img {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 1.625rem;
+  object-fit: contain;
+}
+.tools-list strong {
+  font-size: 1.3125rem;
+  line-height: 1.3;
+}
+.tools-list p {
+  color: var(--quiet);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* Late at night, ending in the field */
+.front footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(5rem, 10vw, 9.375rem) var(--gut) 52vw;
+}
+.front footer > div {
+  position: relative;
+  z-index: 2;
+  max-width: 73.75rem;
+  margin-inline: auto;
+}
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+}
+.front .last h2 {
+  font-size: clamp(2.625rem, 7vw, 6rem);
+}
+.links {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  gap: 2.25rem;
+  margin-top: clamp(3.75rem, 7vw, 6.5rem);
+}
+.links p {
+  max-width: 20em;
+  margin-top: 0.875rem;
+}
+.links p + p {
+  color: var(--nmute);
+}
+.front footer h3 {
+  margin-bottom: 0.5rem;
+  color: var(--nmute);
+  font: 700 1rem/1.3 var(--body);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+.front footer :is(.links, .end) a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .front footer :is(.links, .end) a:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.3125rem;
+  }
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.75rem;
+  margin-top: 3.25rem;
+  color: var(--nmute);
+  font-size: 1rem;
+}
+.front footer .end a {
+  margin-left: auto;
+  color: var(--snow);
+}
+.front footer > .field-photo {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  max-width: none;
+  aspect-ratio: 1920 / 1275;
+}
+
+@media (max-width: 900px) {
+  .note {
+    display: none;
+  }
+  .front > main > .answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools-list ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .links {
+    grid-template-columns: 1fr 1fr;
+  }
+  .links > :first-child {
+    grid-column: span 2;
+  }
+  figcaption {
+    text-align: left;
+  }
+  .front footer {
+    padding-bottom: 56vw;
+  }
+}
+@media (max-width: 760px) {
+  .front > main > .hosts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk {
+    max-width: 35rem;
+    padding: 0 0 5.625rem;
+  }
+  .console {
+    left: -0.5rem;
+  }
+  .tools-list li {
+    padding: 1.375rem 1.25rem;
+    border-radius: 1.75rem;
+  }
+  .tools-list img {
+    margin-bottom: 0.75rem;
+  }
+}
+@media (max-width: 640px) {
+  .front > main > :is(.ramble, .voice),
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  figcaption {
+    max-width: none;
+    margin-left: 0;
+  }
+  .room-names {
+    justify-content: start;
+  }
+  .room-names button {
+    padding: 0 1rem;
+  }
+  .card {
+    position: relative;
+    top: auto;
+    align-items: start;
+    min-height: 0;
+    margin-bottom: 2.125rem;
+  }
+  .show {
+    min-height: 0;
+  }
+}
+/* Upright phones crop in closer on the screen and the person asking */
+@media (max-width: 640px) and (orientation: portrait) {
+  .theater {
+    aspect-ratio: 1 / 1.02;
+  }
+  .room {
+    left: calc(50% - var(--middle) * 1.75%);
+    width: 175%;
+  }
+}
+@media (max-width: 560px) {
+  .hosts .btn,
+  .last .btn {
+    width: 100%;
+    min-height: 3.75rem;
+  }
+}
+@media (max-height: 700px) {
+  .card {
+    position: relative;
+    top: auto;
+    min-height: 0;
+  }
+}
+@media (max-height: 600px) and (min-width: 561px) {
+  .front > main > .rooms > .theater {
+    max-width: 155vh;
+  }
+  .ramble .photo {
+    max-height: 86vh;
+  }
+  .desk {
+    max-width: 25rem;
+  }
+}
+@media (min-aspect-ratio: 21/9) {
+  .front footer {
+    padding-bottom: 110vh;
+  }
+  .front footer > .field-photo {
+    height: 118vh;
+    aspect-ratio: auto;
+  }
+  .field-photo img {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    position: relative;
+    top: auto;
+  }
+}
