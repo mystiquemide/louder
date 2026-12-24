@@ -1,12 +1,13 @@
 // The words on the stage: they land one by one, the ramble falls away, and the question stays.
 import { useLayoutEffect, useRef, useState } from "react";
 import { WORDS } from "../words";
+import { Mark } from "./Icon";
 import { Ring } from "./Ring";
 import { findIn, questionSize, split, talkSize } from "./speech";
 import type { View } from "./Stage";
 
 /** What to call them while they talk, and once the question is up. */
-type Who = { asking: string; asked: string };
+type Who = { asking: string; typing: string; asked: string };
 
 const TO_TALK = 30;
 const TO_TYPE = 60;
@@ -168,16 +169,21 @@ export function Speech({
 }
 
 /** While they type, with an example in the words' place until the first letter. */
-export function Typing({ view, who, sample }: { view: View; who: Who; sample: boolean }) {
+export function Typing({ view, who }: { view: View; who: Who }) {
+  const nothing = view.typing === "nothing yet";
   return (
     <>
       <div className="who">
         <Ring endsAt={view.endsAt} total={TO_TYPE} />
-        <span>{who.asking}</span>
-        {sample && <span className="sample">{WORDS.stage.sample}</span>}
+        <span>{who.typing}</span>
+        {nothing && (
+          <span className="sample" aria-hidden="true">
+            {WORDS.stage.example}
+          </span>
+        )}
       </div>
-      <div className="words" aria-hidden="true">
-        {view.typing === "nothing yet" && <p className="ghost">{WORDS.phone.ghost}</p>}
+      <div className={nothing ? "words" : "dots"} aria-hidden="true">
+        {nothing ? <p className="ghost">{WORDS.phone.ghost}</p> : <Mark />}
       </div>
       <div className="foot" />
     </>

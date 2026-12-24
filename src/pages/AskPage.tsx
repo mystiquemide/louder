@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAfter, useLost } from "../clock";
 import { go } from "../path";
+import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { momentOf, type Moment } from "../parts/moment";
 import { Town } from "../parts/Season";
@@ -133,8 +134,32 @@ function InRoom({ code, startOver }: { code: string; startOver: () => void }) {
     const reload = again(() => navigator.onLine && window.location.reload());
     return <Page now="offline" moment={{ says: WORDS.offline, buttons: reload }} />;
   }
+  if (!turn && slow) return <Page now="loading" moment={{ says: WORDS.loading }} />;
   if (!turn) {
-    return <Page now="loading" moment={{ says: slow ? WORDS.loading : { title: "" } }} />;
+    return (
+      <main className="app-main ask" data-now="loading">
+        <Bones>
+          <div className="head">
+            <Line width="8rem" />
+          </div>
+          <h1>
+            <Line width="7rem" />
+          </h1>
+          <label>
+            <span>
+              <Line width="16rem" />
+            </span>
+            <Block height="3.5625rem" />
+            <p className="hint">
+              <Line width="75%" />
+            </p>
+          </label>
+          <div className="page-buttons">
+            <Block width="12.5rem" />
+          </div>
+        </Bones>
+      </main>
+    );
   }
   return (
     <Page now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "page")} />

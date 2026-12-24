@@ -30,6 +30,9 @@ export const WORDS = {
     upNext: (name: string) => `${name}’s up next`,
     asking: (name: string) => `${name} is asking`,
     youreAsking: "You’re asking",
+    typing: (name: string) => `${name} is typing`,
+    youreTyping: "You’re typing",
+    example: "Example",
     nudge: "Is there a question in there?",
     thanks: (name: string) => `Thanks, ${name}`,
     same: (people: number) =>

@@ -1,5 +1,6 @@
 // What someone's phone opens after scanning, at /r/CODE.
 import { useAfter, useLost } from "../clock";
+import { Block, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Ended, NoEvent, Offline } from "../parts/Messages";
 import { momentOf } from "../parts/moment";
@@ -20,7 +21,21 @@ function Loading() {
   const slow = useAfter(3, true);
   const lost = useLost();
   if (lost) return <Offline />;
-  return <Screen tone="ice" says={slow ? WORDS.loading : { title: "" }} />;
+  if (slow) return <Screen tone="ice" says={WORDS.loading} />;
+  return (
+    <Screen head={<Line width="55%" />} buttons={<Block />}>
+      <div>
+        <h1>
+          <Line width="45%" />
+        </h1>
+        <p>
+          <Line width="100%" />
+          <Line width="35%" />
+        </p>
+      </div>
+      <Block height="3.5625rem" />
+    </Screen>
+  );
 }
 
 const WITH_A_TURN = ["waiting", "up", "opening", "talking", "picking"];

@@ -5,6 +5,7 @@ import { api } from "../../convex/_generated/api";
 import { browserId } from "../keep";
 import { hasFloor } from "../useTurn";
 import { WORDS } from "../words";
+import { Bones, Line, RowBones } from "./Bones";
 import { Icon, Mark, type IconName } from "./Icon";
 import { Rows } from "./LineList";
 import { Link } from "./Link";
@@ -33,10 +34,13 @@ const PAGES: { href: string; name: string; icon: IconName; long: string; short: 
 export function Sidebar({
   here,
   code,
+  making,
   leaveRoom,
 }: {
   here: string;
   code: string | null;
+  /** The room is on its way. */
+  making: boolean;
   /** Back to the four letters, for joining another room. */
   leaveRoom: () => void;
 }) {
@@ -66,7 +70,7 @@ export function Sidebar({
         ))}
       </nav>
       <SafePart small>
-        <InLine code={code} />
+        <InLine code={code} making={making} />
       </SafePart>
       <HolidaySwitch />
       <Link name="back-home" href="/" className="back" aria-label={WORDS.app.backToHome}>
@@ -80,7 +84,7 @@ export function Sidebar({
 
 const MOST_SHOWN = 4;
 
-function InLine({ code }: { code: string | null }) {
+function InLine({ code, making }: { code: string | null; making: boolean }) {
   const view = useQuery(api.floor.stage, code ? { code } : "skip");
   const line = useQuery(api.line.list, code ? { code } : "skip");
   const [browser] = useState(browserId);
@@ -93,13 +97,33 @@ function InLine({ code }: { code: string | null }) {
       placeRow(i + 1 === hand?.place ? WORDS.you : name, i),
     ) ?? []),
   ];
+  const coming = making || (code !== null && (view === undefined || line === undefined));
   return (
     <>
       <div className="in-line">
         <h2>{WORDS.app.inLine}</h2>
-        {rows.length > 0 ? <Rows rows={rows} /> : <p>{WORDS.app.nobodyYet}</p>}
+        {coming ? (
+          <RowBones />
+        ) : rows.length > 0 ? (
+          <Rows rows={rows} />
+        ) : (
+          <p>{WORDS.app.nobodyYet}</p>
+        )}
       </div>
-      {code && view && (
+      {coming && (
+        <div className="join">
+          <Bones quiet>
+            <span>
+              <Line width="4rem" />
+              <strong>
+                <Line width="5rem" />
+              </strong>
+            </span>
+            <i className="bone square" />
+          </Bones>
+        </div>
+      )}
+      {!coming && code && view && (
         <div className="join">
           <span>
             {WORDS.app.joinWith}

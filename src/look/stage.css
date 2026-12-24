@@ -162,6 +162,24 @@
   opacity: 0.5;
   user-select: none;
 }
+/* The logo's three dots, while the words are still being typed */
+.stage .dots {
+  align-self: center;
+  padding: 0 calc(var(--c) * 5);
+}
+.stage .dots svg {
+  width: calc(var(--c) * 13 * var(--ki));
+  height: auto;
+}
+.stage .dots g > * {
+  animation: breathe 0.8s ease-in-out infinite alternate;
+}
+.stage .dots circle + circle {
+  animation-delay: 0.2s;
+}
+.stage .dots path {
+  animation-delay: 0.4s;
+}
 .stage .words.kept {
   align-self: center;
   font-size: calc(var(--c) * min(var(--fs) * var(--kq), 10.8));
@@ -230,12 +248,16 @@
 .invite strong {
   display: inline-block;
   margin-top: 0.24em;
-  padding: 0.12em 0.2em 0.12em 0.26em;
+  padding: 0.12em 0.2em 0.17em 0.26em;
   border-radius: calc(var(--c) * 2);
   background: #fff;
   color: var(--ink);
   font: 400 calc(var(--c) * 12 * var(--ki) * var(--size)) / 1 var(--disp);
   letter-spacing: 0.06em;
+}
+.invite strong.bone {
+  background: var(--bone);
+  color: transparent;
 }
 .qr {
   width: 100%;

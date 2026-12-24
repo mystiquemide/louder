@@ -29,7 +29,9 @@ export function BigScreen({ code }: { code: string }) {
       : lost
         ? { lines: WORDS.stage.lost, town: false }
         : is === "loading"
-          ? { lines: slow ? WORDS.loading : undefined, town: true }
+          ? slow
+            ? { lines: WORDS.loading, town: true }
+            : { coming: "invite" as const, town: true }
           : undefined;
 
   return (

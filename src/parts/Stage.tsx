@@ -6,6 +6,7 @@ import { useCut } from "../clock";
 import "../look/stage.css";
 import { SCALE, type TextSize } from "../textSize";
 import { WORDS, type Lines } from "../words";
+import { InviteBones, TalkBones } from "./Bones";
 import { Qr } from "./Qr";
 import { Town } from "./Season";
 import { Speech, Typing } from "./Speech";
@@ -27,7 +28,7 @@ export function Stage({
 }: {
   view?: View;
   code: string;
-  says?: { lines?: Lines; town: boolean };
+  says?: { lines?: Lines; town: boolean; coming?: "invite" | "talk" };
   sample?: boolean;
   /** The turn belongs to the person looking at this screen. */
   mine?: boolean;
@@ -54,6 +55,8 @@ export function Stage({
     return (
       <div className={look(says?.town === false ? "" : "open")} style={style} data-stage="message">
         {says?.lines && one(says.lines)}
+        {says?.coming === "invite" && <InviteBones />}
+        {says?.coming === "talk" && <TalkBones />}
         {says?.town !== false && <Town dark={dark} />}
       </div>
     );
@@ -61,8 +64,8 @@ export function Stage({
 
   const name = view.name ?? "";
   const who = mine
-    ? { asking: WORDS.stage.youreAsking, asked: WORDS.you }
-    : { asking: WORDS.stage.asking(name), asked: name };
+    ? { asking: WORDS.stage.youreAsking, typing: WORDS.stage.youreTyping, asked: WORDS.you }
+    : { asking: WORDS.stage.asking(name), typing: WORDS.stage.typing(name), asked: name };
   switch (view.stage) {
     case "empty":
       return (
@@ -82,7 +85,7 @@ export function Stage({
       if (view.typing) {
         return (
           <div className={look("")} style={style} data-stage="typing">
-            <Typing view={view} who={who} sample={sample} />
+            <Typing view={view} who={who} />
           </div>
         );
       }

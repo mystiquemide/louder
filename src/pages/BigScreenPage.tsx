@@ -1,6 +1,7 @@
 // The big screen with your turn beside it, at /app. The sample plays until somebody raises a hand.
 import { useEffect, useRef, useState } from "react";
 import { useAfter, useLost, usePassed, useSecondsLeft } from "../clock";
+import { Block, Bones, Line, PanelBones } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Icon } from "../parts/Icon";
 import { Link } from "../parts/Link";
@@ -56,13 +57,14 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
     stage.current?.scrollIntoView({ block: "center" });
   };
 
+  const coming = !turn && !trouble && is !== "over";
   const says =
     is === "over"
       ? { lines: WORDS.stage.ended, town: true }
       : live && lost
         ? { lines: WORDS.stage.lost, town: false }
         : returning
-          ? { town: true }
+          ? { coming: "talk" as const, town: false }
           : undefined;
 
   return (
@@ -80,6 +82,11 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
             <Icon name="full" />
             {WORDS.stage.fullScreen}
           </Link>
+        )}
+        {coming && (
+          <Bones quiet>
+            <Block width="9.5rem" />
+          </Bones>
         )}
       </div>
       <div className="duo">
@@ -121,6 +128,14 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
           <p>{WORDS.app.scan}</p>
         </div>
       )}
+      {coming && (
+        <div className="scan">
+          <Bones quiet>
+            <i className="bone square" />
+            <Line width="16rem" />
+          </Bones>
+        </div>
+      )}
     </main>
   );
 }
@@ -147,7 +162,7 @@ function YourTurn({ turn, lost }: { turn: Turn | null; lost: boolean }) {
     );
   }
   if (!turn) {
-    return <Panel now="loading" moment={{ says: slow ? WORDS.loading : { title: "" } }} />;
+    return slow ? <Panel now="loading" moment={{ says: WORDS.loading }} /> : <PanelBones />;
   }
   return (
     <Panel now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "panel")} />

@@ -39,6 +39,7 @@
   --pink: #ffb9cf;
   --pine: #1c6a52;
   --blue: #8fcdf3;
+  --bone: #d3e4f6;
   --disp: "Bagel Fat One", Impact, sans-serif;
   --body: Figtree, system-ui, sans-serif;
   --gut: max(5vw, 1.25rem);
@@ -358,6 +359,71 @@ textarea::placeholder {
   height: 100%;
   object-fit: cover;
   object-position: 50% 100%;
+}
+
+/* Soft blocks in the shape of what's coming */
+.bones {
+  display: contents;
+}
+.bones.early .bone {
+  visibility: hidden;
+}
+.bone {
+  display: block;
+  max-width: 100%;
+  border-radius: 0.625rem;
+  background: var(--bone);
+  animation: breathe 1s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+/* A line of text: the block is the size of the letters, in the space of the line */
+.bone.line {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+  background: none;
+}
+.bone.line::before {
+  content: "";
+  flex: 1;
+  height: 1em;
+  border-radius: 0.4em;
+  background: var(--bone);
+}
+.bone.block {
+  height: 2.875rem;
+  border-radius: 1.125rem;
+}
+:is(.top, .panel-buttons, .page-buttons, .thumb) .bone {
+  border-radius: 999px;
+}
+:is(.page-buttons, .thumb) .bone {
+  height: 3.75rem;
+}
+@media (max-width: 759px) {
+  :is(.panel-buttons, .page-buttons) .bone {
+    height: 3.5rem;
+  }
+}
+.bone.square {
+  aspect-ratio: 1;
+}
+.bone.dot {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+}
+.stage.open .bones {
+  --bone: var(--ice);
+  color: transparent;
+}
+.stage.dark .bones {
+  --bone: var(--raise);
 }
 
 /* When one part of a page breaks */

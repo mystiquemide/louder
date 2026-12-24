@@ -261,7 +261,8 @@
 }
 
 /* Asking from the app */
-.ask > * {
+.ask > *,
+.ask > .bones > * {
   width: 100%;
   max-width: 40rem;
 }

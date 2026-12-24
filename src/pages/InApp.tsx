@@ -22,6 +22,7 @@ export function InApp({ page }: { page: "/app" | "/app/ask" }) {
           <Sidebar
             here={page}
             code={(page === "/app/ask" && asking) || sample.code}
+            making={page === "/app" && !sample.code && !sample.trouble}
             leaveRoom={() => ask(null)}
           />
         </SafePart>
