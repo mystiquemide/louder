@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../look/settings.css";
 import { useTextSize, type TextSize } from "../textSize";
 import { WORDS } from "../words";
+import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { Link } from "./Link";
 import { HolidaySwitch } from "./Season";
@@ -14,11 +15,14 @@ const { settings: words, app } = WORDS;
 export function Settings({
   called,
   usually,
+  showHow,
 }: {
   /** It's this person's turn, so nothing gets in their way. */
   called: boolean;
   /** The text size here until they pick one. */
   usually?: TextSize;
+  /** Opens the guide again. Left out while there's nowhere to show it. */
+  showHow?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [was, setWas] = useState(called);
@@ -40,12 +44,20 @@ export function Settings({
         <span>{words.title}</span>
         <span>{words.title}</span>
       </button>
-      {open && <Sheet usually={usually} close={() => setOpen(false)} />}
+      {open && <Sheet usually={usually} showHow={showHow} close={() => setOpen(false)} />}
     </>
   );
 }
 
-function Sheet({ usually, close }: { usually?: TextSize; close: () => void }) {
+function Sheet({
+  usually,
+  showHow,
+  close,
+}: {
+  usually?: TextSize;
+  showHow?: () => void;
+  close: () => void;
+}) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [size, pickSize] = useTextSize(usually);
   // The browser keeps the keyboard inside it, closes it on Escape, and goes back to the button after.
@@ -86,6 +98,18 @@ function Sheet({ usually, close }: { usually?: TextSize; close: () => void }) {
         </section>
         <section>
           <h3>{words.help}</h3>
+          {showHow && (
+            <Button
+              name="show-how"
+              icon="help"
+              onClick={() => {
+                close();
+                showHow();
+              }}
+            >
+              {words.howItWorks}
+            </Button>
+          )}
           <Link name="settings-home" href="/" className="btn">
             <Icon name="house" />
             {app.backToHome}

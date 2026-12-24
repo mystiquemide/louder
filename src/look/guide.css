@@ -1,0 +1,59 @@
+/* The guides people see the first time */
+.guide > div:first-child {
+  position: relative;
+  display: grid;
+}
+.guide > div:first-child > div {
+  grid-area: 1/1;
+}
+.guide .later {
+  visibility: hidden;
+}
+.guide h2 {
+  min-height: 2.36em;
+  padding-right: 4.75rem;
+}
+.guide > div:first-child > .btn {
+  position: absolute;
+  right: 0;
+  top: -0.25rem;
+  padding: 0 1rem;
+  background: var(--ice);
+  font: 600 0.9375rem/1 var(--body);
+}
+.pips {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+.pips i {
+  width: 1.5rem;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: var(--bone);
+}
+.pips .on {
+  background: var(--cobalt);
+}
+/* Side by side with the screen and full width below it, the title has room for one line */
+@container app (max-width: 899px) {
+  .guide h2 {
+    min-height: 0;
+  }
+}
+@container app (min-width: 561px) and (max-width: 759px) and (min-height: 621px) {
+  .duo:has(.guide) .stage {
+    max-height: calc(100cqh - 29rem);
+  }
+}
+@container app (max-width: 560px) and (min-height: 481px) {
+  .duo:has(.guide) .stage {
+    height: clamp(9rem, 33cqh, 18rem);
+  }
+}
+@container app (max-width: 759px) and (min-height: 481px) and (max-height: 620px) {
+  .duo:has(.guide) .stage {
+    aspect-ratio: auto;
+    height: clamp(8rem, 26cqh, 10rem);
+  }
+}

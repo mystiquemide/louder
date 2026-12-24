@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAfter, useLost, usePassed, useSecondsLeft } from "../clock";
 import { Block, Bones, Line, PanelBones } from "../parts/Bones";
 import { Button } from "../parts/Button";
+import { Guide } from "../parts/Guide";
 import { Icon } from "../parts/Icon";
 import { Link } from "../parts/Link";
 import { momentOf, type Moment } from "../parts/moment";
@@ -14,9 +15,10 @@ import { Stage } from "../parts/Stage";
 import type { Refusal } from "../refusal";
 import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
+import { useGuide } from "../useGuide";
 import { useSample } from "../useSample";
 import type { useSampleRoom } from "../useSampleRoom";
-import { useTurn, type Turn } from "../useTurn";
+import { hasFloor, useTurn, type Turn } from "../useTurn";
 import { linesFor, WORDS } from "../words";
 
 export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSampleRoom>) {
@@ -50,6 +52,12 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   const sampleOn = !live && !returning && is !== "over";
   const [round, setRound] = useState(0);
   const sample = useSample(sampleOn, round);
+  const guide = useGuide({
+    playing: sampleOn,
+    landed: sampleOn && sample.stage === "question",
+    busy: turn?.hand?.state === "waiting" || hasFloor(turn?.hand),
+    replay: () => setRound(round + 1),
+  });
   const [size, pickSize] = useTextSize();
   const stage = useRef<HTMLDivElement>(null);
   const watch = () => {
@@ -118,7 +126,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
           ) : trouble ? (
             <Trouble trouble={trouble} renew={renew} watch={watch} />
           ) : (
-            <YourTurn turn={turn} lost={lost} />
+            <YourTurn turn={turn} lost={lost} guide={guide} />
           )}
         </SafePart>
       </div>
@@ -140,7 +148,15 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   );
 }
 
-function YourTurn({ turn, lost }: { turn: Turn | null; lost: boolean }) {
+function YourTurn({
+  turn,
+  lost,
+  guide,
+}: {
+  turn: Turn | null;
+  lost: boolean;
+  guide: ReturnType<typeof useGuide>;
+}) {
   const slow = useAfter(3, !turn);
   if (lost && turn?.now !== "typing") {
     return (
@@ -163,6 +179,15 @@ function YourTurn({ turn, lost }: { turn: Turn | null; lost: boolean }) {
   }
   if (!turn) {
     return slow ? <Panel now="loading" moment={{ says: WORDS.loading }} /> : <PanelBones />;
+  }
+  if (guide.on && !turn.refused) {
+    return (
+      <Guide card={guide.card} close={guide.close}>
+        <Button name="type" main disabled={turn.busy} onClick={turn.raiseAndType}>
+          {WORDS.buttons.typeIt}
+        </Button>
+      </Guide>
+    );
   }
   return (
     <Panel now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "panel")} />

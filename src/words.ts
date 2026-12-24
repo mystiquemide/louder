@@ -15,7 +15,27 @@ export const WORDS = {
   underHeadline:
     "Talk into your phone the way you normally would. Louder keeps your question on the big screen and lets the rest go.",
   holiday: "Holiday look",
-  settings: { title: "Settings", close: "Close settings", help: "Help" },
+  settings: {
+    title: "Settings",
+    close: "Close settings",
+    help: "Help",
+    howItWorks: "Show me how it works",
+  },
+
+  guide: {
+    cards: [
+      {
+        title: "See how it works",
+        line: "A neighbor is asking a question. Their words land on the big screen as they say them.",
+      },
+      {
+        title: "Only the question stays",
+        line: "The rest falls away, so the whole room can read what they asked.",
+      },
+      { title: "Now you", line: "Type yours and put it on the screen." },
+    ],
+    step: (card: number) => `Step ${card} of 3`,
+  },
   codeToScan: "Code to scan",
   you: "You",
 

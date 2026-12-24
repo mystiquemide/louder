@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T21:31:32Z
+- **Last updated:** 2026-12-24T21:36:49Z
 
 ## Partner evidence
 
@@ -101,8 +101,8 @@ What didn't work: stopping a new picture halfway used to lose the old one too. N
 Commits: "Take test pictures out", "Let hosts show their whole picture", "Save names sooner and keep dark rooms dark".
 Proof: `src/parts/Scene.tsx`, `src/pages/PictureSteps.tsx`, `convex/pictures.ts`, `tests/pictures.test.ts`, `src/pages/RunTheRoom.tsx`, `src/lights.ts`, `src/parts/NowCard.tsx`.
 
-### 2026-12-24 - 31a5494
-People can make Louder feel like theirs and find their way in. One Settings button, on computers and phones, holds the holiday look, the text size and the way home. It never opens by itself, and it closes the moment that person is called up.
-Tested in a real browser on the development address, by mouse, touch and keyboard, with a phone called up while Settings was open.
-Commits: "Add settings".
-Proof: `src/parts/Settings.tsx`, `src/textSize.ts`, `src/keep.ts`.
+### 2026-12-24 - ceb11df
+People can make Louder feel like theirs and find their way in. One Settings button, on computers and phones, holds the holiday look, the text size, help and the way home. It never opens by itself, and it closes the moment that person is called up. A first visit to the big screen gets three short cards beside it that follow the neighbor, and typing works the whole time without reading them.
+Tested in a real browser on the development address, by mouse, touch and keyboard: a first visit, a second one, skipped, opened again from Settings, and called up in the middle of it. From the front page it's still one tap to start typing.
+Commits: "Add settings", "Show first-time visitors how it works".
+Proof: `src/parts/Settings.tsx`, `src/textSize.ts`, `src/useGuide.ts`, `src/parts/Guide.tsx`.

@@ -3,6 +3,8 @@ import { useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { browserId } from "../keep";
+import { go } from "../path";
+import { showGuide } from "../useGuide";
 import { hasFloor } from "../useTurn";
 import { WORDS } from "../words";
 import { Bones, Line, RowBones } from "./Bones";
@@ -88,7 +90,17 @@ export function Sidebar({
         <InLine code={code} making={making} />
       </SafePart>
       <HolidaySwitch />
-      <Settings called={hasFloor(hand)} />
+      <Settings
+        called={hasFloor(hand)}
+        showHow={
+          busy
+            ? undefined
+            : () => {
+                go("/app");
+                showGuide();
+              }
+        }
+      />
       <Link name="back-home" href="/" className="back" aria-label={WORDS.app.backToHome}>
         <Icon name="house" />
         <span>{WORDS.app.backToHome}</span>
@@ -109,9 +121,9 @@ function InLine({ code, making }: { code: string | null; making: boolean }) {
   const said = useQuery(api.words.mySentences, me);
   const rows = [
     ...(view ? onFloor(view, hasFloor(hand) || Boolean(said)) : []),
-    ...(line?.next.slice(0, MOST_SHOWN).map((name, i) =>
-      placeRow(i + 1 === hand?.place ? WORDS.you : name, i),
-    ) ?? []),
+    ...(line?.next
+      .slice(0, MOST_SHOWN)
+      .map((name, i) => placeRow(i + 1 === hand?.place ? WORDS.you : name, i)) ?? []),
   ];
   const coming = making || (code !== null && (view === undefined || line === undefined));
   return (
