@@ -11,6 +11,7 @@
 import type * as floor from "../floor.js";
 import type * as limits from "../limits.js";
 import type * as line from "../line.js";
+import type * as mic from "../mic.js";
 import type * as question from "../question.js";
 import type * as rooms from "../rooms.js";
 import type * as status from "../status.js";
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   floor: typeof floor;
   limits: typeof limits;
   line: typeof line;
+  mic: typeof mic;
   question: typeof question;
   rooms: typeof rooms;
   status: typeof status;

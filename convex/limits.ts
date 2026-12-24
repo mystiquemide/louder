@@ -1,16 +1,19 @@
 // Every cap in Louder, so nobody can flood the site or use up the free credit.
-import { MINUTE, HOUR, RateLimiter } from "@convex-dev/rate-limiter";
+import { DAY, HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError } from "convex/values";
 import { components } from "./_generated/api";
 import type { MutationCtx } from "./_generated/server";
 
 // 1 ms short, because an exact hour adds up to 0.9999999 of a place.
 const AN_HOUR = HOUR - 1;
+const A_MINUTE = MINUTE - 1;
 
 const limiter = new RateLimiter(components.rateLimiter, {
-  // These two are per place, and each place refills on its own. See takePlace.
+  // These three are per place, and each place refills on its own. See takePlace.
   sampleRoomsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
+  micStarts: { kind: "token bucket", rate: 1, period: A_MINUTE },
+  micStartsADay: { kind: "fixed window", rate: 100, period: DAY, start: 0 },
   sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
 });
 
@@ -30,7 +33,7 @@ function tooMany(waitMs: number): never {
  */
 async function takePlace(
   ctx: MutationCtx,
-  name: "sampleRoomsPerBrowser" | "eventsPerBrowser",
+  name: "sampleRoomsPerBrowser" | "eventsPerBrowser" | "micStarts",
   places: number,
   who: string,
 ) {
@@ -53,4 +56,11 @@ export async function limitSampleRooms(ctx: MutationCtx, browser: string) {
 /** 5 an hour from one browser. */
 export async function limitEvents(ctx: MutationCtx, browser: string) {
   await takePlace(ctx, "eventsPerBrowser", 5, browser);
+}
+
+/** 4 a minute and 100 a day, across the whole site. The day starts at midnight UTC. */
+export async function limitMicStarts(ctx: MutationCtx) {
+  await takePlace(ctx, "micStarts", 4, "everyone");
+  const today = await limiter.limit(ctx, "micStartsADay");
+  if (!today.ok) tooMany(today.retryAfter);
 }
