@@ -319,6 +319,7 @@ export const WORDS = {
     chooseAnother: "Choose another",
     useThePages: "Use the one from your event page",
     useThisPicture: "Use this picture",
+    keepPicture: "Keep the one you have",
     useTheTown: "Skip, use the town",
     stop: "Stop",
     change: "Change",

@@ -24,7 +24,7 @@ async function event(t = startBackend()) {
   };
 }
 
-test("a picture goes on the event in both sizes, and a new one deletes the old files", async () => {
+test("a picture goes on the event in both sizes, and only the one before it is kept", async () => {
   const { t, add, picture } = await event();
   expect(await picture()).toBeNull();
   await add({ frame: { x: 10, y: 90, closer: 2.5 } });
@@ -34,7 +34,8 @@ test("a picture goes on the event in both sizes, and a new one deletes the old f
   expect(await files(t)).toBe(2);
   await add({ big: jpeg(200) });
   expect((await picture())?.big).not.toBe(first?.big);
-  expect(await files(t)).toBe(2);
+  await add({ frame: { x: 50, y: 50, closer: 0 } });
+  expect(await files(t)).toBe(4);
 });
 
 test("moving a picture changes no file and isn't counted", async () => {
@@ -53,7 +54,13 @@ test("removing takes the files too, and one that was stopped only takes itself",
   const stopped = await add();
   await add();
   await t.mutation(api.pictures.remove, { ...host, only: stopped });
-  expect(await picture()).not.toBeNull();
+  const kept = await picture();
+  expect(kept).not.toBeNull();
+  const last = await add();
+  await t.mutation(api.pictures.remove, { ...host, only: last });
+  expect(await picture()).toEqual(kept);
+  expect(await files(t)).toBe(2);
+  await add();
   await t.mutation(api.pictures.remove, host);
   expect(await picture()).toBeNull();
   expect(await files(t)).toBe(0);
@@ -84,7 +91,7 @@ test("too big, not a JPEG, or a frame out of range is refused and leaves nothing
     { small: new ArrayBuffer(0) },
     { frame: { x: -1, y: 50, closer: 1 } },
     { frame: { x: 50, y: 101, closer: 1 } },
-    { frame: { x: 50, y: 50, closer: 0.5 } },
+    { frame: { x: 50, y: 50, closer: -0.1 } },
     { frame: { x: NaN, y: 50, closer: 1 } },
   ];
   for (const changes of wrong) expect((await refusal(add(changes))).code).toBe("bad_picture");
@@ -100,7 +107,7 @@ test("5 pictures a day from one browser, a refused one isn't counted, and midnig
     await refusal(add({ big: new ArrayBuffer(1) }));
   }
   expect(await refusal(add())).toEqual({ code: "no_more_pictures", seconds: 12 * 3600 });
-  expect(await files(t)).toBe(2);
+  expect(await files(t)).toBe(4);
   await add({ browser: browser("someone else") });
   vi.setSystemTime("2026-12-25T00:00:00Z");
   await add();

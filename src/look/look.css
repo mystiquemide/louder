@@ -74,6 +74,10 @@ html {
     --ring: 5px;
   }
 }
+html.night,
+html.night body {
+  background: var(--night);
+}
 body {
   margin: 0;
   background: var(--ice);
@@ -464,11 +468,28 @@ textarea::placeholder {
   overflow: hidden;
   background: var(--bone);
 }
+/* From the whole picture (closer 0), to filling its frame (1), to three times as close (3).
+   Where it doesn't reach the sides it sits in the middle. */
+.own-picture {
+  container-type: size;
+}
 .own-picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  --whole: min(100cqw, 100cqh * var(--ratio));
+  --full: max(100cqw, 100cqh * var(--ratio));
+  --wide: calc((var(--whole) + (var(--full) - var(--whole)) * min(1, var(--closer))) * max(1, var(--closer)));
+  --tall: calc(var(--wide) / var(--ratio));
+  position: absolute;
+  left: calc(min(0px, (100cqw - var(--wide)) * var(--x)) + max(0px, (100cqw - var(--wide)) / 2));
+  top: calc(min(0px, (100cqh - var(--tall)) * var(--y)) + max(0px, (100cqh - var(--tall)) / 2));
+  width: var(--wide);
+  max-width: none;
+  height: var(--tall);
+}
+.own-picture:has([data-shown]) {
+  background: var(--snow);
+}
+.dark .own-picture:has([data-shown]) {
+  background: var(--night);
 }
 
 .toast {

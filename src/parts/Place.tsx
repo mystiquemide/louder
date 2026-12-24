@@ -28,13 +28,12 @@ export function Place({
     if (!from.current || !photo?.naturalWidth) return;
     const { width, height } = box.getBoundingClientRect();
     const { closer } = from.current.frame;
-    const cover = Math.max(width / photo.naturalWidth, height / photo.naturalHeight) * closer;
     // The picture follows the finger. Where nothing sticks out here, the other shapes still move.
     const step = (moved: number, photoSize: number, boxSize: number) =>
-      (moved / Math.max(photoSize * cover - boxSize, boxSize / 2)) * 100;
+      (moved / Math.max(photoSize - boxSize, boxSize / 2)) * 100;
     move({
-      x: within(from.current.frame.x - step(clientX - from.current.x, photo.naturalWidth, width)),
-      y: within(from.current.frame.y - step(clientY - from.current.y, photo.naturalHeight, height)),
+      x: within(from.current.frame.x - step(clientX - from.current.x, photo.offsetWidth, width)),
+      y: within(from.current.frame.y - step(clientY - from.current.y, photo.offsetHeight, height)),
       closer,
     });
   };
@@ -73,7 +72,7 @@ export function Place({
           <input
             type="range"
             data-field="closer"
-            min="1"
+            min="0"
             max="3"
             step="0.05"
             value={frame.closer}

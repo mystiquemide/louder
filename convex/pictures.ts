@@ -21,11 +21,11 @@ export const add = mutation({
     checkFrame(frame);
     if (!isJpeg(big, MOST_BYTES.big) || !isJpeg(small, MOST_BYTES.small)) fail("bad_picture");
     await limitPictures(ctx, browser);
-    await deleteFiles(ctx, room.picture);
+    await deleteFiles(ctx, room.pictureBefore);
     const save = (bytes: ArrayBuffer) =>
       ctx.storage.store(new Blob([bytes], { type: "image/jpeg" }));
     const picture = { big: await save(big), small: await save(small), ...frame };
-    await ctx.db.patch("rooms", room._id, { picture });
+    await ctx.db.patch("rooms", room._id, { picture, pictureBefore: room.picture });
     return picture.big;
   },
 });
@@ -44,15 +44,23 @@ export const move = mutation({
   },
 });
 
-/** Host: takes the picture out. With an id, only if it's still that one. */
+/** Host: takes the picture out. With an id, only that one goes, and the one before it comes back. */
 export const remove = mutation({
   args: { ...host, only: v.optional(v.id("_storage")) },
   returns: v.null(),
   handler: async (ctx, { code, hostKey, only }) => {
-    const { _id, picture } = await findRoomAsHost(ctx, code, hostKey);
+    const { _id, picture, pictureBefore } = await findRoomAsHost(ctx, code, hostKey);
+    if (only && pictureBefore?.big === only) {
+      await deleteFiles(ctx, pictureBefore);
+      await ctx.db.patch("rooms", _id, { pictureBefore: undefined });
+    }
     if (!picture || (only && picture.big !== only)) return null;
     await deleteFiles(ctx, picture);
-    await ctx.db.patch("rooms", _id, { picture: undefined });
+    if (!only) await deleteFiles(ctx, pictureBefore);
+    await ctx.db.patch("rooms", _id, {
+      picture: only && pictureBefore,
+      pictureBefore: undefined,
+    });
     return null;
   },
 });
@@ -81,5 +89,5 @@ function isJpeg(bytes: ArrayBuffer, most: number) {
 
 function checkFrame({ x, y, closer }: { x: number; y: number; closer: number }) {
   const within = (n: number, least: number, most: number) => n >= least && n <= most;
-  if (!within(x, 0, 100) || !within(y, 0, 100) || !within(closer, 1, 3)) fail("bad_picture");
+  if (!within(x, 0, 100) || !within(y, 0, 100) || !within(closer, 0, 3)) fail("bad_picture");
 }

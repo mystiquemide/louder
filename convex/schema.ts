@@ -9,7 +9,7 @@ export const word = v.object({
 
 export const spokenOrTyped = v.union(v.literal("spoken"), v.literal("typed"));
 
-/** Where a picture sits: left to right and up and down in percent, and how much closer. */
+/** Where a picture sits: left to right and up and down in percent, and how close: 0 shows all of it, 1 fills its frame. */
 export const frame = v.object({ x: v.number(), y: v.number(), closer: v.number() });
 
 const picture = v.object({ big: v.id("_storage"), small: v.id("_storage"), ...frame.fields });
@@ -25,6 +25,8 @@ export default defineSchema({
     // The host turned the big screen's lights down.
     dark: v.optional(v.boolean()),
     picture: v.optional(picture),
+    /** The one it took the place of, kept in case the host stops the new one. */
+    pictureBefore: v.optional(picture),
     // Whose turn it is. Stays set while their question is up.
     floor: v.union(v.id("hands"), v.null()),
     expiresAt: v.number(),

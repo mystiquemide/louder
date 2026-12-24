@@ -47,6 +47,7 @@ export const deleteOld = internalMutation({
       if (left <= 0) break;
       if (room.kind === "real") {
         const { code, title, picture, expiresAt } = room;
+        await deleteFiles(ctx, room.pictureBefore);
         await ctx.db.insert("ended", { code, title, picture, endedAt: expiresAt });
       }
       // The room goes last, so a half-emptied one is found again.

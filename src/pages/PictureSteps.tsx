@@ -21,6 +21,7 @@ import { WORDS } from "../words";
 
 const { picture: words, buttons } = WORDS;
 const MIDDLE: Frame = { x: 50, y: 50, closer: 1 };
+const WHOLE: Frame = { ...MIDDLE, closer: 0 };
 
 type Step =
   | { at: "choose" | "opening" | "added" }
@@ -67,7 +68,7 @@ export function PictureSteps({
 
   const fromPage = usePagePicture(code);
 
-  const open = async (file: Blob, whenBroken?: Step) => {
+  const open = async (file: Blob, frame = MIDDLE, whenBroken?: Step) => {
     const mine = ++looking.current;
     setStep({ at: "opening" });
     const made = await shrink(file);
@@ -75,7 +76,7 @@ export function PictureSteps({
     setStep(
       typeof made === "string"
         ? (whenBroken ?? { at: "problem", why: made })
-        : { at: "place", made, frame: MIDDLE },
+        : { at: "place", made, frame },
     );
   };
 
@@ -108,10 +109,10 @@ export function PictureSteps({
     sending.current = null;
   };
   const takeOut = () => remove(host).catch(() => {});
-  const useTown = () => {
+  const leaveIt = () => {
     dontWant();
-    if (picture) void takeOut();
-    onDone();
+    if (picture && !fromRoom) setStep({ at: "added" });
+    else onDone();
   };
   const choose = () => {
     looking.current++;
@@ -119,8 +120,8 @@ export function PictureSteps({
   };
 
   const skip = (
-    <Button name="use-town" big onClick={useTown}>
-      {buttons.useTheTown}
+    <Button name={picture ? "keep-picture" : "use-town"} big onClick={leaveIt}>
+      {picture ? buttons.keepPicture : buttons.useTheTown}
     </Button>
   );
 
@@ -159,7 +160,12 @@ export function PictureSteps({
                         type="button"
                         className="choice"
                         data-button="page-picture"
-                        onClick={() => void open(fromPage.file, { at: "wontShare" })}
+                        onClick={() =>
+                          // A wide one often has words on it, so none of it is cut off.
+                          void open(fromPage.file, fromPage.wide ? WHOLE : MIDDLE, {
+                            at: "wontShare",
+                          })
+                        }
                       >
                         <img src={fromPage.url} alt="" />
                         <strong>{buttons.useThePages}</strong>
@@ -367,7 +373,7 @@ export function PictureSteps({
 function usePagePicture(code: string) {
   const get = useAction(api.pagePicture.get);
   const [page] = useState(() => pageWithPicture(code));
-  const [found, setFound] = useState<{ file: Blob; url: string } | "coming" | null>(
+  const [found, setFound] = useState<{ file: Blob; url: string; wide: boolean } | "coming" | null>(
     page ? "coming" : null,
   );
   useEffect(() => {
@@ -383,7 +389,7 @@ function usePagePicture(code: string) {
         const photo = new Image();
         photo.src = url;
         await photo.decode();
-        return { file, url };
+        return { file, url, wide: photo.naturalWidth > photo.naturalHeight };
       })
       .catch(() => null)
       .then((picture) => {

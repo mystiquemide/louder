@@ -1,21 +1,26 @@
 // The event's own picture, or the town when it hasn't got one.
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Room } from "../useRoom";
 import { Town } from "./Season";
 
 export type Picture = NonNullable<Room["picture"]>;
 export type Frame = Picture["frame"];
 
-/** A picture drawn from its three numbers. It fills whatever it's in, over a soft block while it loads. */
+/** A picture drawn from its three numbers, over a soft block while it loads. */
 export function Framed({ src, frame: { x, y, closer } }: { src: string; frame: Frame }) {
-  const at = `${x}% ${y}%`;
+  const place = { "--x": x / 100, "--y": y / 100, "--closer": closer } as CSSProperties;
   return (
     <div className="own-picture" aria-hidden="true">
       <img
+        key={src}
         src={src}
         alt=""
         draggable={false}
-        style={{ objectPosition: at, transformOrigin: at, scale: closer }}
+        style={place}
+        onLoad={({ currentTarget: photo }) => {
+          photo.style.setProperty("--ratio", `${photo.naturalWidth / photo.naturalHeight}`);
+          photo.dataset.shown = "";
+        }}
       />
     </div>
   );
