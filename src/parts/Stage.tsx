@@ -7,7 +7,8 @@ import { Qr } from "./Qr";
 import { Town } from "./Season";
 import { Speech } from "./Speech";
 
-export type View = NonNullable<FunctionReturnType<typeof api.floor.stage>>;
+type Live = NonNullable<FunctionReturnType<typeof api.floor.stage>>;
+export type View = { [Key in keyof Live]: Live[Key] };
 
 /** `view` is what's live, or some lines to show when nothing is. */
 export function Stage({

@@ -16,6 +16,14 @@ export const WORDS = {
   codeToScan: "Code to scan",
   you: "You",
 
+  /** The sample speech. The last sentence is the one that stays. */
+  neighbor: {
+    name: "Dana",
+    ramble:
+      "So, I’ve lived on Maple Street for twenty-two years. My kids learned to ride bikes out there. I love a street fair, I ran the chili booth.",
+    question: "If Main Street is closed on Saturdays, where are people going to park?",
+  },
+
   stage: {
     gotAQuestion: "Got a question?",
     scan: (address: string) => `Scan this. Or go to ${address} and type`,
@@ -102,6 +110,43 @@ export const WORDS = {
     },
   },
 
+  app: {
+    bigScreen: "Big screen",
+    screen: "Screen",
+    askAQuestion: "Ask a question",
+    ask: "Ask",
+    backToHome: "Back to home",
+    inLine: "In line",
+    nobodyYet: "Nobody yet",
+    joinWith: "Join with",
+    nowYouTry: {
+      title: "Now you try",
+      line: "Type your question and it lands the same way.",
+    },
+    scan: "Or scan this and use your phone.",
+    talking: "talking",
+    upNow: "up now",
+    done: "done",
+    next: "next",
+    placeInLine: (place: number) => `${nth(place)} in line`,
+    join: "Join an event",
+    fourLetters: "The four letters on the big screen",
+    whatName: "What should the screen call you?",
+    firstName:
+      "First name is plenty. Leave it blank and the screen says “Someone in the room”.",
+    // Too many sample rooms, from this browser and on the whole site.
+    lotOfTries: {
+      title: "That’s a lot of tries",
+      line: (minutes: number) =>
+        `You can start again in ${minutes === 1 ? "1 minute" : `${minutes} minutes`}.`,
+    },
+    busy: {
+      title: "Louder’s busy right now",
+      line: (seconds: number) =>
+        `Try again in ${seconds === 1 ? "1 second" : `${seconds} seconds`}.`,
+    },
+  },
+
   loading: { title: "Still loading", line: "Slow Wi-Fi, maybe." },
   offline: { title: "You’re offline", line: "This page will load when you’re back." },
   broke: {
@@ -132,6 +177,7 @@ export const WORDS = {
     skip: "Skip",
     sameQuestion: "Same question",
     readAlong: "Read along",
+    join: "Join",
     useThisOne: "Use this one",
   },
 };

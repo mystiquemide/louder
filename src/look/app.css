@@ -1,0 +1,17 @@
+/* The app: a sidebar and the page beside it. */
+.app-main {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: clamp(14px, 2.2vw, 30px);
+}
+.app-main > .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.app-main h1 {
+  font-size: clamp(27px, 2.8vw, 38px);
+  line-height: 1.16;
+}
