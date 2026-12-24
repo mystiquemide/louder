@@ -35,6 +35,16 @@ export const WORDS = {
       { title: "Now you", line: "Type yours and put it on the screen." },
     ],
     step: (card: number) => `Step ${card} of 3`,
+    phone: {
+      title: "Got a question?",
+      line: "Here’s how it goes.",
+      steps: [
+        { title: "Raise your hand.", line: "You keep your place in line." },
+        { title: "Wait for your name.", line: "Your phone tells you when you’re up." },
+        { title: "Type it.", line: "It lands on the big screen." },
+      ],
+      gotIt: "Got it",
+    },
   },
   codeToScan: "Code to scan",
   you: "You",

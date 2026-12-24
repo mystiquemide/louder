@@ -18,7 +18,7 @@ import { useRoom } from "../useRoom";
 import { useGuide } from "../useGuide";
 import { useSample } from "../useSample";
 import type { useSampleRoom } from "../useSampleRoom";
-import { hasFloor, useTurn, type Turn } from "../useTurn";
+import { inPlay, useTurn, type Turn } from "../useTurn";
 import { linesFor, WORDS } from "../words";
 
 export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSampleRoom>) {
@@ -55,7 +55,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   const guide = useGuide({
     playing: sampleOn,
     landed: sampleOn && sample.stage === "question",
-    busy: turn?.hand?.state === "waiting" || hasFloor(turn?.hand),
+    busy: inPlay(turn?.hand),
     replay: () => setRound(round + 1),
   });
   const [size, pickSize] = useTextSize();

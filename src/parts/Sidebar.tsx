@@ -5,7 +5,7 @@ import { api } from "../../convex/_generated/api";
 import { browserId } from "../keep";
 import { go } from "../path";
 import { showGuide } from "../useGuide";
-import { hasFloor } from "../useTurn";
+import { hasFloor, inPlay } from "../useTurn";
 import { WORDS } from "../words";
 import { Bones, Line, RowBones } from "./Bones";
 import { Icon, Mark, type IconName } from "./Icon";
@@ -63,7 +63,7 @@ export function Sidebar({
 }) {
   const [browser] = useState(browserId);
   const hand = useQuery(api.line.mine, code ? { code, browser } : "skip");
-  const busy = hand?.state === "waiting" || hasFloor(hand);
+  const busy = inPlay(hand);
   return (
     <div className="side">
       <Link name="home" href="/" className="brand" aria-label={WORDS.louder}>

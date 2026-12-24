@@ -18,6 +18,9 @@ export const letters = (text: string) => Array.from(text).length;
 export const hasFloor = (hand: Hand | undefined) =>
   ["up", "opening", "talking", "picking"].includes(hand?.state ?? "");
 
+/** In line, or in the middle of their turn. */
+export const inPlay = (hand: Hand | undefined) => hand?.state === "waiting" || hasFloor(hand);
+
 export type Turn = NonNullable<ReturnType<typeof useTurn>>;
 
 /** Null while it loads, or when there's no room yet. */

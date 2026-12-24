@@ -1,5 +1,6 @@
 // What someone's phone opens after scanning, at /r/CODE.
 import { useAfter, useLost } from "../clock";
+import { keep, useKept } from "../keep";
 import { Block, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Ended, NoEvent, Offline } from "../parts/Messages";
@@ -9,7 +10,7 @@ import { Screen } from "../parts/Screen";
 import { useElsewhere, useWelcomeBack } from "../tab";
 import { useTextSize } from "../textSize";
 import { useRoom, type Room } from "../useRoom";
-import { hasFloor, useTurn } from "../useTurn";
+import { hasFloor, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function Phone({ code }: { code: string }) {
@@ -42,16 +43,18 @@ function Loading() {
 
 /** Words on the little stage fill it until someone picks a size. */
 const USUALLY = "large";
-const WITH_A_TURN = ["waiting", "up", "opening", "talking", "picking"];
+const GUIDE = "phoneGuide";
+const { phone: how } = WORDS.guide;
 
 function InRoom({ room }: { room: Room }) {
   const turn = useTurn(room);
   const lost = useLost();
   const [size] = useTextSize(USUALLY);
   const back = useWelcomeBack();
+  const guide = useKept(GUIDE);
   const [elsewhere, take] = useElsewhere(
     `louder.${room.code}`,
-    WITH_A_TURN.includes(turn?.hand?.state ?? ""),
+    inPlay(turn?.hand),
   );
 
   if (!turn) return <Loading />;
@@ -70,6 +73,39 @@ function InRoom({ room }: { room: Room }) {
     );
   }
 
+  const free = !inPlay(turn.hand);
+  const settings = !hasFloor(turn.hand) && (
+    <Settings
+      called={false}
+      usually={USUALLY}
+      showHow={free ? () => keep(GUIDE, String(Date.now())) : undefined}
+    />
+  );
+  // Before the name on a first visit, and from anywhere when they ask for it in Settings.
+  if (free && !turn.refused && guide !== "seen" && (guide || turn.now === "name")) {
+    return (
+      <Screen
+        now="guide"
+        head={turn.room.title}
+        corner={settings}
+        says={how}
+        buttons={
+          <Button name="got-it" main onClick={() => keep(GUIDE, "seen")}>
+            {how.gotIt}
+          </Button>
+        }
+      >
+        <ol className="how">
+          {how.steps.map(({ title, line }) => (
+            <li key={title}>
+              <strong>{title}</strong> {line}
+            </li>
+          ))}
+        </ol>
+      </Screen>
+    );
+  }
+
   const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone", size);
   const inLine = turn.now === "line" || turn.now === "next";
   return (
@@ -77,7 +113,7 @@ function InRoom({ room }: { room: Room }) {
       tone={tone}
       head={clock ?? head}
       buttons={buttons}
-      corner={!hasFloor(turn.hand) && <Settings called={false} usually={USUALLY} />}
+      corner={settings}
       now={turn.refused ? "refused" : turn.now}
       own={turn.now === "name" && !turn.refused ? room.picture : null}
       says={back && inLine ? { title: WORDS.phone.back, line: `${says.title}.` } : says}
