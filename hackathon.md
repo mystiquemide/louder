@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** @convex-dev/rate-limiter
-- **Partner stack:** convex
-- **Convex features:** schema, indexes, queries, mutations, scheduled functions, realtime queries
+- **Partner stack:** convex, assemblyai
+- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T11:51:18Z
+- **Last updated:** 2026-12-24T11:56:37Z
 
 ## Partner evidence
 
-- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`)
+- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`)
+- **AssemblyAI:** a one-time streaming pass for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`)
 
 ## Log
 
@@ -32,3 +33,10 @@ Tested each rule 1 ms before and exactly on its second. On the development deplo
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait. An exact hour also added up to slightly less than one, which refused people with "try again in 0 seconds".
 Commits: "Add rooms and questions", "Add the waiting line", "Let one person talk at a time".
 Proof: `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/rooms.test.ts`, `tests/line.test.ts`, `tests/floor.test.ts`.
+
+### 2026-12-24 - 8798750
+Words go in and the question comes out. The last real question is picked with plain rules, in the person's own words, and stays hidden until the turn ends. Typed questions go up exactly as typed, and whoever asked can tap a different sentence. Only the person with the floor can save words or get a mic pass.
+Tested on 40 written speeches: 37 right, and the 3 misses are ones we expected to be hard. A full spoken turn and a full typed turn were checked second by second with pretend words. AssemblyAI gave one real pass on the development deployment. No live voice has gone through it yet.
+What didn't work: "Tell me what happens if it rains." isn't seen as a question, and a question quoted from someone else is.
+Commits: "Find the question in a speech", "Save the words as people talk", "Limit how often the mic can start", "Get a mic pass from AssemblyAI".
+Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`, `tests/words.test.ts`, `tests/mic.test.ts`, `tests/live/mic-pass.ts`.

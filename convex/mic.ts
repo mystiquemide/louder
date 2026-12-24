@@ -1,12 +1,54 @@
-// Checks that it's your turn to talk before the mic can start.
+// Gets a one-time mic pass from AssemblyAI, only for the person whose turn it is.
 import { v } from "convex/values";
-import { internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { action, internalMutation } from "./_generated/server";
 import { myTurn } from "./floor";
 import { fail, limitMicStarts } from "./limits";
 
+const PASSES = "https://token.assemblyai.com/v1/token";
+const ANSWER_WITHIN_MS = 5000;
+
+const me = { code: v.string(), browser: v.string() };
+
+/**
+ * A pass the phone uses to talk straight to AssemblyAI. The key stays here.
+ * It has to be used within 15 seconds and lasts one minute at most.
+ */
+export const getPass = action({
+  args: me,
+  returns: v.string(),
+  handler: async (ctx, me): Promise<string> => {
+    await ctx.runMutation(internal.mic.start, me);
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
+    try {
+      const response = await fetch(PASSES, {
+        method: "POST",
+        headers: {
+          Authorization: process.env.ASSEMBLYAI_API_KEY!,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          product: "streaming",
+          expires_in_seconds: 15,
+          max_session_duration_seconds: 60,
+        }),
+        signal: giveUp.signal,
+      });
+      const { token } = response.ok ? await response.json() : {};
+      if (typeof token === "string" && token) return token;
+    } catch {
+      if (giveUp.signal.aborted) fail("mic_no_answer");
+    } finally {
+      clearTimeout(timer);
+    }
+    fail("mic_not_working");
+  },
+});
+
 /** Counts one mic start, or stops if it isn't their turn or a limit is hit. */
 export const start = internalMutation({
-  args: { code: v.string(), browser: v.string() },
+  args: me,
   returns: v.null(),
   handler: async (ctx, me) => {
     const { hand } = await myTurn(ctx, me, "opening", "talking");

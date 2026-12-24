@@ -1,13 +1,17 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { internal } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { makeRoom, refusal, SECOND, startBackend } from "./helpers";
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime("2026-12-24T12:00:00Z");
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 /** Someone who tapped Talk. Setting the clock by hand keeps their turn open. */
 async function opening() {
@@ -65,4 +69,70 @@ test("only the person who tapped Talk can start the mic", async () => {
   expect(await refusal(start("a stranger"))).toEqual({ code: "not_your_turn" });
   await room.type("Ana");
   expect(await refusal(start())).toEqual({ code: "wrong_moment" });
+});
+
+/** Stands in for AssemblyAI. */
+function pretend(answer: (init: RequestInit) => Promise<Response>) {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "pretend-key");
+  const calls: { url: string; init: RequestInit }[] = [];
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return answer(init);
+  });
+  return calls;
+}
+
+test("the pass comes back alone, asked for the right way", async () => {
+  const { t, room } = await opening();
+  const calls = pretend(async () => Response.json({ token: "one-time-pass", expires_in_seconds: 15 }));
+  const logs = ["log", "warn", "error", "info"].map((kind) => vi.spyOn(console, kind as "log"));
+  expect(await t.action(api.mic.getPass, room.as("Ana"))).toBe("one-time-pass");
+  expect(calls).toHaveLength(1);
+  expect(calls[0].url).toBe("https://token.assemblyai.com/v1/token");
+  expect(calls[0].init.method).toBe("POST");
+  expect(new Headers(calls[0].init.headers).get("Authorization")).toBe("pretend-key");
+  expect(JSON.parse(calls[0].init.body as string)).toEqual({
+    product: "streaming",
+    expires_in_seconds: 15,
+    max_session_duration_seconds: 60,
+  });
+  for (const log of logs) expect(log).not.toHaveBeenCalled();
+});
+
+test("no answer in 5 seconds says so", async () => {
+  const { t, room } = await opening();
+  pretend(
+    ({ signal }) =>
+      new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason))),
+  );
+  let settled = false;
+  const refused = refusal(t.action(api.mic.getPass, room.as("Ana"))).finally(() => (settled = true));
+  await vi.advanceTimersByTimeAsync(4999);
+  expect(settled).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await refused).toEqual({ code: "mic_no_answer" });
+});
+
+test("a refusal, an odd answer or no internet all say the mic isn't working", async () => {
+  const { t, room } = await opening();
+  for (const answer of [
+    async () => new Response("nope", { status: 401 }),
+    async () => Response.json({ hello: "there" }),
+    async () => Promise.reject(new TypeError("offline")),
+  ]) {
+    pretend(answer);
+    expect(await refusal(t.action(api.mic.getPass, room.as("Ana")))).toEqual({ code: "mic_not_working" });
+  }
+});
+
+test("nobody else gets a pass, and AssemblyAI isn't even asked", async () => {
+  const { t, room } = await opening();
+  const calls = pretend(async () => Response.json({ token: "one-time-pass" }));
+  await room.raise("Ben");
+  for (const who of ["Ben", "a stranger"]) {
+    expect(await refusal(t.action(api.mic.getPass, room.as(who)))).toEqual({ code: "not_your_turn" });
+  }
+  for (let i = 0; i < 4; i++) await t.action(api.mic.getPass, room.as("Ana"));
+  expect((await refusal(t.action(api.mic.getPass, room.as("Ana")))).code).toBe("too_many");
+  expect(calls).toHaveLength(4);
 });
