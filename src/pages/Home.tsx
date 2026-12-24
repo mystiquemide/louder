@@ -11,7 +11,7 @@ import { Ramble } from "../home/Ramble";
 import { Rooms } from "../home/Rooms";
 import { Snow } from "../home/Snow";
 import { Square } from "../home/Square";
-import { ThumbTryIt, TryIt } from "../home/TryIt";
+import { StartEvent, ThumbTryIt, TryIt } from "../home/TryIt";
 import { HOME } from "../homeWords";
 import { useKeepPlace } from "../onScreen";
 import { Mark } from "../parts/Icon";
@@ -72,7 +72,10 @@ export function Home() {
           <div className="say">
             <h1>{WORDS.headline}</h1>
             <p>{WORDS.underHeadline}</p>
-            <TryIt />
+            <div className="starts">
+              <TryIt />
+              <StartEvent />
+            </div>
             <small>{HOME.small}</small>
           </div>
           <Square />

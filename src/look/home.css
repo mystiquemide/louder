@@ -154,7 +154,11 @@ html:has(.front) {
   font-size: clamp(1.125rem, 1.55vw, 1.3125rem);
   font-weight: 500;
 }
-.say .btn {
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
   margin-top: 1.625rem;
 }
 .say small {
@@ -313,9 +317,14 @@ html:has(.front) {
   .say h1 {
     font-size: clamp(1.9375rem, 9.7vw, 2.75rem);
   }
-  .say .btn {
+  .starts {
+    flex-wrap: nowrap;
     width: 100%;
+  }
+  .starts .btn {
+    flex: 1 1 0;
     min-height: 3.5rem;
+    padding: 0 0.5rem;
   }
   .front header .btn {
     display: none;
@@ -393,7 +402,7 @@ html:has(.front) {
     margin-top: 0.875rem;
     line-height: 1.5;
   }
-  .say .btn {
+  .starts {
     margin-top: 1.125rem;
   }
   .say small {
@@ -420,7 +429,7 @@ html:has(.front) {
     font-size: 1.125rem;
     line-height: 1.5;
   }
-  .say .btn {
+  .starts {
     margin-top: 1rem;
   }
   .say small {

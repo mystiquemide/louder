@@ -9,6 +9,18 @@ export const TryIt = ({ name = "try" }: { name?: string }) => (
   </Link>
 );
 
+export const StartEvent = ({
+  name = "start-event",
+  main = false,
+}: {
+  name?: string;
+  main?: boolean;
+}) => (
+  <Link name={name} href="/app/new" className={main ? "btn main" : "btn"}>
+    {WORDS.buttons.startAnEvent}
+  </Link>
+);
+
 export function ThumbTryIt() {
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -18,7 +30,7 @@ export function ThumbTryIt() {
       setOn(seen.size === 0);
     });
     document
-      .querySelectorAll('.front footer, .front main [data-button^="try"]')
+      .querySelectorAll(".front footer, .front main .btn")
       .forEach((one) => watch.observe(one));
     return () => watch.disconnect();
   }, []);

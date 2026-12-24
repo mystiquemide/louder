@@ -3,7 +3,7 @@ import { HOME } from "../homeWords";
 import { Rows } from "../parts/LineList";
 import { Photo } from "./Photo";
 import { Pretend } from "./Preview";
-import { TryIt } from "./TryIt";
+import { StartEvent } from "./TryIt";
 
 const { hosts, preview } = HOME;
 
@@ -15,7 +15,7 @@ export function Hosts() {
         {hosts.lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
-        <TryIt name="try-hosts" />
+        <StartEvent name="start-hosts" main />
       </div>
       <div className="desk">
         <Photo
