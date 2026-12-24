@@ -73,3 +73,18 @@ test("picking another sentence starts the count over", async () => {
   await room.same("Ben");
   expect(await count(room)).toBe(1);
 });
+
+test("the count stops at 500, and a tap after that can still leave the line", async () => {
+  const { t, room } = await asked();
+  await t.run(async (ctx) => {
+    const [question] = await ctx.db.query("questions").collect();
+    await ctx.db.patch("questions", question._id, { shared: 499 });
+  });
+  await room.same("Ben");
+  expect(await count(room)).toBe(500);
+  await room.same("Cam", true);
+  expect(await count(room)).toBe(500);
+  expect(await room.tapped("Cam")).toBe(false);
+  expect(await room.mine("Cam")).toBeNull();
+  expect(await t.run((ctx) => ctx.db.query("taps").collect())).toHaveLength(1);
+});

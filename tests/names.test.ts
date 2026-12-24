@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
-import { makeRoom, refusal, SECOND, startBackend, type Backend } from "./helpers";
+import { browser, makeRoom, refusal, SECOND, startBackend, type Backend } from "./helpers";
 import { BUILD_BREAK } from "./saved-names";
 
 beforeEach(() => {
@@ -28,7 +28,7 @@ function pretend(answer: (init: RequestInit) => Response | Promise<Response>) {
   return calls;
 }
 
-const read = (t: Backend, url: string) => t.action(api.names.read, { url });
+const read = (t: Backend, url: string, who = "a") => t.action(api.names.read, { browser: browser(who), url });
 
 test("names found, asked for the right way", async () => {
   const calls = pretend(() => page(["Dana Reyes", "Miles O'Brien"]));
@@ -67,15 +67,15 @@ test("a page with nobody on it says no names", async () => {
 
 test("a page that won't open says so, and stops waiting at 20 seconds", async () => {
   const t = startBackend();
-  for (const answer of [
+  for (const [i, answer] of [
     () => new Response("no", { status: 500 }),
     () => page(["Not Found"], 404),
     () => Response.json({ success: false }),
     () => page("Dana Reyes"),
     () => Promise.reject(new TypeError("offline")),
-  ]) {
+  ].entries()) {
     pretend(answer);
-    expect(await read(t, "https://event.example.com")).toEqual({ result: "won't open" });
+    expect(await read(t, "https://event.example.com", `reader ${i}`)).toEqual({ result: "won't open" });
   }
 
   pretend(({ signal }) => new Promise((_, no) => signal!.addEventListener("abort", () => no(signal!.reason))));
@@ -99,15 +99,28 @@ test("the same page comes from our copy for a day", async () => {
   expect(calls).toHaveLength(2);
 });
 
-test("6 new pages a day in all, and old ones still open after that", async () => {
+test("3 new pages a day from one browser and 6 in all, and saved copies are free", async () => {
   const t = startBackend();
   const calls = pretend(() => page(["Dana Reyes"]));
-  for (let i = 0; i < 6; i++) await read(t, `https://example.com/${i}`);
-  expect(await read(t, "https://example.com/6")).toEqual({ result: "daily limit", seconds: 12 * 3600 });
-  expect((await read(t, "https://example.com/0")).result).toBe("found");
+  const limit = { result: "daily limit", seconds: 12 * 3600 };
+  const open = async (n: number, who: string) => await read(t, `https://example.com/${n}`, who);
+  for (let n = 0; n < 3; n++) await open(n, "a");
+  expect(await open(3, "a")).toEqual(limit);
+  expect((await open(2, "a")).result).toBe("found");
+  for (let n = 0; n < 3; n++) expect((await open(n, "b")).result).toBe("found");
+  for (let n = 3; n < 6; n++) expect((await open(n, "b")).result).toBe("found");
+  expect(await open(6, "c")).toEqual(limit);
+  expect((await open(5, "c")).result).toBe("found");
   expect(calls).toHaveLength(6);
   vi.setSystemTime("2026-12-25T00:00:00Z");
-  expect((await read(t, "https://example.com/6")).result).toBe("found");
+  expect((await open(6, "a")).result).toBe("found");
+});
+
+test("a made-up browser id reads nothing", async () => {
+  const calls = pretend(() => page(["Dana Reyes"]));
+  const sent = startBackend().action(api.names.read, { browser: "short", url: "https://example.com" });
+  expect(await refusal(sent)).toEqual({ code: "bad_browser" });
+  expect(calls).toHaveLength(0);
 });
 
 test("only http and https addresses on public sites are read", async () => {

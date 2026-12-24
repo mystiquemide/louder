@@ -19,8 +19,17 @@ async function opening() {
   const room = await makeRoom(t, "real");
   await room.raise("Ana");
   await room.talk("Ana");
-  const start = (who = "Ana") => t.mutation(internal.mic.start, room.as(who));
-  return { t, room, start };
+  /** Gives Ana's turn its 2 passes back, like the next turn would. */
+  const freshPasses = () =>
+    t.run(async (ctx) => {
+      const live = await ctx.db.query("live").first();
+      await ctx.db.patch("live", live!._id, { passes: 0 });
+    });
+  const start = async (who = "Ana") => {
+    await freshPasses();
+    await t.mutation(internal.mic.start, room.as(who));
+  };
+  return { t, room, start, freshPasses };
 }
 
 test("the fifth mic start in a minute is refused, and says how long is left", async () => {
@@ -56,7 +65,7 @@ test("100 mic starts a day, then the wait runs to midnight UTC", async () => {
     await start();
   }
   vi.setSystemTime("2026-12-24T22:59:59Z");
-  expect(await refusal(start())).toEqual({ code: "too_many", seconds: 3601 });
+  expect(await refusal(start())).toEqual({ code: "mic_done_today", seconds: 3601 });
   vi.setSystemTime("2026-12-25T00:00:00Z");
   // The refused try didn't use up any of the 4.
   for (let i = 0; i < 4; i++) await start();
@@ -114,13 +123,14 @@ test("no answer in 5 seconds says so", async () => {
 });
 
 test("a refusal, an odd answer or no internet all say the mic isn't working", async () => {
-  const { t, room } = await opening();
+  const { t, room, freshPasses } = await opening();
   for (const answer of [
     async () => new Response("nope", { status: 401 }),
     async () => Response.json({ hello: "there" }),
     async () => Promise.reject(new TypeError("offline")),
   ]) {
     pretend(answer);
+    await freshPasses();
     expect(await refusal(t.action(api.mic.getPass, room.as("Ana")))).toEqual({ code: "mic_not_working" });
   }
 });
@@ -132,7 +142,35 @@ test("nobody else gets a pass, and AssemblyAI isn't even asked", async () => {
   for (const who of ["Ben", "a stranger"]) {
     expect(await refusal(t.action(api.mic.getPass, room.as(who)))).toEqual({ code: "not_your_turn" });
   }
-  for (let i = 0; i < 4; i++) await t.action(api.mic.getPass, room.as("Ana"));
-  expect((await refusal(t.action(api.mic.getPass, room.as("Ana")))).code).toBe("too_many");
+  expect(calls).toHaveLength(0);
+});
+
+test("2 passes a turn, and the next turn gets its own 2", async () => {
+  const { t, room } = await opening();
+  const calls = pretend(async () => Response.json({ token: "one-time-pass" }));
+  const pass = (who: string) => t.action(api.mic.getPass, room.as(who));
+  await pass("Ana");
+  await room.listening("Ana");
+  await pass("Ana"); // the connection dropped while they talked
+  expect(await refusal(pass("Ana"))).toEqual({ code: "no_more_passes" });
+  expect(calls).toHaveLength(2);
+  await room.raise("Ben");
+  await room.next();
+  await room.talk("Ben");
+  await pass("Ben");
+  await pass("Ben");
+  expect(await refusal(pass("Ben"))).toEqual({ code: "no_more_passes" });
   expect(calls).toHaveLength(4);
+});
+
+test("a pass AssemblyAI never gave still counts, and typing still works", async () => {
+  const { t, room } = await opening();
+  pretend(async () => new Response("nope", { status: 500 }));
+  const pass = () => refusal(t.action(api.mic.getPass, room.as("Ana")));
+  expect(await pass()).toEqual({ code: "mic_not_working" });
+  expect(await pass()).toEqual({ code: "mic_not_working" });
+  expect(await pass()).toEqual({ code: "no_more_passes" });
+  await room.type("Ana");
+  await room.ask("Ana", "Why?");
+  expect((await room.stage()).question).toBe("Why?");
 });

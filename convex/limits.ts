@@ -14,6 +14,7 @@ const limiter = new RateLimiter(components.rateLimiter, {
   eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   micStarts: { kind: "token bucket", rate: 1, period: A_MINUTE },
   micStartsADay: { kind: "fixed window", rate: 100, period: DAY, start: 0 },
+  pagesADayPerBrowser: { kind: "fixed window", rate: 3, period: DAY, start: 0 },
   pagesADay: { kind: "fixed window", rate: 6, period: DAY, start: 0 },
   sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
 });
@@ -54,20 +55,29 @@ export async function limitSampleRooms(ctx: MutationCtx, browser: string) {
   if (!all.ok) tooMany(all.retryAfter);
 }
 
-/** 5 an hour from one browser. */
+/** 5 an hour from one browser, and 60 in any hour in all. */
 export async function limitEvents(ctx: MutationCtx, browser: string) {
   await takePlace(ctx, "eventsPerBrowser", 5, browser);
+  // Events last 24 hours, so the ones from the last hour have over 23 left.
+  // Sample rooms last one, so they're never counted here.
+  const anHourAgo = Date.now() + 23 * HOUR;
+  const lastHour = await ctx.db
+    .query("rooms")
+    .withIndex("by_expiry", (q) => q.gt("expiresAt", anHourAgo))
+    .take(60);
+  if (lastHour.length === 60) tooMany(lastHour[0].expiresAt - anHourAgo);
 }
 
 /** 4 a minute and 100 a day, across the whole site. The day starts at midnight UTC. */
 export async function limitMicStarts(ctx: MutationCtx) {
   await takePlace(ctx, "micStarts", 4, "everyone");
   const today = await limiter.limit(ctx, "micStartsADay");
-  if (!today.ok) tooMany(today.retryAfter);
+  if (!today.ok) fail("mic_done_today", Math.ceil(today.retryAfter / 1000));
 }
 
-/** 6 new event pages a day in all. Gives the seconds to wait, or null if this one's fine. */
-export async function limitPages(ctx: MutationCtx) {
-  const today = await limiter.limit(ctx, "pagesADay");
+/** 3 new event pages a day from one browser, and 6 in all. Gives the seconds to wait, or null if this one's fine. */
+export async function limitPages(ctx: MutationCtx, browser: string) {
+  const mine = await limiter.limit(ctx, "pagesADayPerBrowser", { key: browser });
+  const today = mine.ok ? await limiter.limit(ctx, "pagesADay") : mine;
   return today.ok ? null : Math.ceil(today.retryAfter / 1000);
 }

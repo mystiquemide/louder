@@ -8,7 +8,7 @@ import {
   mutation,
 } from "./_generated/server";
 import { limitPages } from "./limits";
-import { findRoomAsHost, tidy } from "./rooms";
+import { checkBrowser, findRoomAsHost, tidy } from "./rooms";
 
 const DAY = 24 * 60 * 60 * 1000;
 const ANSWER_WITHIN_MS = 20_000;
@@ -24,14 +24,15 @@ const result = v.union(
 
 /** Reads one event page. A page read in the last day comes from our own copy. */
 export const read = action({
-  args: { url: v.string() },
+  args: { browser: v.string(), url: v.string() },
   returns: result,
-  handler: async (ctx, args): Promise<Infer<typeof result>> => {
+  handler: async (ctx, { browser, ...args }): Promise<Infer<typeof result>> => {
+    checkBrowser(browser);
     const url = publicAddress(args.url);
     if (!url) return { result: "not a web address" };
     const copy = await ctx.runQuery(internal.names.copyOf, { url });
     if (copy) return foundOrNot(copy);
-    const seconds = await ctx.runMutation(internal.names.countPage, {});
+    const seconds = await ctx.runMutation(internal.names.countPage, { browser });
     if (seconds !== null) return { result: "daily limit", seconds };
     const names = await askFirecrawl(url);
     if (!names) return { result: "won't open" };
@@ -66,9 +67,9 @@ export const copyOf = internalQuery({
 });
 
 export const countPage = internalMutation({
-  args: {},
+  args: { browser: v.string() },
   returns: v.union(v.number(), v.null()),
-  handler: async (ctx) => await limitPages(ctx),
+  handler: async (ctx, { browser }) => await limitPages(ctx, browser),
 });
 
 export const keepCopy = internalMutation({

@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
-import { browser, refusal, SECOND, startBackend, type Backend } from "./helpers";
+import { browser, makeRoom, refusal, SECOND, startBackend, type Backend } from "./helpers";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -62,4 +62,30 @@ test("a room that isn't there has no line, and nothing private is sent", async (
   const t = startBackend();
   const call = t.mutation(api.line.raise, { code: "BBBB", browser: browser("a"), name: "" });
   expect(await refusal(call)).toEqual({ code: "no_room" });
+});
+
+test("200 people can wait in a room, and the next one hears the line is full", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await t.run(async (ctx) => {
+    const { _id } = (await ctx.db.query("rooms").first())!;
+    for (let i = 0; i < 199; i++) {
+      await ctx.db.insert("hands", {
+        room: _id, browser: browser(`p${i}`), name: `P${i}`, state: "waiting", using: null, raisedAt: i,
+      });
+    }
+  });
+  await room.raise("Ben");
+  expect((await room.mine("Ben"))?.place).toBe(200);
+  expect(await refusal(room.raise("Cam"))).toEqual({ code: "line_full" });
+  expect(await room.mine("Cam")).toBeNull();
+  await room.raise("Ben"); // already in line, so nothing to refuse
+  await room.lower("p7");
+  await room.raise("Cam");
+  expect((await room.mine("Cam"))?.place).toBe(200);
+  // Someone whose turn is over needs a place like anyone else.
+  await room.next();
+  await room.raise("Dee");
+  expect(await refusal(room.raise("Ana"))).toEqual({ code: "line_full" });
 });

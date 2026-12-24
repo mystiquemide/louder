@@ -69,6 +69,8 @@ export default defineSchema({
     // The saved row for the question that's up.
     asked: v.union(v.id("questions"), v.null()),
     nudge: v.boolean(),
+    // Mic passes given out this turn.
+    passes: v.number(),
     endsAt: v.union(v.number(), v.null()),
     // Goes up at every change of turn, so a late timer can tell it's late.
     step: v.number(),

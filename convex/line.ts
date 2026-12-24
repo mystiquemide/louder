@@ -3,9 +3,11 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { fillFloor, moveOn } from "./floor";
+import { fail } from "./limits";
 import { checkBrowser, findRoom, tidy } from "./rooms";
 import schema from "./schema";
 
+const MOST_WAITING = 200;
 const NO_NAME = "Someone in the room";
 const hand = schema.tables.hands.validator.fields;
 
@@ -17,6 +19,10 @@ export const raise = mutation({
     checkBrowser(browser);
     const room = await findRoom(ctx, code);
     const mine = await findHand(ctx, room._id, browser);
+    if (!mine || !isInPlay(mine)) {
+      const line = await waiting(ctx, room._id).take(MOST_WAITING);
+      if (line.length === MOST_WAITING) fail("line_full");
+    }
     const raised = {
       name: Array.from(tidy(name)).slice(0, 20).join("").trim() || NO_NAME,
       state: "waiting" as const,

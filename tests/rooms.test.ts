@@ -98,6 +98,22 @@ test("the whole site gets 60 sample rooms a minute", async () => {
   await t.mutation(api.rooms.createSample, { browser: browser("late") });
 });
 
+test("the whole site gets 60 events in any hour, however they're spread", async () => {
+  const t = startBackend();
+  const make = (name: string) =>
+    t.mutation(api.rooms.createEvent, { browser: browser(name), title: "Town hall" });
+  // 30 now and 30 at 59 minutes, so an hour that resets on the clock would let 60 more in.
+  const first = Date.now();
+  for (let i = 0; i < 30; i++) await make(`n${i % 6}`);
+  vi.setSystemTime(first + HOUR - 60 * SECOND);
+  for (let i = 0; i < 30; i++) await make(`m${i % 6}`);
+  expect(await refusal(make("late"))).toEqual({ code: "too_many", seconds: 60 });
+  await t.mutation(api.rooms.createSample, { browser: browser("late") });
+  vi.setSystemTime(first + HOUR);
+  for (let i = 0; i < 30; i++) await make(`o${i % 6}`);
+  expect(await refusal(make("late"))).toEqual({ code: "too_many", seconds: 3540 });
+});
+
 test("a missing title or a made-up browser id is refused", async () => {
   const t = startBackend();
   const make = (title: string, id = browser("a")) =>

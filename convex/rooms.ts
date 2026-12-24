@@ -22,6 +22,7 @@ export const FRESH_TURN = {
   question: null,
   asked: null,
   nudge: false,
+  passes: 0,
 };
 
 export const createSample = mutation({

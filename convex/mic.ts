@@ -8,6 +8,8 @@ import { fail, limitMicStarts } from "./limits";
 const PASSES = "https://token.assemblyai.com/v1/token";
 const ANSWER_WITHIN_MS = 5000;
 
+const PASSES_A_TURN = 2;
+
 const me = { code: v.string(), browser: v.string() };
 
 /**
@@ -51,9 +53,11 @@ export const start = internalMutation({
   args: me,
   returns: v.null(),
   handler: async (ctx, me) => {
-    const { hand } = await myTurn(ctx, me, "opening", "talking");
+    const { hand, live } = await myTurn(ctx, me, "opening", "talking");
     if (hand.using !== "spoken") fail("wrong_moment");
+    if (live.passes >= PASSES_A_TURN) fail("no_more_passes");
     await limitMicStarts(ctx);
+    await ctx.db.patch("live", live._id, { passes: live.passes + 1 });
     return null;
   },
 });

@@ -12,6 +12,7 @@ import { word } from "./schema";
 const SAVES_A_SECOND = 4;
 const LETTERS_A_TURN = 2000;
 const LETTERS_TYPED = 280;
+const MOST_SHARED = 500;
 
 const me = { code: v.string(), browser: v.string() };
 
@@ -121,7 +122,9 @@ export const same = mutation({
     const { live, asked } = await questionUp(ctx, code);
     if (!asked || live.cleared || live.step !== step) fail("wrong_moment");
     if (asked.browser === browser) fail("your_own_question");
-    if (!(await tapsOn(ctx, asked._id, browser).first())) {
+    // Taps past 500 are let go quietly, and nothing's kept for them.
+    const full = asked.shared >= MOST_SHARED;
+    if (!full && !(await tapsOn(ctx, asked._id, browser).first())) {
       await ctx.db.insert("taps", { room: live.room, question: asked._id, browser });
       await ctx.db.patch("questions", asked._id, { shared: asked.shared + 1 });
     }
