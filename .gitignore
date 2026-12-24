@@ -1,0 +1,41 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local settings and keys
+.env
+.env.*
+!.env.example
+.convex/
+
+# Sound recordings
+recordings/
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+*.webm
+*.pcm
+
+# Local tools and notes
+CLAUDE.md
+AGENTS.md
+.claude/
+.agents/
+SKILL.md
+skills/
+skills-lock.json
+PLAN.md
+TODO.md
+docs/
+
+# Editors
+.DS_Store
+.idea/
+.vscode/
