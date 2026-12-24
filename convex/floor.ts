@@ -12,7 +12,7 @@ import {
 import { fail } from "./limits";
 import { findHand, waiting } from "./line";
 import { splitSentences } from "./question";
-import { findRoom, findRoomAsHost, FRESH_TURN } from "./rooms";
+import { findRoom, findRoomAsHost, FRESH_TURN, roomByCode } from "./rooms";
 import schema, { word } from "./schema";
 
 /** In seconds. */
@@ -39,21 +39,25 @@ const me = { code: v.string(), browser: v.string() };
 const host = { code: v.string(), hostKey: v.string() };
 const live = schema.tables.live.validator.fields;
 
-/** What every screen shows. A cleared stage sends nothing about the turn. */
+/** What every screen shows, or null once the room is gone. A cleared stage sends nothing about the turn. */
 export const stage = query({
   args: { code: v.string() },
-  returns: v.object({
-    stage: v.union(live.stage, v.literal("cleared")),
-    name: live.name,
-    words: v.array(word),
-    question: live.question,
-    shared: v.number(),
-    nudge: v.boolean(),
-    endsAt: live.endsAt,
-    step: v.number(),
-  }),
+  returns: v.union(
+    v.object({
+      stage: v.union(live.stage, v.literal("cleared")),
+      name: live.name,
+      words: v.array(word),
+      question: live.question,
+      shared: v.number(),
+      nudge: v.boolean(),
+      endsAt: live.endsAt,
+      step: v.number(),
+    }),
+    v.null(),
+  ),
   handler: async (ctx, { code }) => {
-    const room = await findRoom(ctx, code);
+    const room = await roomByCode(ctx, code);
+    if (!room) return null;
     const now = await liveIn(ctx, room._id);
     const { step } = now;
     if (now.cleared) {

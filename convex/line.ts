@@ -4,7 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { fillFloor, moveOn } from "./floor";
 import { fail } from "./limits";
-import { checkBrowser, findRoom, tidy } from "./rooms";
+import { checkBrowser, findRoom, roomByCode, tidy } from "./rooms";
 import schema from "./schema";
 
 const MOST_WAITING = 200;
@@ -66,8 +66,8 @@ export const mine = query({
     v.null(),
   ),
   handler: async (ctx, { code, browser }) => {
-    const room = await findRoom(ctx, code);
-    const mine = await findHand(ctx, room._id, browser);
+    const room = await roomByCode(ctx, code);
+    const mine = room && (await findHand(ctx, room._id, browser));
     if (!mine) return null;
     const { name, state, using } = mine;
     if (state !== "waiting") return { name, state, using, place: null };
@@ -81,12 +81,16 @@ export const mine = query({
   },
 });
 
-/** How many are waiting, and the first few names. */
+/** How many are waiting, and the first few names. Null once the room is gone. */
 export const list = query({
   args: { code: v.string() },
-  returns: v.object({ waiting: v.number(), next: v.array(v.string()) }),
+  returns: v.union(
+    v.object({ waiting: v.number(), next: v.array(v.string()) }),
+    v.null(),
+  ),
   handler: async (ctx, { code }) => {
-    const room = await findRoom(ctx, code);
+    const room = await roomByCode(ctx, code);
+    if (!room) return null;
     const line = await waiting(ctx, room._id).collect();
     return {
       waiting: line.length,

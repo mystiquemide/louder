@@ -24,7 +24,7 @@ for (let round = 1; round <= 20; round++) {
   const stage = await ana.convex.query(api.floor.stage, { code });
   const up = hands.filter((hand) => hand?.state === "up");
   const next = hands.filter((hand) => hand?.state === "waiting" && hand.place === 1);
-  if (up.length === 1 && next.length === 1 && stage.name === up[0]!.name) wins[stage.name!]++;
+  if (up.length === 1 && next.length === 1 && stage?.name === up[0]!.name) wins[up[0]!.name]++;
   else wrong++;
   // Whoever's waiting leaves first, so the floor is empty for the next round.
   for (const state of ["waiting", "up"]) {

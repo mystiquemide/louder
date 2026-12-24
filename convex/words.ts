@@ -1,12 +1,12 @@
 // The words as people talk, typed questions, picking a sentence, and Same question.
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { liveIn, myTurn, sentencesIn, showQuestion } from "./floor";
 import { fail } from "./limits";
 import { findHand } from "./line";
 import { findQuestion, trimStart } from "./question";
-import { checkBrowser, findRoom } from "./rooms";
+import { checkBrowser, findRoom, roomByCode } from "./rooms";
 import { word } from "./schema";
 
 const SAVES_A_SECOND = 4;
@@ -75,7 +75,9 @@ export const mySentences = query({
     v.null(),
   ),
   handler: async (ctx, { code, browser }) => {
-    const { live, asked, picking } = await questionUp(ctx, code);
+    const room = await roomByCode(ctx, code);
+    if (!room) return null;
+    const { live, asked, picking } = await questionUp(ctx, room);
     if (picking?.browser === browser) return { sentences: sentencesIn(live), question: null };
     if (asked?.browser !== browser) return null;
     return { sentences: asked.sentences, question: asked.question };
@@ -87,7 +89,7 @@ export const choose = mutation({
   args: { ...me, sentence: v.number() },
   returns: v.null(),
   handler: async (ctx, { code, browser, sentence }) => {
-    const { live, asked, picking } = await questionUp(ctx, code);
+    const { live, asked, picking } = await questionUp(ctx, await findRoom(ctx, code));
     const speaker = picking ?? asked;
     if (!speaker) fail("wrong_moment");
     if (speaker.browser !== browser) fail("not_your_question");
@@ -119,7 +121,7 @@ export const same = mutation({
   returns: v.null(),
   handler: async (ctx, { code, browser, step, leaveLine }) => {
     checkBrowser(browser);
-    const { live, asked } = await questionUp(ctx, code);
+    const { live, asked } = await questionUp(ctx, await findRoom(ctx, code));
     if (!asked || live.cleared || live.step !== step) fail("wrong_moment");
     if (asked.browser === browser) fail("your_own_question");
     // Taps past 500 are let go quietly, and nothing's kept for them.
@@ -134,12 +136,14 @@ export const same = mutation({
   },
 });
 
-/** Whether this browser already tapped for the question that's up. */
+/** Whether this browser already tapped for the question that's up. Null once the room is gone. */
 export const tappedSame = query({
   args: me,
-  returns: v.boolean(),
+  returns: v.union(v.boolean(), v.null()),
   handler: async (ctx, { code, browser }) => {
-    const { asked } = await questionUp(ctx, code);
+    const room = await roomByCode(ctx, code);
+    if (!room) return null;
+    const { asked } = await questionUp(ctx, room);
     return asked !== null && (await tapsOn(ctx, asked._id, browser).first()) !== null;
   },
 });
@@ -151,8 +155,7 @@ function tapsOn(ctx: QueryCtx, question: Id<"questions">, browser?: string) {
   });
 }
 
-async function questionUp(ctx: QueryCtx, code: string) {
-  const room = await findRoom(ctx, code);
+async function questionUp(ctx: QueryCtx, room: Doc<"rooms">) {
   const live = await liveIn(ctx, room._id);
   const asked = live.asked && (await ctx.db.get("questions", live.asked));
   const hand = room.floor && (await ctx.db.get("hands", room.floor));

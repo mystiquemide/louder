@@ -115,7 +115,8 @@ export function tidy(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
-async function roomByCode(ctx: QueryCtx, code: string) {
+/** The room, or null if it's gone, so a screen left open has something to show. */
+export async function roomByCode(ctx: QueryCtx, code: string) {
   const room = await ctx.db
     .query("rooms")
     .withIndex("by_code", (q) => q.eq("code", code.trim().toUpperCase()))

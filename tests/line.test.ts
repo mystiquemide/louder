@@ -19,7 +19,7 @@ async function sampleRoom(t: Backend) {
     },
     lower: (who: string) => t.mutation(api.line.lower, { code, browser: browser(who) }),
     mine: (who: string) => t.query(api.line.mine, { code, browser: browser(who) }),
-    list: () => t.query(api.line.list, { code }),
+    list: async () => (await t.query(api.line.list, { code }))!,
   };
 }
 

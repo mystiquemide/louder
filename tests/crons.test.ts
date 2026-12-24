@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { internal } from "../convex/_generated/api";
 import crons from "../convex/crons";
-import { browser, makeRoom, refusal, SECOND, startBackend, until, wait, type Backend } from "./helpers";
+import { browser, makeRoom, SECOND, startBackend, until, wait, type Backend } from "./helpers";
 
 const HOUR = 3600 * SECOND;
 const START = Date.parse("2026-12-24T12:00:00Z");
@@ -70,7 +70,7 @@ test("an expired room goes with everything in it, and a live one stays", async (
   const before = await live.stage();
   expect(await cleanUp(t)).toBe(1);
   expect(await count(t)).toEqual({ rooms: 1, live: 1, hands: 3, questions: 1, taps: 1 });
-  expect((await refusal(old.stage())).code).toBe("no_room");
+  expect(await old.stage()).toBeNull();
   expect(await live.stage()).toEqual(before);
   expect(before).toMatchObject({ stage: "waiting", name: "dee" });
 });

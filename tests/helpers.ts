@@ -65,7 +65,8 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
       : { ...(await t.mutation(api.rooms.createSample, maker)), hostKey: "" };
   const as = (who: string) => ({ code, browser: browser(who) });
   const host = { code, hostKey };
-  const stage = () => t.query(api.floor.stage, { code });
+  // Null only once the room is gone, which ended.test.ts covers.
+  const stage = async () => (await t.query(api.floor.stage, { code }))!;
   const tap = async <T>(call: () => Promise<T>) => {
     await wait(t, 5);
     return await call();
@@ -79,7 +80,7 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
     lower: (who: string) => tap(() => t.mutation(api.line.lower, as(who))),
     mine: (who: string) => t.query(api.line.mine, as(who)),
     state: async (who: string) => (await t.query(api.line.mine, as(who)))?.state,
-    list: () => t.query(api.line.list, { code }),
+    list: async () => (await t.query(api.line.list, { code }))!,
     talk: (who: string) => tap(() => t.mutation(api.floor.talk, as(who))),
     type: (who: string) => tap(() => t.mutation(api.floor.type, as(who))),
     listening: (who: string) => tap(() => t.mutation(api.floor.listening, as(who))),
