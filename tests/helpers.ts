@@ -90,6 +90,11 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
       tap(() => t.mutation(api.words.ask, { ...as(who), question })),
     choose: (who: string, sentence: number) =>
       tap(() => t.mutation(api.words.choose, { ...as(who), sentence })),
+    same: (who: string, leaveLine = false) =>
+      tap(async () =>
+        t.mutation(api.words.same, { ...as(who), step: (await stage()).step, leaveLine }),
+      ),
+    tapped: (who: string) => t.query(api.words.tappedSame, as(who)),
     mySentences: (who: string) => t.query(api.words.mySentences, as(who)),
     next: () =>
       tap(async () => t.mutation(api.floor.goNext, { ...host, step: (await stage()).step })),

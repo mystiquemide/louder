@@ -1,10 +1,12 @@
-// The words as people talk, typed questions, and picking a different sentence.
+// The words as people talk, typed questions, picking a sentence, and Same question.
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { liveIn, myTurn, showQuestion } from "./floor";
 import { fail } from "./limits";
+import { findHand } from "./line";
 import { findQuestion, trimStart } from "./question";
-import { findRoom } from "./rooms";
+import { checkBrowser, findRoom } from "./rooms";
 import { word } from "./schema";
 
 const SAVES_A_SECOND = 4;
@@ -78,7 +80,7 @@ export const mySentences = query({
   },
 });
 
-/** Swaps the question for another of your own sentences, counted from 0. */
+/** Swaps the question for another of your own sentences, counted from 0. The count starts over, because people tapped for the old one. */
 export const choose = mutation({
   args: { ...me, sentence: v.number() },
   returns: v.null(),
@@ -89,11 +91,54 @@ export const choose = mutation({
     const picked = asked.sentences[sentence];
     if (picked === undefined) fail("no_sentence");
     const question = asked.using === "typed" ? picked : trimStart(picked);
-    await ctx.db.patch("questions", asked._id, { question });
+    if (question === asked.question) return null;
+    for (const tap of await tapsOn(ctx, asked._id).collect()) {
+      await ctx.db.delete("taps", tap._id);
+    }
+    await ctx.db.patch("questions", asked._id, { question, shared: 0 });
     await ctx.db.patch("live", live._id, { question });
     return null;
   },
 });
+
+/**
+ * Counts this browser as having the same question, once. `step` is the one on
+ * their screen, so a late tap never counts for the next person's question.
+ */
+export const same = mutation({
+  args: { ...me, step: v.number(), leaveLine: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { code, browser, step, leaveLine }) => {
+    checkBrowser(browser);
+    const { live, asked } = await questionUp(ctx, code);
+    if (!asked || live.cleared || live.step !== step) fail("wrong_moment");
+    if (asked.browser === browser) fail("your_own_question");
+    if (!(await tapsOn(ctx, asked._id, browser).first())) {
+      await ctx.db.insert("taps", { room: live.room, question: asked._id, browser });
+      await ctx.db.patch("questions", asked._id, { shared: asked.shared + 1 });
+    }
+    const hand = leaveLine && (await findHand(ctx, live.room, browser));
+    if (hand && hand.state === "waiting") await ctx.db.delete("hands", hand._id);
+    return null;
+  },
+});
+
+/** Whether this browser already tapped for the question that's up. */
+export const tappedSame = query({
+  args: me,
+  returns: v.boolean(),
+  handler: async (ctx, { code, browser }) => {
+    const { asked } = await questionUp(ctx, code);
+    return asked !== null && (await tapsOn(ctx, asked._id, browser).first()) !== null;
+  },
+});
+
+function tapsOn(ctx: QueryCtx, question: Id<"questions">, browser?: string) {
+  return ctx.db.query("taps").withIndex("by_question_and_browser", (q) => {
+    const all = q.eq("question", question);
+    return browser === undefined ? all : all.eq("browser", browser);
+  });
+}
 
 async function questionUp(ctx: QueryCtx, code: string) {
   const live = await liveIn(ctx, (await findRoom(ctx, code))._id);

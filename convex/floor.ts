@@ -46,6 +46,7 @@ export const stage = query({
     name: live.name,
     words: v.array(word),
     question: live.question,
+    shared: v.number(),
     nudge: v.boolean(),
     endsAt: live.endsAt,
     step: v.number(),
@@ -55,12 +56,14 @@ export const stage = query({
     const now = await liveIn(ctx, room._id);
     const { step } = now;
     if (now.cleared) {
-      const nothing = { name: null, words: [], question: null, nudge: false };
+      const nothing = { name: null, words: [], question: null, shared: 0, nudge: false };
       return { stage: "cleared" as const, ...nothing, endsAt: null, step };
     }
     const { stage, name, words, nudge, endsAt } = now;
     const question = stage === "question" ? now.question : null;
-    return { stage, name, words, question, nudge, endsAt, step };
+    const asked = now.asked && (await ctx.db.get("questions", now.asked));
+    const shared = asked?.shared ?? 0;
+    return { stage, name, words, question, shared, nudge, endsAt, step };
   },
 });
 

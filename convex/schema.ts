@@ -82,5 +82,14 @@ export default defineSchema({
     shared: v.number(),
   }).index("by_room", ["room"]),
 
+  // One row for each browser that tapped Same question.
+  taps: defineTable({
+    room: v.id("rooms"),
+    question: v.id("questions"),
+    browser: v.string(),
+  })
+    .index("by_room", ["room"])
+    .index("by_question_and_browser", ["question", "browser"]),
+
   status: defineTable({ message: v.string() }),
 });
