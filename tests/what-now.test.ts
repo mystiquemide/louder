@@ -52,6 +52,12 @@ test("offers Same question to everyone except the person who asked", () => {
   expect(now({ view: asking, mine: true, hand: hand("done") })).toBe("sees");
 });
 
+test("Ask another asks someone new for their name first", () => {
+  const up = { view: asking, mine: true, hand: hand("done") };
+  expect(now({ ...up, naming: true })).toBe("name");
+  expect(now({ ...up, view: { stage: "cleared" }, naming: true })).toBe("name");
+});
+
 test("tells people when their turn went by", () => {
   expect(now({ hand: hand("missed") })).toBe("missed");
   expect(now({ hand: hand("skipped") })).toBe("skipped");

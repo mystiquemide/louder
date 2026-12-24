@@ -55,7 +55,7 @@ export function whatNow({
       return "picking";
   }
   const waiting = hand?.state === "waiting";
-  if (mine && !waiting && !putAway) {
+  if (mine && !waiting && !putAway && !naming) {
     return view.stage === "cleared" ? "cleared" : "sees";
   }
   if (view.stage === "question" && !mine && !putAway && !naming) {
