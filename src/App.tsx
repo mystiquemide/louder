@@ -5,13 +5,20 @@ import { InApp } from "./pages/InApp";
 import { Phone } from "./pages/Phone";
 import { NothingHere } from "./parts/Messages";
 import { SafePart } from "./parts/SafePart";
+import { WatchConnection } from "./parts/WatchConnection";
 import { onFrontPage, usePath } from "./path";
 
 export default function App() {
   const path = usePath();
   // The app keeps its sidebar while the page beside it changes, and the front page is one long page.
   const key = /^\/app(\/|$)/.test(path) ? "app" : onFrontPage(path) ? "front" : path;
-  return <SafePart key={key}>{pageFor(path)}</SafePart>;
+  return (
+    <>
+      <SafePart key={key}>{pageFor(path)}</SafePart>
+      {/* The front page has no connection to watch */}
+      {key !== "front" && <WatchConnection />}
+    </>
+  );
 }
 
 function pageFor(path: string) {

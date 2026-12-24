@@ -8,18 +8,19 @@
 - **Frontend:** React, served by Convex static hosting on the development deployment
 - **Convex deployment:** development only
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
-- **Partner stack:** convex, firecrawl, assemblyai
-- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, realtime queries
+- **Partner stack:** convex, firecrawl, assemblyai, sentry
+- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T20:50:15Z
+- **Last updated:** 2026-12-24T20:53:45Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), and it serves the app itself (`convex/convex.config.ts`)
-- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`)
+- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pagePicture.ts`)
 - **AssemblyAI:** a one-time streaming pass for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`)
+- **Sentry:** crashes and lost connections, with no words, names or room codes (`src/lib/report.ts`)
 
 ## Log
 
@@ -84,10 +85,11 @@ What didn't work: the first version of the long list squashed two-line sentences
 Commits: "Keep the menu solid and the footer easy to read", "Fix the small things on the app screens".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`, `src/parts/Stage.tsx`, `src/look/look.css`, `src/look/home.css`.
 
-### 2026-12-24 - 4830c6a
+### 2026-12-24 - 4d0ce08
 People can start their own event now. They name it, paste the event page if there is one, fix the speakers' names it finds, and get a private host link to save. The page and the names can both be skipped.
 The host link opens Run the room, with who's up, the line, Next, Clear the screen, Put it back and the names to fix. The key is saved in that browser and leaves the address bar. Lights down is the host's switch now, and it turns the room's big screen dark at once. Both pages are in the menu, where the line and the join code belong to the host's own event, and the front page has its two Start an event buttons.
 The host can add a picture of the event, move it into place, change it and take it out. It takes the right half of the big screen beside the code, and the top of everyone's phone. The browser makes two small JPEGs the right way up, which also drops the location hidden in phone photos. Five a day from one browser. If the event page has a share picture, Louder fetches it and offers it too, so the host's browser never visits the other site. When an event is over its words, line and names still go after a day, and its name and picture stay a week more, so every link says it has ended.
-Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event. Then an event with three people typing and talking, with Next, Clear and Put it back at each moment, a double tap on Next that skipped nobody, and a 1,000 letter question on five screen sizes. Someone without the key gets no controls. With the big screen open in another window, it went dark 145 ms after the tap. Reading a page was tested with an answer Firecrawl gave earlier and with made-up ones for no names, a page that won't open, the daily limit and no answer at all. One live read of buildbreak.sh gave its 19 names and its share picture, for 5 credits. Pictures were tested with a big screen and a phone open: upright, sideways, wide and tiny ones, one too big, a text file named .jpg, a broken photo, Stop pressed halfway, the internet cut halfway, the sixth of the day, and someone without the key. An event was ended with every page open, with a picture and without one, and its links opened again after the clean-up and after a week. Every new screen was then checked at 20 sizes, from a 360 pixel phone both ways up to a 4K TV, and the big screen at six, for sideways scrolling, overlaps, small buttons and cut words.
-Commits: "Let anyone start an event", "Show the names from the event page", "Give the host next and clear buttons", "Let the host turn the lights down", "Add the host pages to the menu", "Link the landing page to new events", "Let hosts add a picture of their event", "Show the event's picture after it ends", "Offer the picture from the event page", "Fit the app to every screen".
-Proof: `src/pages/NewEvent.tsx`, `src/pages/RunTheRoom.tsx`, `src/pages/PictureSteps.tsx`, `src/shrink.ts`, `convex/pictures.ts`, `src/parts/NowCard.tsx`, `src/parts/NameBoxes.tsx`, `src/parts/Lights.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`, `tests/pictures.test.ts`, `convex/pagePicture.ts`, `tests/page-picture.test.ts`, `convex/crons.ts`.
+Sentry now hears about crashes and a lost connection: the browser, the kind of problem and the page with the room code cut out. Error messages stay behind, because they can hold what someone typed.
+Tested in a real browser on the development address: a blank and a too long name, a double tap, a reload at each step, and back and forward, which never made a second event. Then an event with three people typing and talking, with Next, Clear and Put it back at each moment, a double tap on Next that skipped nobody, and a 1,000 letter question on five screen sizes. Someone without the key gets no controls. With the big screen open in another window, it went dark 145 ms after the tap. Reading a page was tested with an answer Firecrawl gave earlier and with made-up ones for no names, a page that won't open, the daily limit and no answer at all. One live read of buildbreak.sh gave its 19 names and its share picture, for 5 credits. Pictures were tested with a big screen and a phone open: upright, sideways, wide and tiny ones, one too big, a text file named .jpg, a broken photo, Stop pressed halfway, the internet cut halfway, the sixth of the day, and someone without the key. An event was ended with every page open, with a picture and without one, and its links opened again after the clean-up and after a week. Every new screen was then checked at 20 sizes, from a 360 pixel phone both ways up to a 4K TV, and the big screen at six, for sideways scrolling, overlaps, small buttons and cut words. A crash with a name and a room code in its message was caught on the way out and held neither, then one test problem was sent and Sentry took it.
+Commits: "Let anyone start an event", "Show the names from the event page", "Give the host next and clear buttons", "Let the host turn the lights down", "Add the host pages to the menu", "Link the landing page to new events", "Let hosts add a picture of their event", "Show the event's picture after it ends", "Offer the picture from the event page", "Fit the app to every screen", "Report crashes to Sentry".
+Proof: `src/pages/NewEvent.tsx`, `src/pages/RunTheRoom.tsx`, `src/pages/PictureSteps.tsx`, `src/shrink.ts`, `convex/pictures.ts`, `src/parts/NowCard.tsx`, `src/parts/NameBoxes.tsx`, `src/parts/Lights.tsx`, `src/draft.ts`, `src/hosting.ts`, `convex/rooms.ts`, `tests/rooms.test.ts`, `tests/pictures.test.ts`, `convex/pagePicture.ts`, `tests/page-picture.test.ts`, `convex/crons.ts`, `src/lib/report.ts`, `tests/report.test.ts`.

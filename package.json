@@ -19,6 +19,7 @@
     "@convex-dev/static-hosting": "^0.2.2",
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource/bagel-fat-one": "^5.3.1",
+    "@sentry/browser": "^11.29.0",
     "convex": "^1.52.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
