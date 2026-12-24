@@ -8,16 +8,17 @@
 - **Frontend:** not deployed
 - **Convex deployment:** not deployed
 - **Components:** @convex-dev/rate-limiter
-- **Partner stack:** convex, assemblyai
-- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, realtime queries
+- **Partner stack:** convex, firecrawl, assemblyai
+- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T11:56:37Z
+- **Last updated:** 2026-12-24T12:02:51Z
 
 ## Partner evidence
 
-- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`)
+- **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`)
+- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`)
 - **AssemblyAI:** a one-time streaming pass for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`)
 
 ## Log
@@ -40,3 +41,10 @@ Tested on 40 written speeches: 37 right, and the 3 misses are ones we expected t
 What didn't work: "Tell me what happens if it rains." isn't seen as a question, and a question quoted from someone else is.
 Commits: "Find the question in a speech", "Save the words as people talk", "Limit how often the mic can start", "Get a mic pass from AssemblyAI".
 Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`, `tests/words.test.ts`, `tests/mic.test.ts`, `tests/live/mic-pass.ts`.
+
+### 2026-12-24 - 28e128f
+The rest of the backend. Anyone can tap Same question once and be counted, and can leave the line at the same time. Louder reads speaker names off the event page and the host can fix them. Every hour, expired rooms go with everything in them.
+Tested with pretend answers for every way a page can fail, plus two real reads on the development deployment: buildbreak.sh gave 19 names and example.com gave none. Asking for buildbreak.sh again came from our own copy and cost nothing. The clean-up was tested on a room with 251 hands, and a live room next to an old one kept its turn.
+What didn't work: the names come back as the page writes them, so some are a first name or a username.
+Commits: "Count people with the same question", "Read speaker names from the event page", "Delete old rooms every hour".
+Proof: `convex/words.ts`, `convex/names.ts`, `convex/crons.ts`, `tests/same.test.ts`, `tests/names.test.ts`, `tests/saved-names.ts`, `tests/crons.test.ts`.

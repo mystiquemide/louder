@@ -148,7 +148,8 @@ export const onTime = internalMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const room = await ctx.db.get("rooms", args.room);
-    if (!room) return null;
+    // An expired room may be half deleted already.
+    if (!room || room.expiresAt <= Date.now()) return null;
     const live = await liveIn(ctx, room._id);
     if (live.step !== args.step) return null;
     switch (args.then) {
