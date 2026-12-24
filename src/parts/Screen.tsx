@@ -1,7 +1,6 @@
 // A whole page the size of a phone: a color, a title, a line, and buttons where a thumb reaches.
 import type { ReactNode } from "react";
 import "../look/phone.css";
-import { useCut } from "../clock";
 import type { Lines } from "../words";
 import { Bones } from "./Bones";
 import { Town } from "./Season";
@@ -27,7 +26,6 @@ export function Screen({
   buttons?: ReactNode;
   children?: ReactNode;
 }) {
-  const cut = useCut(tone);
   const inside = (
     <>
       {head && <div className="head">{head}</div>}
@@ -47,7 +45,7 @@ export function Screen({
     </>
   );
   return (
-    <main className={`screen ${tone}${cut ? " cut" : ""}`} data-now={now ?? (says ? undefined : "loading")}>
+    <main className={`screen ${tone}`} data-now={now ?? (says ? undefined : "loading")}>
       <div>{says ? inside : <Bones>{inside}</Bones>}</div>
     </main>
   );

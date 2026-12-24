@@ -2,7 +2,6 @@
 import type { FunctionReturnType } from "convex/server";
 import type { CSSProperties } from "react";
 import type { api } from "../../convex/_generated/api";
-import { useCut } from "../clock";
 import "../look/stage.css";
 import { SCALE, type TextSize } from "../textSize";
 import { WORDS, type Lines } from "../words";
@@ -37,10 +36,8 @@ export function Stage({
   mini?: boolean;
   size?: TextSize;
 }) {
-  const shown = says || !view ? "message" : view.stage;
-  const cut = useCut(shown === "waiting" && !view?.typing ? "pink" : shown);
   const look = (kind: string) =>
-    ["stage", kind, dark && "dark", whole && "whole", mini && "mini", cut && "cut"]
+    ["stage", kind, dark && "dark", whole && "whole", mini && "mini"]
       .filter(Boolean)
       .join(" ");
   const style = { "--size": SCALE[size] } as CSSProperties;
@@ -74,7 +71,9 @@ export function Stage({
             <div>
               <h2>{WORDS.stage.gotAQuestion}</h2>
               <p>{WORDS.stage.scan(`${window.location.host}/app/ask`)}</p>
-              <strong data-code>{code}</strong>
+              <strong data-code className={code.includes("Q") ? "tail" : undefined}>
+                {code}
+              </strong>
             </div>
             <Qr code={code} />
           </div>

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T19:33:37Z
+- **Last updated:** 2026-12-24T19:55:36Z
 
 ## Partner evidence
 
@@ -76,3 +76,10 @@ Tested in real browsers on the development address at 21 window sizes, from a sm
 What didn't work: a card shared a style name with the stage, so the final question shrank to tiny words until the card was renamed. On a TV a pale strip showed above the sky.
 Commits: "Add the top of the landing page", "Play Louder on the outdoor screen", "Add the cards and the rooms", "Add the answers, tools and footer", "Add falling snow", "Add the icon and share picture".
 Proof: `src/pages/Home.tsx`, `src/home/Square.tsx`, `src/home/Preview.tsx`, `src/home/Rooms.tsx`, `src/home/Snow.tsx`, `src/look/home.css`, `public/share.png`.
+
+### 2026-12-24 - e1cffd0
+Ten small fixes after a read through every screen. An old room the browser remembers no longer opens on an error, kept words come back with the cursor after the last letter, a long question opens with the picked line in view, and the big screen switches color at once so blue and white never mix into purple. On the landing page the menu stays solid, the footer's snow stays faint, and "For hosts" stops where the whole picture shows.
+Tested each one in a real browser on the development address, with pictures taken in the middle of the color changes and a count of purple dots in them, which was zero.
+What didn't work: the first version of the long list squashed two-line sentences. A picture showed it, the measurements didn't.
+Commits: "Keep the menu solid and the footer easy to read", "Fix the small things on the app screens".
+Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`, `src/parts/Stage.tsx`, `src/look/look.css`, `src/look/home.css`.

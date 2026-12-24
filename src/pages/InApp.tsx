@@ -11,9 +11,12 @@ import { BigScreenPage } from "./BigScreenPage";
 export function InApp({ page }: { page: "/app" | "/app/ask" }) {
   const sample = useSampleRoom(page === "/app");
   const [asking, setAsking] = useState(() => recall("asking"));
+  // Letters typed just now, not ones this browser remembers from before.
+  const [justTyped, setJustTyped] = useState(false);
   const ask = (code: string | null) => {
     keep("asking", code);
     setAsking(code);
+    setJustTyped(code !== null);
   };
   return (
     <div className="window">
@@ -30,7 +33,7 @@ export function InApp({ page }: { page: "/app" | "/app/ask" }) {
           {page === "/app" ? (
             <BigScreenPage {...sample} />
           ) : (
-            <AskPage code={asking} setCode={ask} />
+            <AskPage code={asking} justTyped={justTyped} setCode={ask} />
           )}
         </SafePart>
       </div>

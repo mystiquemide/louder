@@ -1,4 +1,4 @@
-/* The big screen. Everything on it is sized in units of 1% of its own width, or
+/* The big screen. Its colors change at once, because halfway from white to cobalt is purple. Everything on it is sized in units of 1% of its own width, or
    1.78% of its height when that's smaller. Squarer pictures get bigger words:
    --kt for talking, --kq for a question, --ki for the invitation and names. */
 .stage {
@@ -12,12 +12,6 @@
   border-radius: 1.5rem;
   background: var(--snow);
   color: var(--ink);
-  transition:
-    background-color 0.45s,
-    color 0.3s;
-}
-.stage.cut {
-  transition: none;
 }
 .stage > * {
   --c: min(1cqw, 1.7778cqh);
@@ -254,6 +248,10 @@
   color: var(--ink);
   font: 400 calc(var(--c) * 12 * var(--ki) * var(--size)) / 1 var(--disp);
   letter-spacing: 0.06em;
+}
+/* A Q hangs below the line, so it needs more room under it */
+.invite strong.tail {
+  padding-bottom: 0.42em;
 }
 .invite strong.bone {
   background: var(--bone);

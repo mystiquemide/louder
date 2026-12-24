@@ -51,6 +51,13 @@ export function NameField({
   );
 }
 
+/** Words that come back carry on from where they stopped. */
+function goToEnd(box: HTMLTextAreaElement | null) {
+  if (!box) return;
+  box.setSelectionRange(box.value.length, box.value.length);
+  box.scrollTop = box.scrollHeight;
+}
+
 export function QuestionField({ turn }: { turn: Turn }) {
   const hint = useId();
   const left = MOST_IN_QUESTION - letters(turn.text);
@@ -61,6 +68,7 @@ export function QuestionField({ turn }: { turn: Turn }) {
         <span className="grows">
           <textarea
             data-field="question"
+            ref={goToEnd}
             rows={3}
             autoFocus
             value={turn.text}
@@ -88,6 +96,14 @@ export function QuestionField({ turn }: { turn: Turn }) {
   );
 }
 
+/** Opens a long list with the picked line in the middle. */
+function showPicked(list: HTMLDivElement | null) {
+  const picked = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (!list || !picked) return;
+  const from = picked.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  list.scrollTop += from - (list.clientHeight - picked.offsetHeight) / 2;
+}
+
 /** Their own sentences, with the one on the screen marked. */
 export function Picks({ turn }: { turn: Turn }) {
   const bare = (text: string) => text.toLowerCase();
@@ -96,7 +112,7 @@ export function Picks({ turn }: { turn: Turn }) {
     (one) => turn.question && bare(one).endsWith(bare(turn.question)),
   );
   return (
-    <div className="picks">
+    <div className="picks" ref={showPicked}>
       {turn.sentences.map((sentence, i) => (
         <button
           key={i}

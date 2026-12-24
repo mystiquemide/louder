@@ -1,5 +1,5 @@
 // Asking from the app, at /app/ask: type the room's four letters, then take your turn.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAfter, useLost } from "../clock";
 import { go } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
@@ -12,13 +12,17 @@ import { WORDS } from "../words";
 
 export function AskPage({
   code,
+  justTyped,
   setCode,
 }: {
   code: string | null;
+  justTyped: boolean;
   setCode: (code: string | null) => void;
 }) {
   if (!code) return <Join setCode={setCode} />;
-  return <InRoom key={code} code={code} startOver={() => setCode(null)} />;
+  return (
+    <InRoom key={code} code={code} justTyped={justTyped} startOver={() => setCode(null)} />
+  );
 }
 
 function Page({
@@ -101,11 +105,25 @@ function Join({ setCode }: { setCode: (code: string) => void }) {
   );
 }
 
-function InRoom({ code, startOver }: { code: string; startOver: () => void }) {
+function InRoom({
+  code,
+  justTyped,
+  startOver,
+}: {
+  code: string;
+  justTyped: boolean;
+  startOver: () => void;
+}) {
   const { is, room } = useRoom(code);
   const turn = useTurn(is === "open" ? room : undefined);
   const lost = useLost();
   const slow = useAfter(3, is === "loading");
+
+  // The room from last time is over, so back to the four letters.
+  const forget = is === "none" && !justTyped;
+  useEffect(() => {
+    if (forget) startOver();
+  });
 
   if (is === "over") {
     return (
@@ -121,7 +139,7 @@ function InRoom({ code, startOver }: { code: string; startOver: () => void }) {
       {WORDS.buttons.tryAgain}
     </Button>
   );
-  if (is === "none") {
+  if (is === "none" && justTyped) {
     const buttons = (
       <>
         {again(startOver)}
