@@ -5,6 +5,8 @@ import "../look/preview.css";
 import "../look/home-parts.css";
 import { useEffect, useRef } from "react";
 import { Cards } from "../home/Cards";
+import { Answers, Foot, Tools, Voice } from "../home/End";
+import { Hosts } from "../home/Hosts";
 import { Ramble } from "../home/Ramble";
 import { Rooms } from "../home/Rooms";
 import { Square } from "../home/Square";
@@ -52,6 +54,12 @@ export function Home() {
           <Link name="menu-screen" href="/mic-to-screen">
             {HOME.menu.micToScreen}
           </Link>
+          <Link name="menu-hosts" href="/hosts">
+            {HOME.menu.hosts}
+          </Link>
+          <Link name="menu-answers" href="/answers">
+            {HOME.menu.answers}
+          </Link>
           <a href={GITHUB}>{HOME.menu.source}</a>
         </nav>
         <HolidaySwitch />
@@ -70,7 +78,12 @@ export function Home() {
         <Ramble />
         <Cards />
         <Rooms />
+        <Hosts />
+        <Voice />
+        <Answers />
+        <Tools />
       </main>
+      <Foot />
       <ThumbTryIt />
     </div>
   );
