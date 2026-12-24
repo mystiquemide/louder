@@ -5,19 +5,19 @@ import { InApp } from "./pages/InApp";
 import { Phone } from "./pages/Phone";
 import { NothingHere } from "./parts/Messages";
 import { SafePart } from "./parts/SafePart";
-import { usePath } from "./path";
+import { onFrontPage, usePath } from "./path";
 
 export default function App() {
   const path = usePath();
-  // The app keeps its sidebar while the page beside it changes.
-  const key = /^\/app(\/|$)/.test(path) ? "app" : path;
+  // The app keeps its sidebar while the page beside it changes, and the front page is one long page.
+  const key = /^\/app(\/|$)/.test(path) ? "app" : onFrontPage(path) ? "front" : path;
   return <SafePart key={key}>{pageFor(path)}</SafePart>;
 }
 
 function pageFor(path: string) {
   const [first, second, third, ...more] = path.split("/").filter(Boolean);
   if (more.length > 0) return <NothingHere />;
-  if (first === undefined) return <Home />;
+  if (onFrontPage(path)) return <Home />;
   if (first === "app" && !second) return <InApp page="/app" />;
   if (first === "app" && second === "ask" && !third) return <InApp page="/app/ask" />;
   if (first === "r" && second && third === "stage") {

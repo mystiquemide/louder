@@ -1,28 +1,65 @@
-// The front page. Nothing is saved until someone presses Try it.
+// The front page. Nothing on it touches the backend.
 import "../look/home.css";
+import { useEffect, useRef } from "react";
+import { Square } from "../home/Square";
+import { ThumbTryIt, TryIt } from "../home/TryIt";
+import { HOME } from "../homeWords";
+import { useKeepPlace } from "../onScreen";
 import { Mark } from "../parts/Icon";
-import { HolidaySwitch, Town } from "../parts/Season";
 import { Link } from "../parts/Link";
-import { WORDS } from "../words";
+import { HolidaySwitch } from "../parts/Season";
+import { showPart } from "../path";
+import { GITHUB, WORDS } from "../words";
 
 export function Home() {
+  const page = useRef<HTMLDivElement>(null);
+  useKeepPlace(page);
+  // Opened at an address like /hosts. The fonts can move things, so it looks again once they're in.
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path === "/") return;
+    showPart(path, false);
+    const from = window.scrollY;
+    document.fonts.ready.then(() => {
+      if (window.scrollY === from) showPart(path, false);
+    });
+  }, []);
+
   return (
-    <div className="front">
+    <div className="front" id="top" tabIndex={-1} ref={page}>
+      <a
+        className="skip"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        {HOME.skip}
+      </a>
       <header>
         <Link name="home" href="/" className="brand">
           <Mark />
           {WORDS.louder}
         </Link>
+        <nav>
+          <a href={GITHUB}>{HOME.menu.source}</a>
+        </nav>
         <HolidaySwitch />
+        <TryIt name="menu-try" />
       </header>
-      <main>
-        <h1>{WORDS.headline}</h1>
-        <p>{WORDS.underHeadline}</p>
-        <Link name="try" href="/app" className="btn main big">
-          {WORDS.buttons.tryIt}
-        </Link>
+      <main id="main" tabIndex={-1}>
+        <section className="hero" data-part>
+          <div className="say">
+            <h1>{WORDS.headline}</h1>
+            <p>{WORDS.underHeadline}</p>
+            <TryIt />
+            <small>{HOME.small}</small>
+          </div>
+          <Square />
+        </section>
       </main>
-      <Town />
+      <ThumbTryIt />
     </div>
   );
 }

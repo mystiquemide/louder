@@ -7,11 +7,13 @@ export function nth(place: number) {
   return `${place}${ending}`;
 }
 
+export const GITHUB = "https://github.com/mystiquemide/louder";
+
 export const WORDS = {
   louder: "Louder",
   headline: "Ask out loud. The whole room reads your question.",
   underHeadline:
-    "Talk into your phone the way you normally would. Louder puts your words on the big screen, then drops everything except the question.",
+    "Talk into your phone the way you normally would. Louder keeps your question on the big screen and lets the rest go.",
   holiday: "Holiday look",
   codeToScan: "Code to scan",
   you: "You",
