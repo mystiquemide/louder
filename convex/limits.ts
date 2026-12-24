@@ -14,6 +14,7 @@ const limiter = new RateLimiter(components.rateLimiter, {
   eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   micStarts: { kind: "token bucket", rate: 1, period: A_MINUTE },
   micStartsADay: { kind: "fixed window", rate: 100, period: DAY, start: 0 },
+  pagesADay: { kind: "fixed window", rate: 6, period: DAY, start: 0 },
   sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
 });
 
@@ -63,4 +64,10 @@ export async function limitMicStarts(ctx: MutationCtx) {
   await takePlace(ctx, "micStarts", 4, "everyone");
   const today = await limiter.limit(ctx, "micStartsADay");
   if (!today.ok) tooMany(today.retryAfter);
+}
+
+/** 6 new event pages a day in all. Gives the seconds to wait, or null if this one's fine. */
+export async function limitPages(ctx: MutationCtx) {
+  const today = await limiter.limit(ctx, "pagesADay");
+  return today.ok ? null : Math.ceil(today.retryAfter / 1000);
 }

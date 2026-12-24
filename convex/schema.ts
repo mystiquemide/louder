@@ -91,5 +91,14 @@ export default defineSchema({
     .index("by_room", ["room"])
     .index("by_question_and_browser", ["question", "browser"]),
 
+  // Our own copy of the names on an event page, used for a day.
+  pages: defineTable({
+    url: v.string(),
+    names: v.array(v.string()),
+    readAt: v.number(),
+  })
+    .index("by_url", ["url"])
+    .index("by_read_time", ["readAt"]),
+
   status: defineTable({ message: v.string() }),
 });

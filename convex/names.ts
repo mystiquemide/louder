@@ -1,0 +1,156 @@
+// Reads the speakers' names off an event page with Firecrawl, and lets the host fix them.
+import { v, type Infer } from "convex/values";
+import { internal } from "./_generated/api";
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  mutation,
+} from "./_generated/server";
+import { limitPages } from "./limits";
+import { findRoomAsHost, tidy } from "./rooms";
+
+const DAY = 24 * 60 * 60 * 1000;
+const ANSWER_WITHIN_MS = 20_000;
+const MOST_NAMES = 100;
+
+const result = v.union(
+  v.object({ result: v.literal("found"), names: v.array(v.string()) }),
+  v.object({ result: v.literal("no names") }),
+  v.object({ result: v.literal("won't open") }),
+  v.object({ result: v.literal("daily limit"), seconds: v.number() }),
+  v.object({ result: v.literal("not a web address") }),
+);
+
+/** Reads one event page. A page read in the last day comes from our own copy. */
+export const read = action({
+  args: { url: v.string() },
+  returns: result,
+  handler: async (ctx, args): Promise<Infer<typeof result>> => {
+    const url = publicAddress(args.url);
+    if (!url) return { result: "not a web address" };
+    const copy = await ctx.runQuery(internal.names.copyOf, { url });
+    if (copy) return foundOrNot(copy);
+    const seconds = await ctx.runMutation(internal.names.countPage, {});
+    if (seconds !== null) return { result: "daily limit", seconds };
+    const names = await askFirecrawl(url);
+    if (!names) return { result: "won't open" };
+    await ctx.runMutation(internal.names.keepCopy, { url, names });
+    return foundOrNot(names);
+  },
+});
+
+/** Host: replaces the room's whole list, and gives back what was kept. */
+export const save = mutation({
+  args: { code: v.string(), hostKey: v.string(), names: v.array(v.string()) },
+  returns: v.array(v.string()),
+  handler: async (ctx, { code, hostKey, names }) => {
+    const room = await findRoomAsHost(ctx, code, hostKey);
+    const kept = cleanNames(names);
+    await ctx.db.patch("rooms", room._id, { names: kept });
+    return kept;
+  },
+});
+
+export const copyOf = internalQuery({
+  args: { url: v.string() },
+  returns: v.union(v.array(v.string()), v.null()),
+  handler: async (ctx, { url }) => {
+    const page = await ctx.db
+      .query("pages")
+      .withIndex("by_url", (q) => q.eq("url", url))
+      .order("desc")
+      .first();
+    return page && page.readAt > Date.now() - DAY ? page.names : null;
+  },
+});
+
+export const countPage = internalMutation({
+  args: {},
+  returns: v.union(v.number(), v.null()),
+  handler: async (ctx) => await limitPages(ctx),
+});
+
+export const keepCopy = internalMutation({
+  args: { url: v.string(), names: v.array(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, page) => {
+    await ctx.db.insert("pages", { ...page, readAt: Date.now() });
+    return null;
+  },
+});
+
+/** The names on the page, or null if it won't open. Costs 5 credits. */
+async function askFirecrawl(url: string) {
+  const giveUp = new AbortController();
+  const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
+  try {
+    const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        url,
+        formats: [
+          {
+            type: "json",
+            prompt: "List the full names of the people speaking at this event.",
+            schema: {
+              type: "object",
+              properties: { names: { type: "array", items: { type: "string" } } },
+              required: ["names"],
+            },
+          },
+        ],
+      }),
+      signal: giveUp.signal,
+    });
+    if (!response.ok) return null;
+    const { data } = await response.json();
+    if (data?.metadata?.statusCode >= 400 || !Array.isArray(data?.json?.names)) return null;
+    return cleanNames(data.json.names);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Whatever a page says, only things that look like names get through. */
+function cleanNames(list: unknown[]) {
+  const names = list
+    .filter((one) => typeof one === "string")
+    .filter((one) => !/[\n\r\p{Cc}]|\/|www\.|\w\.[a-z]{2,}/iu.test(one.trim()))
+    .map(tidy)
+    .filter((one) => /\p{L}/u.test(one) && one.length >= 2 && one.length <= 50);
+  return [...new Set(names)].slice(0, MOST_NAMES);
+}
+
+/** The tidied address if it's http or https on a public site, or null. */
+function publicAddress(typed: string) {
+  const text = typed.trim();
+  if (!text || text.length > 2000 || /\s/.test(text)) return null;
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`);
+  } catch {
+    return null;
+  }
+  const site = url.hostname.replace(/\.$/, "");
+  const isPublic =
+    /^https?:$/.test(url.protocol) &&
+    !url.port &&
+    !url.username &&
+    !url.password &&
+    // Needs a real ending, which also rules out localhost and number addresses.
+    /\.[a-z][a-z\d-]+$/.test(site) &&
+    !/\.(local|localhost|internal|intranet|lan|home|corp|arpa|test|invalid|onion)$/.test(site);
+  url.hash = "";
+  return isPublic ? url.href : null;
+}
+
+function foundOrNot(names: string[]): Infer<typeof result> {
+  return names.length ? { result: "found", names } : { result: "no names" };
+}

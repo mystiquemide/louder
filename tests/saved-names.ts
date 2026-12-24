@@ -1,0 +1,22 @@
+// The names a real read of https://buildbreak.sh gave on 2026-12-24, kept so tests cost nothing.
+export const BUILD_BREAK = [
+  "Amanda Martin",
+  "Ashwin Mudaliar",
+  "Brendan O'Leary",
+  "Dhravya Shah",
+  "Hang Huang",
+  "Harnoor Singh",
+  "Joyce",
+  "Julie Chen",
+  "Landseer Enga",
+  "Leo",
+  "Lizzie Siegle",
+  "Marijan Cipcic",
+  "Max Kelly",
+  "Rahul Chhabria",
+  "Rohit Ghumare",
+  "Sara Natour",
+  "Tom Osman",
+  "versecafe",
+  "Wayne Sutton",
+];
