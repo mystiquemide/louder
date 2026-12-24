@@ -282,6 +282,8 @@ figcaption {
 
 /* For hosts */
 .front > main > .hosts {
+  /* Its address stops where the picture starts */
+  scroll-margin-top: calc(var(--above) * -1);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   gap: clamp(3rem, 8vw, 8.125rem);
@@ -483,6 +485,10 @@ details p {
   z-index: 2;
   max-width: 73.75rem;
   margin-inline: auto;
+}
+/* Fainter here, so a flake never hides a letter */
+.front footer .snowfall {
+  opacity: 0.3;
 }
 .last {
   display: flex;

@@ -280,7 +280,7 @@
 }
 .upright .menu-side {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.125rem 0 0.5rem;
 }

@@ -13,7 +13,6 @@ const PAGES: { page: string; icon: IconName; long: string; short: string }[] = [
   { page: "ask", icon: "mic", long: WORDS.app.askAQuestion, short: WORDS.app.ask },
   { page: "room", icon: "users", long: preview.room, short: preview.roomShort },
   { page: "event", icon: "plus", long: preview.event, short: preview.eventShort },
-  { page: "video", icon: "play", long: preview.video, short: preview.videoShort },
 ];
 
 /** In rem. A screen this wide shows the full sidebar, laid out at a comfortable size and scaled to fit. */
@@ -154,15 +153,6 @@ const PANES: Record<string, ReactNode> = {
         ))}
       </div>
       <Pretend first={preview.create} second={WORDS.buttons.skip} />
-    </>
-  ),
-  video: (
-    <>
-      <div className="round">
-        <Icon name="play" />
-      </div>
-      <h2>{preview.see.title}</h2>
-      <p>{preview.see.line}</p>
     </>
   ),
 };

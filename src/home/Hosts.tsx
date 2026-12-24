@@ -9,11 +9,9 @@ const { hosts, preview } = HOME;
 
 export function Hosts() {
   return (
-    <section className="hosts" data-part>
+    <section className="hosts" id="hosts" tabIndex={-1} data-part>
       <div>
-        <h2 id="hosts" tabIndex={-1}>
-          {hosts.title}
-        </h2>
+        <h2>{hosts.title}</h2>
         {hosts.lines.map((line) => (
           <p key={line}>{line}</p>
         ))}

@@ -22,8 +22,6 @@ export const HOME = {
     roomShort: "Room",
     event: "New event",
     eventShort: "New",
-    video: "Demo video",
-    videoShort: "Demo",
     asking: "A neighbor is asking",
     next: "Next",
     clear: "Clear the screen",
@@ -45,7 +43,6 @@ export const HOME = {
       "Jo Castellano",
     ],
     create: "Create event",
-    see: { title: "See Louder in under two minutes", line: "The demo video plays here." },
   },
 
   ramble: {
