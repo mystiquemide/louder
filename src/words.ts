@@ -123,7 +123,8 @@ export const WORDS = {
 
   stage: {
     gotAQuestion: "Got a question?",
-    scan: (address: string) => `Scan this. Or go to ${address} and type`,
+    scan: "Scan this. Or go to",
+    andType: "and type",
     upNext: (name: string) => `${own(name)}’s up next`,
     asking: (name: string) => `${own(name)} is asking`,
     youreAsking: "You’re asking",

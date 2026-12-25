@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T13:49:50Z
+- **Last updated:** 2026-12-25T14:01:23Z
 
 ## Partner evidence
 
@@ -38,11 +38,11 @@ Words go in and the question comes out, picked with plain rules and no model.
 Proof: `shared/question.ts`, `convex/words.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
-Anyone can tap Same question once. Louder reads speaker names off the event page. Old rooms are deleted hourly.
+Same question counts once each. Speaker names come off the event page. Old rooms are deleted hourly.
 Proof: `convex/names.ts`, `convex/crons.ts`.
 
 ### 2026-12-24 - e956d4c
-With no question found, the person gets 10 seconds to pick a sentence.
+With no question found, you get 10 seconds to pick a sentence.
 Proof: `shared/question.ts`, `tests/pick.test.ts`.
 
 ### 2026-12-24 - f1ba50d
@@ -54,7 +54,7 @@ Typed questions can be 1,000 letters, and long ones work like a speech.
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
-The landing page is up, with the sample playing on an outdoor movie screen.
+The landing page is up, with the sample playing on it.
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
@@ -62,7 +62,7 @@ People can start their own event, and the host gets a private link. Sentry hears
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
-Settings, a short guide, and event colors that change every screen at once.
+Settings, a short guide and event colors.
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - eea14de
@@ -78,7 +78,7 @@ People can edit or take down their own question while it's up. A double tap coun
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
-The code stays up so latecomers can join. "Not now" lets the next person go.
+The code stays up for latecomers. "Not now" lets the next person go.
 Proof: `src/parts/Stage.tsx`, `convex/floor.ts`.
 
 ### 2026-12-25 - c0b9098
@@ -102,7 +102,7 @@ Running out of time now says time's up.
 Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
-The question finder now spots "what about" and "can we" with no question mark.
+The question finder spots "what about" with no question mark.
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
@@ -162,7 +162,7 @@ The front page dropped its source links.
 Proof: `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-One switch for the talking words.
+Talking words have one switch.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
@@ -187,7 +187,7 @@ Now set to English. Of six more questions, four came out right, one is unclear a
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
-Tap, talk, and the room reads along. A lone word waits for a second one, because noise can sound like "Oh".
+Tap, talk, and the room reads along.
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - daec620
@@ -244,6 +244,10 @@ Starting an event now opens with the page link, so the title can fill itself in.
 What didn't work: a live read found 19 names but no title, so the page's share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
-### 2026-12-25 - Put Louder live
+### 2026-12-25 - 93e1048
 Louder is on Convex production. A real event page filled in its own title and 39 names there.
 Proof: `README.md`, `JUDGES.md`.
+
+### 2026-12-25 - Keep the web address on one line on the big screen
+The live address is longer than the test one and broke in half. Now it fits from 1280 wide to 4K.
+Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
