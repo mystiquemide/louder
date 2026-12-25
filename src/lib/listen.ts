@@ -116,11 +116,11 @@ export async function listen({
 function open(pass: string, names: string[]) {
   const asked = new URLSearchParams({
     token: pass,
-    speech_model: "assemblyai-stt-3-7-realtime-agent",
+    speech_model: "assemblyai-stt-3-7-realtime",
+    language_codes: '["en"]',
     sample_rate: String(RATE),
     encoding: "pcm_s16le",
     mode: "min_latency",
-    voice_focus: "near-field",
     filter_profanity: "true",
     inactivity_timeout: "10",
   });

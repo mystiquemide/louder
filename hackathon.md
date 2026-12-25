@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:46:27Z
+- **Last updated:** 2026-12-25T11:53:19Z
 
 ## Partner evidence
 
@@ -134,7 +134,7 @@ One person could have filled all 200 places in line. Now each event takes 60 rai
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press. It ignored a second tap in the same spot for a whole second, even after a name was filled in. Now filling in anything clears it. Two tabs in one browser follow the same turn.
+A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press. Now filling in anything clears it. Two tabs in one browser follow the same turn.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
@@ -162,7 +162,7 @@ The front page no longer links to the source or names its maker.
 Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-The front page still promised talking, which isn't built. They now describe typing and say talking is on its way. Both sets of words are kept, and one switch brings the talking ones back.
+The front page still promised talking, which isn't built. Now it describes typing, and one switch brings the talking words back.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
@@ -170,14 +170,18 @@ The README no longer quotes a test count that goes stale, and it links the scrip
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 46b8f0a
-The first page that listens. The mic's sound goes straight to AssemblyAI and the words come back while they're being said. It's a bare test page that no production build includes.
+The first page that listens. The mic's sound goes straight to AssemblyAI and words come back as they're said. No production build includes it.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - 6fd24db
 Words go through Convex at most four times a second, always the newest ones. A second screen shows them one after another, so they flow.
 Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
 
-### 2026-12-25 - Write down how fast words land
-Five recordings, each clean and with a noisy crowd added. The voice agent model showed half the words within 0.8 seconds but got two noisy questions wrong. The plain model, tried on two of them, got all four right, with half the words within about 1 second.
+### 2026-12-25 - bb2d7cc
+Five recordings, each clean and with a crowd added. The voice agent model showed half the words within 0.8 seconds but got two noisy questions wrong. The plain model got all four it tried right, within about 1 second.
 What didn't work: AssemblyAI's word times are guesses that ignore pauses, so we timed the words from the sound.
 Proof: `tests/voice`.
+
+### 2026-12-25 - Listen with the model made for live captions
+Now set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
+Proof: `src/lib/listen.ts`, `tests/voice`.
