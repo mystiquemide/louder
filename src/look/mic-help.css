@@ -1,0 +1,153 @@
+/* How to turn the mic on: a list to pick the browser, and a small picture for each step */
+.mic-help {
+  display: grid;
+  gap: 0.875rem;
+}
+.mic-help label {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.mic-help select {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--ice);
+  color: var(--ink);
+  font: 600 1rem/1.3 var(--body);
+}
+.ask .mic-help select,
+.ask .mic-help .step-picture {
+  background: var(--sky);
+}
+.mic-help ol {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mic-help li {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.mic-help .step-picture {
+  display: grid;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--sky);
+}
+.step-picture > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.375rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.step-picture em {
+  flex: 1 0 auto;
+  font-style: normal;
+}
+.step-picture svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.step-picture.address > span {
+  padding: 0 0.3125rem;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.step-picture.address.end > span {
+  flex-direction: row-reverse;
+  padding-left: 0.75rem;
+}
+.step-picture.address i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--cobalt);
+  color: var(--onmain);
+}
+.step-picture b {
+  padding: 0.1875rem 0.625rem;
+  border-radius: 99px;
+  background: var(--cobalt);
+  color: var(--onmain);
+  font-size: 0.8125rem;
+}
+.step-picture u {
+  position: relative;
+  width: 2rem;
+  height: 1.25rem;
+  border-radius: 99px;
+  background: var(--cobalt);
+}
+.step-picture u::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+}
+.mic-help summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.mic-help summary::-webkit-details-marker {
+  display: none;
+}
+.mic-help details p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+/* On a phone the picture sits beside its step, so more of them fit */
+@media (max-width: 560px) {
+  .mic-help li {
+    grid-template-columns: 9.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .mic-help .step-picture {
+    padding: 0.5rem 0.375rem;
+  }
+  .step-picture:not(.address) > span {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .step-picture b {
+    font-size: 0.75rem;
+  }
+}
+@container app (max-width: 560px) and (min-height: 481px) {
+  .duo:has(.mic-help) .stage {
+    height: clamp(8.5rem, 24cqh, 12rem);
+  }
+}

@@ -3,6 +3,7 @@ import { useConvex, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { browserId, keep, recall } from "./keep";
+import { isPhone } from "./micHelp";
 import { readRefusal, type Refusal } from "./refusal";
 import { useMic } from "./useMic";
 import type { Room } from "./useRoom";
@@ -67,6 +68,8 @@ export function useTurn(room: Room | undefined) {
   // The step whose question they're fixing. If the room moves on first, their words are kept.
   const [fixing, setFixing] = useState<string>();
   const [down, setDown] = useState(false);
+  // The step they asked to see how to turn the mic on in.
+  const [helping, setHelping] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<Refusal>();
   // Kept with its room, so a reload in the middle of typing loses nothing.
@@ -231,6 +234,10 @@ export function useTurn(room: Room | undefined) {
     mic: mic.now,
     loudness: mic.loudness,
     resetMic: mic.reset,
+    /** Their browser says the mic is on now, so they get the button back. */
+    micTurnedOn: mic.clear,
+    showMicHelp: () => setHelping(thisStep),
+    seesMicHelp: helping === thisStep || !isPhone(),
     talk: startTalking,
     /** For the computer: straight to the mic if nobody's ahead, or into the line. */
     raiseAndTalk: () =>

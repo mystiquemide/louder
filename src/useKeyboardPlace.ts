@@ -15,7 +15,7 @@ export function useKeyboardPlace<Box extends HTMLElement>(screen: string | undef
     const lost = !here || here === document.body;
     // Somewhere else on the page, or already in the new screen's box.
     if (first || !box.current || (!lost && !box.current.contains(here))) return;
-    if (here?.matches("input, textarea")) return;
+    if (here?.matches("input, textarea, select")) return;
     const title = box.current.querySelector<HTMLElement>("h1, h2");
     const main = box.current.querySelector<HTMLElement>(".btn.main:not(:disabled)");
     const fills = box.current.querySelector("input, textarea");

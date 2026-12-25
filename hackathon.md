@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:35:50Z
+- **Last updated:** 2026-12-25T12:39:50Z
 
 ## Partner evidence
 
@@ -210,6 +210,11 @@ Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
 You can now ask out loud. The front page says plainly that AssemblyAI may use the sound to improve its service, because free accounts can't opt out.
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 
-### 2026-12-25 - Stop calling you someone else on your own screen
+### 2026-12-25 - dbbe39f
 Trying it on a real phone, a turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it only says "Thanks".
 Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
+
+### 2026-12-25 - Show people how to turn their mic on
+A blocked mic now comes with the steps for your browser. It guesses which one, and you can change it.
+What didn't work: on an iPhone every browser claims to be Safari, so anything unsure gets general steps.
+Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.

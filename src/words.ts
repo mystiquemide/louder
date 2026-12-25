@@ -187,6 +187,11 @@ export const WORDS = {
     listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
     /** Where their words go, until the first one. */
     sayIt: "Say it the way you’d say it to a friend.",
+    micHelp: {
+      title: "Let’s turn your mic on",
+      yourBrowser: "Your browser",
+      stillOff: "Still off?",
+    },
     /** When the mic won't work. Typing is always one of the buttons. */
     noMic: {
       blocked: { title: "Your mic’s turned off", line: "Type it now, or turn it on and try again." },
@@ -476,6 +481,7 @@ export const WORDS = {
     typeInstead: "Type it instead",
     typeNow: "Type it now",
     copyLink: "Copy the link",
+    showMeHow: "Show me how",
     notNow: "Not now",
     putItUp: "Put it on the screen",
     imDone: "I’m done",

@@ -22,6 +22,13 @@ const SHAPES = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
   stop: '<rect width="12" height="12" x="6" y="6" rx="2.5" fill="currentColor"/>',
+  "mic-off":
+    '<path d="m2 2 20 20M18.9 13.2A7 7 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v3a3 3 0 0 0 5.1 2.1M12 19v3"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  sliders:
+    '<path d="M21 6h-8M9 6H3M21 18h-4M13 18H3"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
+  dots: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>',
+  page: '<rect width="16" height="9" x="4" y="4" rx="2"/><path d="M4 17.5h16M4 21h10"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
 export type IconName = keyof typeof SHAPES;

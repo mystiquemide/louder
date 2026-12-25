@@ -5,9 +5,10 @@ import { WORDS } from "../words";
 import { Button } from "./Button";
 import { Clock, FreeIn } from "./Clock";
 import { CopyLink } from "./CopyLink";
+import { MicHelp } from "./MicHelp";
 import type { Moment, Where } from "./moment";
 
-const { noMic, secondsLeft } = WORDS.phone;
+const { noMic, micHelp, secondsLeft } = WORDS.phone;
 const { buttons } = WORDS;
 
 export function troubleMoment(turn: Turn, where: Where): Moment {
@@ -46,7 +47,27 @@ export function troubleMoment(turn: Turn, where: Where): Moment {
 
   switch (trouble) {
     case "blocked":
-      return { clock, says: noMic.blocked, buttons: typeOrAgain };
+      // A computer has room for the steps right away.
+      if (turn.seesMicHelp) {
+        return {
+          clock,
+          says: { title: micHelp.title },
+          body: <MicHelp onTurnedOn={turn.micTurnedOn} />,
+          buttons: typeOrAgain,
+        };
+      }
+      return {
+        clock,
+        says: noMic.blocked,
+        buttons: (
+          <>
+            {type()}
+            <Button name="show-me-how" onClick={turn.showMicHelp}>
+              {buttons.showMeHow}
+            </Button>
+          </>
+        ),
+      };
     case "in_use":
       return { clock, says: noMic.inUse, buttons: typeOrAgain };
     case "no_mic": {
