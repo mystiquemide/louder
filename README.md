@@ -2,9 +2,9 @@
 
 **Ask out loud. The whole room reads your question.**
 
-[Open Louder](https://determined-tapir-251.convex.site)
+[Open Louder](https://determined-tapir-251.convex.site) or [watch the demo](https://youtu.be/L5T8yJgYz8Y) (2 min 27 s)
 
-<img src="public/share.png" width="640" alt="Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question.">
+<a href="https://youtu.be/L5T8yJgYz8Y"><img src="public/share.png" width="640" alt="Watch the demo. Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question."></a>
 
 Talk into your phone and your words land on the big screen while you speak. When you finish, the speech falls away and only your question stays, in your own words. Rather not talk? Type it and it lands the same way.
 
@@ -79,9 +79,9 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 - **Any color you like:** a host can pick any color for their event. A test checks 4,096 of them, and the words stay readable on every one.
 - **Every push:** GitHub checks the types, runs every test and builds the app.
 
-<a href=".github/pictures/full-size/7-tests-passing.png"><img src=".github/pictures/7-tests-passing.png" width="520" alt="GitHub's check for Louder. Every test passed."></a>
+<a href=".github/pictures/full-size/7-tests-passing.png"><img src=".github/pictures/7-tests-passing.png" width="520" alt="Vitest's report for Louder. 251 tests passed and none failed."></a>
 
-<sub>GitHub runs the tests on every push.</sub>
+<sub>The test runner's own report. All 251 tests pass.</sub>
 
 ## What it runs on
 

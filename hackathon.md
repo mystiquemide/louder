@@ -4,7 +4,7 @@
 - **Event:** Build Break
 - **What it does:** Ask out loud into your phone, or type, and the whole room reads it on the big screen. If you ramble, the ramble falls away and only your question stays, in your own words.
 - **Live app:** https://determined-tapir-251.convex.site
-- **Repo:** private
+- **Repo:** https://github.com/mystiquemide/louder
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://determined-tapir-251.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T16:28:14Z
+- **Last updated:** 2026-12-25T19:22:55Z
 
 ## Partner evidence
 
@@ -65,7 +65,7 @@ Louder went live on Convex production.
 - **Then, also live:** a button hides the sidebar, and the big screen grows into the space. The New event page lists the host's own events. The host can end one early, and later read, copy or delete its questions. They're kept in the host's own browser with no names, and a question taken down leaves that copy too. Only the host can end an event, and that empties it on Convex straight away. Pointing at a past event lights up its whole row.
 - **Talking, live too:** small words could drop off the big screen while someone talked, then come back, because AssemblyAI's later guesses sometimes leave them out. A word stays up now until AssemblyAI settles on the sentence, even when the same word comes again later. Real corrections still show, and two sentences don't run together.
 - **Big screen, two fixes:** the event's name had a white bar behind it that hid it with the lights down. The bar is gone, and the name reads with the lights up or down. A wide join code like WWWW takes the room it needs now, and the event's picture gets what's left.
-- **README:** the before and after pictures are now a spoken question, and the tests picture shows 235 passing.
+- **README:** the before and after pictures are now a spoken question, and the tests picture is the test runner's own report, with 251 passing. The demo video is linked at the top: https://youtu.be/L5T8yJgYz8Y
 
 What didn't work: one page gave names but no title, so its share title stands in.
 Convex features: actions, internal mutations, realtime queries, scheduled functions, rate limiter, static hosting (`convex/limits.ts`, `convex/names.ts`, `convex/rooms.ts`, `convex/words.ts`, `src/myEvents.ts`, `src/look/host.css`, `src/parts/HideSidebar.tsx`, `tests/my-events.test.ts`, `src/lib/away.ts`, `src/lib/steady.ts`, `tests/steady.test.ts`, `src/parts/Stage.tsx`, `tests/stage-look.test.ts`, `src/parts/trouble.tsx`, `src/look/stage.css`, `src/look/listening.css`, `tests/names.test.ts`, `.github/pictures`).
