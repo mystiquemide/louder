@@ -337,7 +337,7 @@ export const WORDS = {
       title: "Nobody’s in line yet",
       line: "Put the code on the big screen and give it a minute.",
     },
-    cleared: { title: "Cleared", line: "The big screen stays clear until the next person." },
+    cleared: { title: "Cleared", line: "The big screen shows how to join until the next person." },
     handsShow: "Hands show up here as they go up.",
     names: { title: "Speakers’ names", line: "For talking, coming soon" },
     noEvent: {

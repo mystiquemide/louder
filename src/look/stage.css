@@ -243,6 +243,15 @@
   align-content: start;
   padding: calc(var(--c) * 5) calc(var(--c) * 5) 0;
 }
+.invite .event {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-bottom: 0.35em;
+  font: 700 calc(var(--c) * 3.2 * var(--ki) * var(--size)) / 1.25 var(--body);
+  overflow-wrap: anywhere;
+}
 .invite h2 {
   font-size: calc(var(--c) * 7 * var(--ki) * var(--size));
   line-height: 1.1;
@@ -263,7 +272,7 @@
   border-radius: calc(var(--c) * 2);
   background: #fff;
   color: var(--ink);
-  font: 400 calc(var(--c) * 12 * var(--ki) * var(--size)) / 1 var(--disp);
+  font: 400 calc(var(--c) * 12 * min(1.25, var(--ki) * var(--size))) / 1 var(--disp);
   letter-spacing: 0.06em;
 }
 /* A Q hangs below the line, so it needs more room under it */
@@ -293,6 +302,7 @@
 }
 .stage.split .invite {
   grid-template-columns: calc(var(--c) * 19) auto;
+  grid-auto-flow: dense;
   justify-content: start;
   align-items: center;
   gap: calc(var(--c) * 2) calc(var(--c) * 2.4);
@@ -300,9 +310,13 @@
 .split .invite > div {
   display: contents;
 }
-.split .invite :is(h2, p) {
+.split .invite :is(h2, p, .event) {
   grid-column: 1/-1;
   margin: 0;
+}
+.split .invite .event {
+  -webkit-line-clamp: 1;
+  font-size: calc(var(--c) * 2.8 * var(--ki));
 }
 .split .invite h2 {
   font-size: calc(var(--c) * 6.2 * var(--ki) * var(--size));
@@ -311,7 +325,7 @@
   font-size: calc(var(--c) * 2.8 * var(--ki) * max(0.9, var(--size)));
 }
 .split .invite strong {
-  grid-area: 3/2;
+  grid-column: 2;
   margin: 0;
   padding: 0;
   background: none;
@@ -320,7 +334,7 @@
   letter-spacing: 0.05em;
 }
 .split .qr {
-  grid-area: 3/1;
+  grid-column: 1;
 }
 .stage.open.split .one {
   align-self: center;

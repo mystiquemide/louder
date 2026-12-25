@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:06:16Z
+- **Last updated:** 2026-12-25T08:30:39Z
 
 ## Partner evidence
 
@@ -110,3 +110,8 @@ Proof: `src/useTurn.ts`.
 The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark. It still gets 55 of the 58 test questions right.
 What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions. Both are tests now.
 Proof: `convex/question.ts`, `tests/question.test.ts`.
+
+### 2026-12-25 - Keep the join code up when nobody's asking
+Eight outside testers tried the development version. One found a big screen with no way to join. It happened after the host pressed Clear the screen, which left only the town. Now a cleared screen shows the code and the QR code, and both it and an empty screen show the event's name. Tested in a real browser from a phone to a 4K TV, at Medium and Large.
+What didn't work: at Large on a squarish projector the code touched the buttons, so it grows less there.
+Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.

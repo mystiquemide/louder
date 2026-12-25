@@ -58,6 +58,7 @@ export function BigScreen({ code }: { code: string }) {
       <Stage
         view={view}
         code={code}
+        title={room?.kind === "real" ? room.title : undefined}
         says={says}
         sample={room?.kind === "sample"}
         dark={dark}

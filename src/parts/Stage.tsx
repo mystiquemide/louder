@@ -17,6 +17,7 @@ export type View = { [Key in keyof Live]: Live[Key] };
 export function Stage({
   view,
   code,
+  title,
   says,
   sample = false,
   mine = false,
@@ -28,6 +29,8 @@ export function Stage({
 }: {
   view?: View;
   code: string;
+  /** The event's name, over the code while nobody's asking. */
+  title?: string;
   says?: { lines?: Lines; town: boolean; coming?: "invite" | "talk" };
   sample?: boolean;
   /** The turn belongs to the person looking at this screen. */
@@ -76,11 +79,14 @@ export function Stage({
     ? { asking: WORDS.stage.youreAsking, typing: WORDS.stage.youreTyping, asked: WORDS.you }
     : { asking: WORDS.stage.asking(name), typing: WORDS.stage.typing(name), asked: name };
   switch (view.stage) {
+    // A cleared screen is where people look next, so it says how to join too.
     case "empty":
+    case "cleared":
       return (
-        <div className={look(beside)} style={style} data-stage="empty">
+        <div className={look(beside)} style={style} data-stage={view.stage}>
           <div className="invite">
             <div>
+              {title && <span className="event" dir="auto">{title}</span>}
               <h2>{WORDS.stage.gotAQuestion}</h2>
               <p>{WORDS.stage.scan(`${window.location.host}/app/ask`)}</p>
               <strong data-code className={code.includes("Q") ? "tail" : undefined}>
@@ -111,12 +117,6 @@ export function Stage({
         <div className={look("thanks")} style={style} data-stage="thanks">
           {top}
           {one({ title: WORDS.stage.thanks(name) })}
-        </div>
-      );
-    case "cleared":
-      return (
-        <div className={look("open")} style={style} data-stage="cleared">
-          {town}
         </div>
       );
     case "talking":
