@@ -74,6 +74,7 @@ test("a full typed turn, second by second", async () => {
   const ends = (await room.stage()).endsAt!;
   for (let left = 59; left >= 1; left--) {
     await until(t, ends - left * SECOND);
+    await room.stillHere("Ana");
     expect(await room.stage()).toMatchObject({ stage: "waiting", name: "Ana", question: null });
   }
   const typed = "so  when does it open on <b>weekends</b>??";

@@ -10,7 +10,7 @@ import { linesFor } from "./words";
 
 const MOST_IN_NAME = 20;
 export const MOST_IN_QUESTION = 1000;
-/** How often the room hears that someone's still typing. */
+/** How often the room hears that someone's still typing, or still there. */
 const SAY_SO = 5000;
 export const letters = (text: string) => Array.from(text).length;
 
@@ -40,6 +40,7 @@ export function useTurn(room: Room | undefined) {
   const lower = useMutation(api.line.lower);
   const type = useMutation(api.floor.type);
   const stillTyping = useMutation(api.floor.stillTyping);
+  const stillHere = useMutation(api.floor.stillHere);
   const finish = useMutation(api.floor.finish);
   const skip = useMutation(api.floor.skip);
   const ask = useMutation(api.words.ask);
@@ -78,6 +79,15 @@ export function useTurn(room: Room | undefined) {
   useEffect(() => {
     if (sent) keep("draft", null);
   }, [sent]);
+
+  // With the typing box open, so the line only moves on early if they've really gone.
+  const boxOpen = hand?.state === "opening" && hand.using === "typed";
+  useEffect(() => {
+    if (!boxOpen) return;
+    // One that's lost doesn't matter, because the next one says it again.
+    const timer = setInterval(() => stillHere({ code, browser }).catch(() => {}), SAY_SO);
+    return () => clearInterval(timer);
+  }, [boxOpen, code, browser, stillHere]);
 
   if (!room || !view || hand === undefined || said === undefined || tapped === undefined || !line) {
     return null;

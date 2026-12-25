@@ -51,6 +51,15 @@ test("the mic has 20 seconds to open", async () => {
   expect(await room.state("Ana")).toBe("missed");
 });
 
+/** Moves the clock with their phone open on the typing screen, saying so every 5 seconds. */
+async function stayUntil(t: Backend, room: Awaited<ReturnType<typeof makeRoom>>, who: string, moment: number) {
+  while (Date.now() + 5 * SECOND < moment) {
+    await wait(t, 5 * SECOND);
+    await room.stillHere(who);
+  }
+  await until(t, moment);
+}
+
 test("typing has 60 seconds after a 20 second start, even after the mic failed, and tapping again adds none", async () => {
   const t = startBackend();
   const room = await makeRoom(t, "real");
@@ -59,11 +68,11 @@ test("typing has 60 seconds after a 20 second start, even after the mic failed, 
   await wait(t, 19 * SECOND);
   await room.type("Ana");
   const started = Date.now();
-  await wait(t, 50 * SECOND);
+  await stayUntil(t, room, "Ana", started + 50 * SECOND);
   await room.type("Ana");
   expect(await refusal(room.talk("Ana"))).toEqual({ code: "wrong_moment" });
   expect(await refusal(room.listening("Ana"))).toEqual({ code: "wrong_moment" });
-  await until(t, started + 80 * SECOND - 1);
+  await stayUntil(t, room, "Ana", started + 80 * SECOND - 1);
   expect(await room.mine("Ana")).toMatchObject({ state: "opening", using: "typed" });
   await until(t, started + 80 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
@@ -79,7 +88,7 @@ test("the minute starts at the first letter", async () => {
   await room.stillTyping("Ana");
   const started = Date.now();
   expect((await room.stage()).endsAt).toBe(started + 60 * SECOND);
-  await until(t, started + 60 * SECOND - 1);
+  await stayUntil(t, room, "Ana", started + 60 * SECOND - 1);
   expect(await room.state("Ana")).toBe("opening");
   await until(t, started + 60 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
@@ -97,14 +106,14 @@ test("a turn waits for someone still typing, up to 3 minutes in all", async () =
   const started = Date.now();
   expect(await room.stage()).toMatchObject({ typing: "something", endsAt: started + 60 * SECOND });
   for (let at = 50; at < 180; at += 20) {
-    await until(t, started + at * SECOND);
+    await stayUntil(t, room, "Ana", started + at * SECOND);
     await room.stillTyping("Ana");
     const { endsAt } = await room.stage();
     expect(endsAt! - Date.now()).toBe(Math.min(35 * SECOND, started + 180 * SECOND - Date.now()));
   }
   await room.stillTyping("Ana", false);
   expect((await room.stage()).typing).toBe("nothing yet");
-  await until(t, started + 180 * SECOND - 1);
+  await stayUntil(t, room, "Ana", started + 180 * SECOND - 1);
   expect(await room.state("Ana")).toBe("opening");
   await until(t, started + 180 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
@@ -116,12 +125,47 @@ test("a typing turn ends 35 seconds after the last letter", async () => {
   const room = await makeRoom(t, "real");
   await room.raise("Ana");
   await room.type("Ana");
-  await wait(t, 75 * SECOND);
+  await stayUntil(t, room, "Ana", Date.now() + 75 * SECOND);
   await room.stillTyping("Ana");
   const last = Date.now();
-  await until(t, last + 35 * SECOND - 1);
+  await stayUntil(t, room, "Ana", last + 35 * SECOND - 1);
   expect(await room.state("Ana")).toBe("opening");
   await until(t, last + 35 * SECOND);
+  expect(await room.state("Ana")).toBe("missed");
+});
+
+test("someone who leaves while typing gives the line up 30 seconds later", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.raise("Ben");
+  await room.type("Ana");
+  await wait(t, 10 * SECOND);
+  await room.stillTyping("Ana");
+  await room.stillHere("Ana");
+  const left = Date.now();
+  await until(t, left + 30 * SECOND - 1);
+  expect(await room.state("Ana")).toBe("opening");
+  await until(t, left + 30 * SECOND);
+  expect(await room.state("Ana")).toBe("missed");
+  expect(await room.state("Ben")).toBe("up");
+  expect(await refusal(room.stillHere("Ana"))).toEqual({ code: "not_your_turn" });
+});
+
+test("a phone that's offline for a moment keeps its turn", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.type("Ana");
+  const started = Date.now();
+  await wait(t, 28 * SECOND);
+  await room.stillHere("Ana");
+  await wait(t, 28 * SECOND);
+  expect(await room.state("Ana")).toBe("opening");
+  await room.stillHere("Ana");
+  await stayUntil(t, room, "Ana", started + 80 * SECOND - 1);
+  expect(await room.state("Ana")).toBe("opening");
+  await until(t, started + 80 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
 });
 

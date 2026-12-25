@@ -66,6 +66,7 @@ async function emptyRoom(ctx: MutationCtx, room: Id<"rooms">, most: number) {
     db.query("live").withIndex("by_room", (q) => q.eq("room", room)),
     db.query("hands").withIndex("by_room_and_browser", (q) => q.eq("room", room)),
     db.query("questions").withIndex("by_room", (q) => q.eq("room", room)),
+    db.query("heard").withIndex("by_room", (q) => q.eq("room", room)),
     db.query("taps").withIndex("by_room", (q) => q.eq("room", room)),
   ];
   let gone = 0;

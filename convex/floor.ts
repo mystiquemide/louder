@@ -24,6 +24,8 @@ const TO_TYPE = 60;
 // Each time they type they get at least 30 more. The phone only says so every 5.
 const STILL_TYPING = 35;
 const MOST_TYPING = 180;
+// Their phone says it's here every 5. This long without a word and they've left, or it's offline for good.
+const GONE = 30;
 const TO_TALK = 30;
 const TO_NUDGE = 15;
 const LAST_WORDS = 4;
@@ -103,7 +105,20 @@ export const type = mutation({
     if (hand.using === "typed") return null;
     await ctx.db.patch("hands", hand._id, { state: "opening", using: "typed" });
     const typing = { since: Date.now() + TO_START * 1000, begun };
-    await next(ctx, live, { typing }, TO_START + TO_TYPE, "too slow");
+    const step = await next(ctx, live, { typing }, TO_START + TO_TYPE);
+    await hear(ctx, live.room);
+    await runLater(ctx, live.room, step, GONE, "too slow");
+    return null;
+  },
+});
+
+/** Their phone is still on the typing screen, whether or not they've typed anything. */
+export const stillHere = mutation({
+  args: me,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { hand, live } = await myTurn(ctx, args, "opening");
+    if (hand.using === "typed") await hear(ctx, live.room);
     return null;
   },
 });
@@ -118,7 +133,6 @@ export const stillTyping = mutation({
     const now = Date.now();
     const first = now < live.typing.since;
     const since = first ? now : live.typing.since;
-    if (first) await runLater(ctx, live.room, live.step, TO_TYPE, "too slow");
     const more = first ? now + TO_TYPE * 1000 : Math.max(live.endsAt!, now + STILL_TYPING * 1000);
     const endsAt = Math.min(more, since + MOST_TYPING * 1000);
     await ctx.db.patch("live", live._id, { typing: { since, begun }, endsAt });
@@ -214,10 +228,14 @@ export const onTime = internalMutation({
     if (live.step !== args.step) return null;
     switch (args.then) {
       case "too slow":
-        // They typed some more since this was set, so look again later.
-        if (live.typing && live.endsAt! > Date.now()) {
-          await runLater(ctx, room._id, live.step, (live.endsAt! - Date.now()) / 1000, "too slow");
-          break;
+        if (live.typing) {
+          // Still time left and still here, so look again when either could run out.
+          const heard = await heardFrom(ctx, room._id);
+          const until = Math.min(live.endsAt!, (heard?.at ?? 0) + GONE * 1000);
+          if (until > Date.now()) {
+            await runLater(ctx, room._id, live.step, (until - Date.now()) / 1000, "too slow");
+            break;
+          }
         }
         await moveOn(ctx, room, "missed");
         break;
@@ -296,6 +314,19 @@ export async function liveIn(ctx: QueryCtx, room: Id<"rooms">) {
     .withIndex("by_room", (q) => q.eq("room", room))
     .unique();
   return live ?? fail("no_room");
+}
+
+const heardFrom = (ctx: QueryCtx, room: Id<"rooms">) =>
+  ctx.db
+    .query("heard")
+    .withIndex("by_room", (q) => q.eq("room", room))
+    .unique();
+
+async function hear(ctx: MutationCtx, room: Id<"rooms">) {
+  const at = Date.now();
+  const heard = await heardFrom(ctx, room);
+  if (heard) await ctx.db.patch("heard", heard._id, { at });
+  else await ctx.db.insert("heard", { room, at });
 }
 
 async function stopTalking(ctx: MutationCtx, live: Doc<"live">) {

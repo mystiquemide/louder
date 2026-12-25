@@ -76,6 +76,7 @@ test("every change to an ended room still says no_room", async () => {
     () => t.mutation(api.floor.talk, me),
     () => t.mutation(api.floor.type, { ...me, begun: false }),
     () => t.mutation(api.floor.stillTyping, { ...me, begun: true }),
+    () => t.mutation(api.floor.stillHere, me),
     () => t.mutation(api.floor.listening, me),
     () => t.mutation(api.floor.finish, me),
     () => t.mutation(api.floor.lastWordsSaved, me),

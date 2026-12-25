@@ -101,6 +101,9 @@ export default defineSchema({
     step: v.number(),
   }).index("by_room", ["room"]),
 
+  // When we last heard from whoever's typing. Apart from live, so hearing it wakes no screens.
+  heard: defineTable({ room: v.id("rooms"), at: v.number() }).index("by_room", ["room"]),
+
   questions: defineTable({
     room: v.id("rooms"),
     browser: v.string(),

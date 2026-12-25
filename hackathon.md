@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T10:54:44Z
+- **Last updated:** 2026-12-25T10:57:34Z
 
 ## Partner evidence
 
@@ -29,7 +29,7 @@ Set up a blank React and Convex app that shows a live value. Every push runs the
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
-A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock. Two people tapped at the same moment 20 times, with one winner every time.
+A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock.
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
 Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/floor.test.ts`, `tests/live/two-taps.ts`.
 
@@ -90,7 +90,7 @@ Text size grows the phone page and the whole app too. When time runs out or the 
 Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
 
 ### 2026-12-25 - 660c0af
-The front page only promises what works today, so the lines about raising your voice are off until talking is built. That was the last of the 33 problems.
+The front page only promises what works today, so the lines about raising your voice are off until talking is built.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
@@ -126,13 +126,11 @@ A shy tester was put off by the name box. It now says the name is optional and t
 Proof: `src/words.ts`, `src/parts/Fields.tsx`, `src/parts/moment.tsx`.
 
 ### 2026-12-25 - fc58653
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped. Reduced motion and screen readers work too.
-What didn't work: on small screens the kept line sat out of view, so the list now scrolls to it.
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 36c605b
-One person could have filled all 200 places in line by changing their browser's id. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works. Tested on the development deployment with 70 hands at once.
-What it doesn't stop: someone patient can still fill a line slowly.
+One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works. Tested with 70 hands at once.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
@@ -144,13 +142,17 @@ The "See how it works" words were on `/app` twice, once to look at and once for 
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
-Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. One real failure on the development deployment got through to Sentry.
+Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. One real failure got through on the development deployment.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
 The question finder and the color names need no Convex, so they moved to `shared/`. Nothing works differently.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
-### 2026-12-25 - Never leave a photo blank
+### 2026-12-25 - 90ec259
 Older browsers can't open the kind of photo the front page used, and one that failed was never tried again. Now each has a spare, gets more tries, and shows a plain block until one loads.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
+
+### 2026-12-25 - Move on when someone leaves while typing
+Someone who tapped "Type it" and left held the line up for 80 seconds. Now their page says it's still there every 5 seconds, and the line moves on after 30 without a word. Slow typists and reloads keep their turn, tested in real browsers.
+Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.

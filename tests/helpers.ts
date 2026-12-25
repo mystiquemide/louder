@@ -86,6 +86,7 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
       tap(() => t.mutation(api.floor.type, { ...as(who), begun })),
     stillTyping: (who: string, begun = true) =>
       tap(() => t.mutation(api.floor.stillTyping, { ...as(who), begun })),
+    stillHere: (who: string) => t.mutation(api.floor.stillHere, as(who)),
     listening: (who: string) => tap(() => t.mutation(api.floor.listening, as(who))),
     finish: (who: string) => tap(() => t.mutation(api.floor.finish, as(who))),
     lastWordsSaved: (who: string) => tap(() => t.mutation(api.floor.lastWordsSaved, as(who))),
