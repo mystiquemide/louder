@@ -1,4 +1,5 @@
 // Sends the mic's sound to AssemblyAI, which answers with words while they're being said.
+import { whenAway } from "./away";
 import pcm from "./pcm.js?url&no-inline";
 
 const ADDRESS = "wss://streaming.assemblyai.com/v3/ws";
@@ -44,6 +45,7 @@ export async function listen({
   onWords,
   onMessage,
   onEnd,
+  onLeave,
 }: {
   getPass: () => Promise<string>;
   /** How the speakers' names are spelled. */
@@ -54,6 +56,8 @@ export async function listen({
   onMessage?: (message: Message) => void;
   /** It stopped by itself, like when the connection drops. */
   onEnd?: () => void;
+  /** They went to another app, so it stopped. */
+  onLeave?: () => void;
 }) {
   const sound = new AudioContext(OWN_RATE ? {} : { sampleRate: RATE });
   void sound.resume();
@@ -61,12 +65,14 @@ export async function listen({
   let socket: WebSocket | undefined;
   let awake: WakeLockSentinel | undefined;
   let stopping: Promise<void> | undefined;
+  let stopLooking: (() => void) | undefined;
 
   /** Closes the mic at once, then waits a moment for the last words. */
   const stop = () => (stopping ??= close());
   async function close() {
     window.removeEventListener("pagehide", stop);
     signal?.removeEventListener("abort", stop);
+    stopLooking?.();
     mic?.getTracks().forEach((track) => track.stop());
     void awake?.release();
     if (socket?.readyState === WebSocket.OPEN) {
@@ -142,6 +148,11 @@ export async function listen({
     sound.createMediaStreamSource(mic).connect(pieces);
     await Promise.race([flowing, new Promise<void>((over) => signal?.addEventListener("abort", () => over()))]);
     stopped();
+    // Only from here, because the browser asking for the mic can hide the page.
+    stopLooking = whenAway(() => {
+      void stop();
+      onLeave?.();
+    });
 
     return {
       stop,

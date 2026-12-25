@@ -29,8 +29,8 @@ type Open = typeof listen;
 
 /** Stands in for the mic and AssemblyAI, and plays a saved answer back at the speed it came. */
 function playing(messages: Saved["messages"] = []) {
-  const calls = { stopped: 0, end: () => {}, names: [] as string[] | undefined };
-  const open: Open = async ({ getPass, onWords, onEnd, signal, names }) => {
+  const calls = { stopped: 0, end: () => {}, leave: () => {}, names: [] as string[] | undefined };
+  const open: Open = async ({ getPass, onWords, onEnd, onLeave, signal, names }) => {
     calls.names = names;
     await getPass();
     const put = putTogether();
@@ -47,6 +47,7 @@ function playing(messages: Saved["messages"] = []) {
     };
     signal?.addEventListener("abort", stop);
     calls.end = () => onEnd?.();
+    calls.leave = () => onLeave?.();
     return { stop, loudness: [], startedAt: () => 0, settings: {} };
   };
   return { open, calls };
@@ -358,4 +359,24 @@ test("the speakers' names go along as hints", async () => {
   void mic.start([], ["Siobhan Reyes"]);
   await wait(t, 500);
   expect(calls.names).toEqual(["Siobhan Reyes"]);
+});
+
+test("leaving for another app turns the mic off, and coming back carries on from the same words", async () => {
+  const { open, calls } = playing(voice("2-clean-b"));
+  const { t, room, mic, now, start, finish } = await phone(open);
+  await start();
+  await wait(t, 6 * SECOND);
+  const { endsAt } = await room.stage();
+  const said = mic.now().words;
+  calls.leave();
+  expect(mic.now()).toMatchObject({ is: "off", trouble: "left", words: said });
+  expect(calls.stopped).toBe(1);
+  await wait(t, 2 * SECOND);
+  expect((await room.stage()).words.map((one) => one.text)).toEqual(said);
+  now.open = playing(voice("1-clean-b")).open;
+  await start(said);
+  expect((await room.stage()).endsAt).toBe(endsAt);
+  await wait(t, 8 * SECOND);
+  await finish();
+  expect((await room.stage()).question).toContain("Can my son bring his own lunch on field day?");
 });

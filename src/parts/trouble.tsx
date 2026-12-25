@@ -129,6 +129,17 @@ export function troubleMoment(turn: Turn, where: Where): Moment {
         ),
       };
     }
+    case "left":
+      return {
+        clock,
+        says: noMic.blocked,
+        buttons: (
+          <>
+            {again(true)}
+            {type(false, buttons.typeInstead)}
+          </>
+        ),
+      };
     case "offline":
       return {
         clock,

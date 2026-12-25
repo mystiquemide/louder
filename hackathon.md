@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T13:20:39Z
+- **Last updated:** 2026-12-25T13:24:53Z
 
 ## Partner evidence
 
@@ -231,6 +231,10 @@ Proof: `src/parts/trouble.tsx`.
 The README and the judges' guide now lead with talking.
 Proof: `README.md`, `JUDGES.md`.
 
-### 2026-12-25 - Keep one person from using up everyone's mic time
+### 2026-12-25 - aa2a8ea
 A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days, so the free Firecrawl credits last.
 Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
+
+### 2026-12-25 - Turn the mic off when someone leaves the app
+Two seconds in another app and the mic closes. The words are still there on the way back.
+Proof: `src/lib/away.ts`, `tests/away.test.ts`.

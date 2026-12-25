@@ -19,7 +19,8 @@ export type Trouble =
   | "two_goes"
   | "done_today"
   | "no_answer"
-  | "offline";
+  | "offline"
+  | "left";
 
 export type MicNow = {
   is: "off" | "opening" | "on" | "closing";
@@ -100,6 +101,9 @@ export function makeMic(room: Room, tell: (trouble: Trouble) => void = () => {})
         onEnd: () => {
           if (over() || now.is === "closing") return;
           fail(navigator.onLine ? "no_answer" : "offline");
+        },
+        onLeave: () => {
+          if (!over() && now.is !== "closing") fail("left");
         },
       });
       if (over()) return;

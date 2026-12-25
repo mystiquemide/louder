@@ -30,9 +30,9 @@ export function reportCrash(thrown: unknown) {
   void send(kindOf(thrown), thrown instanceof Error ? thrown.stack : undefined);
 }
 
-/** Which mic problem it was, and nothing about who or what. Being offline is nobody's bug. */
+/** Which mic problem it was, and nothing about who or what. Being offline or in another app is nobody's bug. */
 export function reportMic(trouble: Trouble) {
-  if (trouble !== "offline") void send(micKind(trouble));
+  if (trouble !== "offline" && trouble !== "left") void send(micKind(trouble));
 }
 export const micKind = (trouble: Trouble) => `Mic: ${trouble.replaceAll("_", " ")}`;
 

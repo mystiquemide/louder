@@ -1,4 +1,5 @@
 // Checking the mic before a turn. The sound never leaves this device: no pass, nothing sent, nothing kept.
+import { whenAway } from "./away";
 import { REST, tall } from "./loudness";
 import { troubleIn, type Trouble } from "./talk";
 
@@ -91,8 +92,10 @@ async function openMic({ signal, onEnd }: { signal: AbortSignal; onEnd: () => vo
   const sound = new AudioContext();
   void sound.resume();
   let mic: MediaStream | undefined;
+  let stopLooking: (() => void) | undefined;
   const off = () => {
     window.removeEventListener("pagehide", off);
+    stopLooking?.();
     mic?.getTracks().forEach((track) => track.stop());
     if (sound.state !== "closed") void sound.close();
   };
@@ -104,6 +107,7 @@ async function openMic({ signal, onEnd }: { signal: AbortSignal; onEnd: () => vo
     });
     if (signal.aborted) throw new DOMException("Stopped", "AbortError");
     mic.getAudioTracks()[0].addEventListener("ended", onEnd);
+    stopLooking = whenAway(onEnd);
     const meter = sound.createAnalyser();
     sound.createMediaStreamSource(mic).connect(meter);
     const samples = new Float32Array(meter.fftSize);
