@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:09:11Z
+- **Last updated:** 2026-12-25T12:12:40Z
 
 ## Partner evidence
 
@@ -191,7 +191,12 @@ Tap, talk, and the room reads along. A calm card shows the time left, your words
 
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
-### 2026-12-25 - Ask if there's a question in there
+### 2026-12-25 - daec620
 Halfway through with no question yet, the big screen and the phone both ask if there's one in there.
 
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
+
+### 2026-12-25 - Let people pick a line when there's no question
+A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI, so they cost nothing.
+
+Proof: `tests/talk.test.ts`, `tests/voice`.

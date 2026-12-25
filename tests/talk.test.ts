@@ -193,3 +193,39 @@ test("the nudge comes at 15 seconds with no question, and goes once there's one"
   await wait(other.t, 8 * SECOND);
   expect((await other.room.stage()).nudge).toBe(false);
 });
+
+test("with no question they get 10 seconds to tap one of their own lines", async () => {
+  const { room, start, finish, t } = await phone(playing(noQuestion()).open);
+  await start();
+  await wait(t, 12 * SECOND);
+  await finish();
+  expect(await room.state("Ana")).toBe("picking");
+  const { endsAt } = await room.stage();
+  expect(endsAt! - Date.now()).toBeGreaterThan(9 * SECOND);
+  expect((await room.mine("Ana"))?.using).toBe("spoken");
+  const lines = (await room.mySentences("Ana"))!.sentences;
+  expect(lines.length).toBeGreaterThan(1);
+  await room.choose("Ana", 1);
+  expect(await room.stage()).toMatchObject({ stage: "question", question: lines[1] });
+});
+
+test("someone who doesn't pick lets the next person go", async () => {
+  const { room, start, finish, t } = await phone(playing(noQuestion()).open);
+  await room.raise("Ben");
+  await start();
+  await wait(t, 12 * SECOND);
+  await finish();
+  await until(t, (await room.stage()).endsAt! + SECOND);
+  expect(await room.state("Ben")).toBe("up");
+});
+
+test("tapping another line swaps the question that was kept", async () => {
+  const { room, start, finish, t } = await phone(playing(voice("4-clean-c")).open);
+  await start();
+  await wait(t, 15 * SECOND);
+  await finish();
+  expect((await room.stage()).question).toBe("What time are they allowed to start?");
+  const { sentences } = (await room.mySentences("Ana"))!;
+  await room.choose("Ana", 0);
+  expect((await room.stage()).question).toBe(sentences[0]);
+});

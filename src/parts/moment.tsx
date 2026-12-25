@@ -181,7 +181,7 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         body: <Picks turn={turn} />,
         buttons: (
           <>
-            {button("ask-again", buttons.askAgain, turn.askAgain, { main: true })}
+            {button("ask-again", buttons.askAgain, turn.askAgain, { main: true, icon: CAN_TALK ? "mic" : undefined })}
             {button("skip", buttons.skip, turn.skip)}
           </>
         ),
