@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:48:14Z
+- **Last updated:** 2026-12-25T12:53:15Z
 
 ## Partner evidence
 
@@ -187,11 +187,11 @@ Now set to English. Of six more questions, four came out right, one is unclear a
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
-Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
+Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. In noise AssemblyAI hears a stray "Oh", so a lone word waits for a second one.
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - daec620
-Halfway through with no question yet, the big screen and the phone both ask if there's one in there.
+Halfway through with no question yet, both screens ask if there's one in there.
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - b9af0b1
@@ -211,7 +211,7 @@ You can now ask out loud. The front page says plainly that AssemblyAI may use th
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - dbbe39f
-Trying it on a real phone, a turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it only says "Thanks".
+A turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it says "Thanks".
 Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
 
 ### 2026-12-25 - 73191ee
@@ -219,6 +219,10 @@ A blocked mic now comes with the steps for your browser. It guesses which one, a
 What didn't work: on an iPhone every browser claims to be Safari, so anything unsure gets general steps.
 Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
 
-### 2026-12-25 - Let people check their mic before their turn
+### 2026-12-25 - d209a5b
 Waiting in line? Say anything and see the bars move. The sound stays on your device, and the mic goes off by itself after 30 seconds or when your turn comes.
 Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
+
+### 2026-12-25 - Keep the time the mic comes back on one line
+Checked the last four mic messages on a phone and a computer.
+Proof: `src/parts/trouble.tsx`.

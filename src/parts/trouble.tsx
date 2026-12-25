@@ -144,5 +144,6 @@ export function troubleMoment(turn: Turn, where: Where): Moment {
 function clockTime(at: number) {
   const time = new Date(at);
   const minute = time.getMinutes() === 0 ? undefined : "2-digit";
-  return time.toLocaleTimeString("en-US", { hour: "numeric", minute });
+  // The space never breaks, so PM stays beside its number.
+  return time.toLocaleTimeString("en-US", { hour: "numeric", minute }).replace(/\s/, "\u00a0");
 }
