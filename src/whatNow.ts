@@ -15,6 +15,9 @@ export type Now =
   | "sent"
   | "picking"
   | "sees"
+  | "editing"
+  | "off"
+  | "down"
   | "along"
   | "question"
   | "counted"
@@ -30,6 +33,8 @@ export function whatNow({
   named,
   naming,
   putAway,
+  editing,
+  after,
 }: {
   hand: Hand;
   view: Pick<View, "stage">;
@@ -43,6 +48,10 @@ export function whatNow({
   naming: boolean;
   /** They've dealt with what this step had to show, or chose to read along. */
   putAway: boolean;
+  /** They're fixing the words of their question while it's up. */
+  editing: boolean;
+  /** Their question went away while they were fixing it, or they took it down. */
+  after: "off" | "down" | null;
 }): Now {
   switch (hand?.state) {
     case "up":
@@ -55,6 +64,8 @@ export function whatNow({
       return "picking";
   }
   const waiting = hand?.state === "waiting";
+  if (mine && editing && view.stage === "question") return "editing";
+  if (after && !waiting && !naming) return after;
   if (mine && !waiting && !putAway && !naming) {
     return view.stage === "cleared" ? "cleared" : "sees";
   }

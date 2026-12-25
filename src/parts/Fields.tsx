@@ -119,7 +119,7 @@ export function Picks({ turn }: { turn: Turn }) {
           type="button"
           data-button={`line-${i}`}
           aria-pressed={i === up}
-          disabled={turn.busy}
+          disabled={turn.busy || turn.now === "sent"}
           onClick={() => turn.choose(i)}
         >
           {sentence}

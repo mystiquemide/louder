@@ -1,8 +1,8 @@
 // The words as people talk, typed questions, picking a sentence, and Same question.
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type QueryCtx } from "./_generated/server";
-import { liveIn, myTurn, sentencesIn, showQuestion, showTyped } from "./floor";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { liveIn, moveOn, myTurn, sentencesIn, showQuestion, showTyped } from "./floor";
 import { fail } from "./limits";
 import { findHand } from "./line";
 import { findQuestion, splitSentences, trimStart } from "./question";
@@ -56,8 +56,7 @@ export const ask = mutation({
   handler: async (ctx, { question, ...me }) => {
     const { hand, live } = await myTurn(ctx, me, "opening");
     if (hand.using !== "typed") fail("wrong_moment");
-    if (!question.trim()) fail("empty");
-    if (Array.from(question).length > LETTERS_TYPED) fail("too_long");
+    checkTyped(question);
     if (splitSentences(question).length > 1) {
       await showTyped(ctx, live, hand, question);
       return null;
@@ -71,7 +70,41 @@ export const ask = mutation({
   },
 });
 
-/** Every sentence you said, while your question is up or while you pick one. The question is null until you do. */
+function checkTyped(question: string) {
+  if (!question.trim()) fail("empty");
+  if (Array.from(question).length > LETTERS_TYPED) fail("too_long");
+}
+
+/** Your own question that's up, in better words. Until this lands the room keeps the old ones. */
+export const edit = mutation({
+  args: { ...me, question: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, browser, question }) => {
+    checkTyped(question);
+    const { live, asked } = await myQuestionUp(ctx, await findRoom(ctx, code), browser);
+    const split = splitSentences(question);
+    if (split.length === 1) await swap(ctx, live, asked, question, [question]);
+    else await swap(ctx, live, asked, findQuestion(question) ?? trimStart(split.at(-1)!), split);
+    return null;
+  },
+});
+
+/** Takes your own question off the screen, and the next person is up. */
+export const takeDown = mutation({
+  args: me,
+  returns: v.null(),
+  handler: async (ctx, { code, browser }) => {
+    const room = await findRoom(ctx, code);
+    await myQuestionUp(ctx, room, browser);
+    await moveOn(ctx, room, "missed");
+    return null;
+  },
+});
+
+/**
+ * Every sentence you said: right after sending what you typed, while you pick
+ * one, and while your question is up. The question is null until it's up.
+ */
 export const mySentences = query({
   args: me,
   returns: v.union(
@@ -81,14 +114,15 @@ export const mySentences = query({
   handler: async (ctx, { code, browser }) => {
     const room = await roomByCode(ctx, code);
     if (!room) return null;
-    const { live, asked, picking } = await questionUp(ctx, room);
-    if (picking?.browser === browser) return { sentences: sentencesIn(live), question: null };
+    const { live, asked, picking, sent } = await questionUp(ctx, room);
+    const choosing = picking ?? sent;
+    if (choosing?.browser === browser) return { sentences: sentencesIn(live), question: null };
     if (asked?.browser !== browser) return null;
     return { sentences: asked.sentences, question: asked.question };
   },
 });
 
-/** Puts up one of your own sentences, counted from 0, or swaps the question for it. After a swap the count starts over, because people tapped for the old one. */
+/** Puts up one of your own sentences, counted from 0, or swaps the question for it. */
 export const choose = mutation({
   args: { ...me, sentence: v.number() },
   returns: v.null(),
@@ -108,15 +142,27 @@ export const choose = mutation({
       return null;
     }
     if (!asked) fail("wrong_moment");
-    if (question === asked.question) return null;
-    for (const tap of await tapsOn(ctx, asked._id).collect()) {
-      await ctx.db.delete("taps", tap._id);
-    }
-    await ctx.db.patch("questions", asked._id, { question, shared: 0 });
-    await ctx.db.patch("live", live._id, { question });
+    await swap(ctx, live, asked, question, sentences);
     return null;
   },
 });
+
+/** Other words for the question that's up. Its count starts over, because people tapped for the old ones. */
+async function swap(
+  ctx: MutationCtx,
+  live: Doc<"live">,
+  asked: Doc<"questions">,
+  question: string,
+  sentences: string[],
+) {
+  await ctx.db.patch("questions", asked._id, { sentences });
+  if (question === asked.question) return;
+  for (const tap of await tapsOn(ctx, asked._id).collect()) {
+    await ctx.db.delete("taps", tap._id);
+  }
+  await ctx.db.patch("questions", asked._id, { question, shared: 0 });
+  await ctx.db.patch("live", live._id, { question });
+}
 
 /**
  * Counts this browser as having the same question, once. `step` is the one on
@@ -166,5 +212,13 @@ async function questionUp(ctx: QueryCtx, room: Doc<"rooms">) {
   const asked = live.asked && (await ctx.db.get("questions", live.asked));
   const hand = room.floor && (await ctx.db.get("hands", room.floor));
   const picking = hand?.state === "picking" ? hand : null;
-  return { live, asked, picking };
+  const sent = hand?.state === "talking" && hand.using === "typed" ? hand : null;
+  return { live, asked, picking, sent };
+}
+
+async function myQuestionUp(ctx: QueryCtx, room: Doc<"rooms">, browser: string) {
+  const { live, asked } = await questionUp(ctx, room);
+  if (!asked || live.cleared) fail("wrong_moment");
+  if (asked.browser !== browser) fail("not_your_question");
+  return { live, asked };
 }

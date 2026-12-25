@@ -94,6 +94,9 @@ export async function makeRoom(t: Backend, kind: "sample" | "real") {
       tap(() => t.mutation(api.words.save, { ...as(who), words: toWords(said), save })),
     ask: (who: string, question: string) =>
       tap(() => t.mutation(api.words.ask, { ...as(who), question })),
+    edit: (who: string, question: string) =>
+      tap(() => t.mutation(api.words.edit, { ...as(who), question })),
+    takeDown: (who: string) => tap(() => t.mutation(api.words.takeDown, as(who))),
     choose: (who: string, sentence: number) =>
       tap(() => t.mutation(api.words.choose, { ...as(who), sentence })),
     same: (who: string, leaveLine = false) =>

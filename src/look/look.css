@@ -184,6 +184,21 @@ textarea {
   padding: 0 1.875rem;
   font-size: 1.1875rem;
 }
+/* Two smaller things to do, side by side */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.pair .btn {
+  padding: 0 0.5rem;
+}
+.page-buttons .pair {
+  display: contents;
+}
+.page-buttons .pair .btn {
+  padding: 0 1.375rem;
+}
 /* One of a few, side by side */
 .sizes {
   display: flex;

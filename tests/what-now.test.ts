@@ -13,6 +13,8 @@ const quiet: Facts = {
   named: false,
   naming: false,
   putAway: false,
+  editing: false,
+  after: null,
 };
 const hand = (state: string, more: object = {}) =>
   ({ name: "Ana", state, using: null, place: null, ...more }) as Hand;
@@ -40,6 +42,17 @@ test("follows a turn from the line to the question", () => {
   expect(now({ ...done, putAway: true })).toBe("along");
   expect(now({ ...done, view: { stage: "cleared" } })).toBe("cleared");
   expect(now({ ...done, hand: hand("waiting", { place: 1 }) })).toBe("next");
+});
+
+test("fixing a question lasts as long as it's up, and what comes after says so", () => {
+  const up = { view: asking, mine: true, hand: hand("done"), named: true };
+  expect(now({ ...up, editing: true })).toBe("editing");
+  expect(now({ ...up, editing: true, putAway: true })).toBe("editing");
+  expect(now({ ...up, editing: true, view: { stage: "cleared" } })).toBe("cleared");
+  expect(now({ view: asking, hand: hand("done"), after: "off" })).toBe("off");
+  expect(now({ hand: hand("done"), after: "down" })).toBe("down");
+  expect(now({ hand: hand("waiting", { place: 1 }), after: "down" })).toBe("next");
+  expect(now({ hand: hand("done"), after: "down", naming: true })).toBe("name");
 });
 
 test("offers Same question to everyone except the person who asked", () => {

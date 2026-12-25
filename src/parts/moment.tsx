@@ -49,6 +49,12 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       icon: "hand",
     });
   const leave = button("leave-line", buttons.leaveTheLine, turn.leave);
+  const fix = turn.canFix && (
+    <div className="pair">
+      {button("edit", buttons.edit, turn.edit)}
+      {button("take-down", buttons.takeDown, turn.takeDown)}
+    </div>
+  );
   const spot =
     where === "phone" ? (
       <div className="place" aria-hidden="true">
@@ -74,9 +80,9 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         }),
       };
     case "line":
-      return { says: phone.inLine(place), tone: "blue", body: spot, buttons: leave };
+      return { says: phone.inLine(place), tone: "blue", body: spot, buttons: <>{leave}{fix}</> };
     case "next":
-      return { says: phone.next, tone: "pink", body: spot, buttons: leave };
+      return { says: phone.next, tone: "pink", body: spot, buttons: <>{leave}{fix}</> };
     case "up":
       return {
         says: { title: phone.up, line: phone.tapToStart },
@@ -102,7 +108,31 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         buttons: button("done", buttons.imDone, turn.finish, { main: true }),
       };
     case "sent":
-      return { says: { title: phone.roomSees }, head: phone.onScreen };
+      return { says: { title: phone.roomSees }, head: phone.onScreen, body: <Picks turn={turn} /> };
+    case "editing":
+      return {
+        says: phone.editing,
+        body: <QuestionField turn={turn} />,
+        buttons: (
+          <>
+            {button("put-up", buttons.putItUp, turn.putUp, { main: true, off: !turn.canPutUp })}
+            {button("keep-old", buttons.keepOld, turn.keepOld)}
+          </>
+        ),
+      };
+    case "off":
+    case "down":
+      return {
+        says: turn.now === "off" ? phone.off : phone.down,
+        buttons: panel ? (
+          typeIt()
+        ) : (
+          <>
+            {raise()}
+            {view.stage !== "empty" && button("read-along", buttons.readAlong, turn.putAway)}
+          </>
+        ),
+      };
     case "picking":
       return {
         says: phone.noQuestion,
@@ -124,11 +154,15 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         head: phone.onScreen,
         body: <Picks turn={turn} />,
         buttons: panel ? (
-          button("ask-another", buttons.askAnother, turn.raiseAndType, { main: true })
+          <>
+            {button("ask-another", buttons.askAnother, turn.raiseAndType, { main: true })}
+            {fix}
+          </>
         ) : (
           <>
             {button("looks-good", buttons.looksGood, turn.putAway, { main: true })}
             {button("ask-another", buttons.askAnother, turn.raise)}
+            {fix}
           </>
         ),
       };
@@ -146,7 +180,12 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
             size={size}
           />
         ),
-        buttons: raise(),
+        buttons: (
+          <>
+            {raise()}
+            {fix}
+          </>
+        ),
       };
     case "question":
       return {

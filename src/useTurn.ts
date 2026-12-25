@@ -44,6 +44,8 @@ export function useTurn(room: Room | undefined) {
   const skip = useMutation(api.floor.skip);
   const ask = useMutation(api.words.ask);
   const choose = useMutation(api.words.choose);
+  const edit = useMutation(api.words.edit);
+  const takeDown = useMutation(api.words.takeDown);
   const same = useMutation(api.words.same);
 
   const [name, setName] = useState(() => recall("name") ?? "");
@@ -51,6 +53,9 @@ export function useTurn(room: Room | undefined) {
   const [naming, setNaming] = useState(false);
   // The step whose screen they've put away. The next step brings screens back.
   const [putAway, setPutAway] = useState<string>();
+  // The step whose question they're fixing. If the room moves on first, their words are kept.
+  const [fixing, setFixing] = useState<string>();
+  const [down, setDown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<Refusal>();
   // Kept with its room, so a reload in the middle of typing loses nothing.
@@ -59,19 +64,21 @@ export function useTurn(room: Room | undefined) {
   const begun = text !== "";
   const told = useRef({ begun, at: 0 });
 
+  const thisStep = `${code}:${view?.step}`;
+  const editing = fixing === thisStep;
   // It's up, so the box starts empty next time.
   const mine = Boolean(said?.question);
-  if (mine && begun) setDraft("");
+  const sent = mine && !editing;
+  if (sent && begun) setDraft("");
   useEffect(() => {
-    if (mine) keep("draft", null);
-  }, [mine]);
+    if (sent) keep("draft", null);
+  }, [sent]);
 
   if (!room || !view || hand === undefined || said === undefined || tapped === undefined || !line) {
     return null;
   }
 
   const { step } = view;
-  const thisStep = `${code}:${step}`;
 
   /** Runs one tap. A no from the backend turns into its own screen, or into nothing at all. */
   async function tap(...steps: (() => Promise<unknown>)[]) {
@@ -88,19 +95,30 @@ export function useTurn(room: Room | undefined) {
     }
   }
 
+  function putAwayNow() {
+    setPutAway(thisStep);
+    setFixing(undefined);
+    setDown(false);
+  }
+
   function raiseHand() {
     keep("name", name.trim());
     setNamed(true);
     setNaming(false);
-    setPutAway(thisStep);
+    putAwayNow();
     return raise({ ...me, name });
+  }
+
+  function fill(oneLine: string) {
+    setDraft(code + oneLine);
+    keep("draft", oneLine ? code + oneLine : null);
   }
 
   function write(typed: string) {
     // One line, because that's how it goes up.
     const oneLine = typed.replace(/\s*\n\s*/g, " ");
-    setDraft(code + oneLine);
-    keep("draft", oneLine ? code + oneLine : null);
+    fill(oneLine);
+    if (editing) return;
     const begun = oneLine !== "";
     if (begun === told.current.begun && Date.now() - told.current.at < SAY_SO) return;
     told.current = { begun, at: Date.now() };
@@ -123,7 +141,11 @@ export function useTurn(room: Room | undefined) {
       named,
       naming,
       putAway: putAway === thisStep,
+      editing,
+      after: fixing && !editing ? "off" : down ? "down" : null,
     }),
+    /** Their question is on the screen, so they can fix it or take it down. */
+    canFix: mine && view.stage === "question",
     /** What's on the stage is theirs. */
     onStage: mine || hasFloor(hand),
     busy,
@@ -136,19 +158,25 @@ export function useTurn(room: Room | undefined) {
     write,
     putAway: () => {
       setRefused(undefined);
-      setPutAway(thisStep);
+      putAwayNow();
     },
     /** Raises a hand, asking who they are first if we've never been told. */
     raise: () => {
       if (named || naming) return void tap(raiseHand);
       setRefused(undefined);
+      setFixing(undefined);
+      setDown(false);
       setNaming(true);
     },
     joinLine: () => void tap(raiseHand),
     /** For the computer: straight to typing if nobody's ahead, or into the line. */
     raiseAndType: () =>
       void tap(
-        () => raise({ ...me, name }),
+        () => {
+          setFixing(undefined);
+          setDown(false);
+          return raise({ ...me, name });
+        },
         async () => {
           const now = await convex.query(api.line.mine, me);
           if (now?.state === "up") await type({ ...me, begun });
@@ -156,7 +184,23 @@ export function useTurn(room: Room | undefined) {
       ),
     leave: () => void tap(() => lower(me)),
     type: () => void tap(() => type({ ...me, begun })),
-    putUp: () => void tap(() => ask({ ...me, question: text })),
+    putUp: () =>
+      void tap(async () => {
+        if (!editing) return ask({ ...me, question: text });
+        await edit({ ...me, question: text });
+        setFixing(undefined);
+      }),
+    edit: () => {
+      fill(said?.sentences.join(" ") ?? "");
+      setFixing(thisStep);
+    },
+    keepOld: () => setFixing(undefined),
+    takeDown: () =>
+      void tap(async () => {
+        await takeDown(me);
+        setFixing(undefined);
+        setDown(true);
+      }),
     finish: () => void tap(() => finish(me)),
     skip: () => void tap(() => skip(me)),
     askAgain: () => void tap(() => skip(me), raiseHand),

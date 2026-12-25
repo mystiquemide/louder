@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:28:09Z
+- **Last updated:** 2026-12-25T06:34:16Z
 
 ## Partner evidence
 
@@ -148,3 +148,10 @@ What didn't work: the first version took half a spoken sentence, like "is it", f
 What isn't right yet: it still misses three, like "Tell me what happens if it rains."
 Commit: "Find the question in a ramble".
 Proof: `convex/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`, `src/parts/StartGuide.tsx`.
+
+### 2026-12-25 - c2a601c
+People can fix or take down their own question. "Edit" and "Take it down" show only to the person who asked, for as long as the question is up. Edit puts their words back in the box while the room keeps the old question, and the new one swaps in when they send it. The count starts over then, because people tapped for the old words. If the room moves on in the middle of a fix, the new words are kept for the next turn. Right after sending, the phone shows the words straight away.
+Tested in a real browser on two phone sizes, on Ask a question and beside the big screen: a typo fixed, a fix called off, a reload in the middle, a question taken down, and the host moving on while someone was fixing theirs. A second phone never saw the buttons, and the backend says no to anyone else.
+What didn't work: before this, the phone said "Here's what the room sees" over nothing for about 4 seconds.
+Commit: "Let people fix or take down their question".
+Proof: `convex/words.ts`, `src/useTurn.ts`, `src/parts/moment.tsx`, `tests/own.test.ts`.

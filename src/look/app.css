@@ -213,6 +213,9 @@
 .panel h2 + p {
   margin-top: 0.625rem;
 }
+.panel .btn:not(.main) {
+  background: var(--ice);
+}
 .panel.hot {
   background: var(--cobalt);
   color: var(--onmain);
