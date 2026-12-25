@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T07:53:08Z
+- **Last updated:** 2026-12-25T08:04:36Z
 
 ## Partner evidence
 
@@ -101,3 +101,7 @@ Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 ### 2026-12-25 - ebd2219
 Added the README, a guide for judges and pictures, and made this log shorter. The setup steps were followed on a fresh copy. It ran on its own local Convex, a typed ramble left only its question, and all 158 tests passed.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
+
+### 2026-12-25 - Say time's up after an old question comes down
+Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up and the words are saved. A new turn clears whatever happened to the last question. Tested in a real browser on `/r/CODE` and `/app/ask`, with the clock running out and with the host pressing Next and Clear.
+Proof: `src/useTurn.ts`.

@@ -70,6 +70,11 @@ export function useTurn(room: Room | undefined) {
   const mine = Boolean(said?.question);
   const sent = mine && !editing;
   if (sent && begun) setDraft("");
+  // A new turn has news of its own, so what happened to the last question is over.
+  if (hasFloor(hand) && (fixing || down)) {
+    setFixing(undefined);
+    setDown(false);
+  }
   useEffect(() => {
     if (sent) keep("draft", null);
   }, [sent]);
