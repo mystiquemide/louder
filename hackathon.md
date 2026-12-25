@@ -93,165 +93,165 @@ Proof: `src/textSize.ts`.
 The front page promises only what works.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
-### 2026-12-25 - ebd2219
+### 2026-12-25 - f637828
 Added the README, a guide for judges and pictures.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
-### 2026-12-25 - bb51c3e
+### 2026-12-25 - afb89f6
 Running out of time now says time's up.
 Proof: `src/useTurn.ts`.
 
-### 2026-12-25 - f15840c
+### 2026-12-25 - 8af43ca
 The question finder spots "what about" with no question mark.
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
-### 2026-12-25 - e4f2246
+### 2026-12-25 - e0b2fbb
 A cleared big screen now shows how to join.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
-### 2026-12-25 - 05dd8ce
+### 2026-12-25 - 381d0d1
 The side menu stays with your event.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
-### 2026-12-25 - 045e4ce
+### 2026-12-25 - 38d0404
 The typing minute now starts with the first letter.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
-### 2026-12-25 - 7993902
+### 2026-12-25 - 8d098ff
 The grey text in the typing box now opens with "Example:".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 
-### 2026-12-25 - 5e1fc3a
+### 2026-12-25 - 07edfd5
 The name box now says it's optional.
 Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
-### 2026-12-25 - fc58653
+### 2026-12-25 - be0cdeb
 The extra words now go faint before they fall away.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
-### 2026-12-25 - 36c605b
+### 2026-12-25 - 2047ebe
 Each event takes 60 hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
-### 2026-12-25 - 981f2a4
+### 2026-12-25 - 1f7cdd2
 The double tap guard was dropping real presses.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
-### 2026-12-25 - 83e2411
+### 2026-12-25 - 150b516
 The guide's words are on `/app` once, not twice.
 Proof: `src/parts/Guide.tsx`.
 
-### 2026-12-25 - 818b12b
+### 2026-12-25 - 303d4af
 Sentry hears when a service fails in Convex.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
-### 2026-12-25 - eda44df
+### 2026-12-25 - 8b6a0c1
 The question finder moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
-### 2026-12-25 - 90ec259
+### 2026-12-25 - 1ad5321
 Photos open in older browsers.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
-### 2026-12-25 - 39925f1
+### 2026-12-25 - cfcc647
 Leaving after "Type it" holds the line for 30 seconds, not 80.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
-### 2026-12-25 - ac79493
+### 2026-12-25 - b6f02a6
 The front page dropped its source links.
 Proof: `src/home/End.tsx`.
 
-### 2026-12-25 - 64dd1d5
+### 2026-12-25 - 85de891
 Talking words have one switch.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
-### 2026-12-25 - 18b5958
+### 2026-12-25 - e177dfc
 The README links the two-hands script.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
-### 2026-12-25 - 46b8f0a
+### 2026-12-25 - 0ba0ecc
 The first page that listens. The mic's sound goes straight to AssemblyAI and words come back as they're said.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
 
-### 2026-12-25 - 6fd24db
+### 2026-12-25 - 05fe947
 Words go through Convex at most four times a second, always the newest ones.
 Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
 
-### 2026-12-25 - bb2d7cc
+### 2026-12-25 - 0764103
 Five recordings, each clean and with a crowd added. The voice agent model was faster but got two noisy questions wrong. The plain model got all four it tried right.
 What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound.
 Proof: `tests/voice`.
 
-### 2026-12-25 - 2a4a9a5
+### 2026-12-25 - 134003b
 Set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
-### 2026-12-25 - c0460b2
+### 2026-12-25 - ed0417b
 Tap, talk, and the room reads along.
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
-### 2026-12-25 - daec620
+### 2026-12-25 - afa951f
 Halfway through with no question yet, both screens ask if there's one in there.
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
-### 2026-12-25 - b9af0b1
+### 2026-12-25 - 6693063
 A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI.
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
-### 2026-12-25 - d3f5067
+### 2026-12-25 - 140dbba
 Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept.
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
 
-### 2026-12-25 - 5d7007b
+### 2026-12-25 - a33174d
 Sentry gets which mic problem it was and the page, never what anyone said, a name or a room code. The event's speaker names now go to AssemblyAI as spelling hints.
 Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
 
-### 2026-12-25 - 781e35c
+### 2026-12-25 - a066275
 You can now ask out loud. The front page says AssemblyAI may use the sound, because free accounts can't opt out.
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 
-### 2026-12-25 - dbbe39f
+### 2026-12-25 - da3e7a7
 A turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it says "Thanks".
 Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
 
-### 2026-12-25 - 73191ee
+### 2026-12-25 - ff46b39
 A blocked mic now comes with the steps for your browser. It guesses which one, and you can change it.
 What didn't work: on an iPhone every browser claims to be Safari, so anything unsure gets general steps.
 Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
 
-### 2026-12-25 - d209a5b
+### 2026-12-25 - 51cb9ee
 Waiting in line? Say anything and see the bars move. The sound stays on your device.
 Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
 
-### 2026-12-25 - 375c27b
+### 2026-12-25 - 341fbc2
 Checked the last four mic messages.
 Proof: `src/parts/trouble.tsx`.
 
-### 2026-12-25 - 2e9ca97
+### 2026-12-25 - 68828aa
 The README and judges' guide lead with talking.
 Proof: `README.md`, `JUDGES.md`.
 
-### 2026-12-25 - aa2a8ea
+### 2026-12-25 - a6cdb28
 One visitor could lock everybody out. Now each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days.
 Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
 
-### 2026-12-25 - 3a5ac56
+### 2026-12-25 - 8707d3d
 The mic closes after two seconds in another app. The words stay.
 Proof: `src/lib/away.ts`, `tests/away.test.ts`.
 
-### 2026-12-25 - 32db33a
+### 2026-12-25 - 0ae1eeb
 New events start from the page link, so the title fills itself in.
 What didn't work: a live read found 19 names but no title, so the page's share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
-### 2026-12-25 - 93e1048
+### 2026-12-25 - 5228b8f
 Louder is on Convex production. A real event page filled in its title and 39 names.
 Proof: `README.md`, `JUDGES.md`.
 
-### 2026-12-25 - bb6fa8d
+### 2026-12-25 - e7abe5a
 The live address broke in half. Now it fits from 1280 wide to 4K.
 Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
 
-### 2026-12-25 - Retake the README's pictures on the live site
+### 2026-12-25 - 462e1d9
 The before and after pictures are now a spoken question, and every word came out right.
 Proof: `.github/pictures`, `README.md`.
