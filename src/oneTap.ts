@@ -1,7 +1,7 @@
 // A double tap counts once. The second one often lands on a button that only just took
-// the first one's place, so for a second it's ignored there. Every other tap goes through at once.
+// the first one's place, so for half a second it's ignored there. Every other tap goes through at once.
 
-const JUST_NOW = 1000;
+const JUST_NOW = 500;
 /** How far apart two taps of a double tap can land, in pixels. */
 const SAME_SPOT = 48;
 
@@ -71,4 +71,6 @@ export function ignoreEchoes() {
     },
     true,
   );
+  // So does filling something in, even without a key, like autofill, voice or paste.
+  window.addEventListener("input", () => (last = undefined), true);
 }

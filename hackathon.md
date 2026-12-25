@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:51:53Z
+- **Last updated:** 2026-12-25T09:05:43Z
 
 ## Partner evidence
 
@@ -25,7 +25,7 @@
 ## Log
 
 ### 2026-12-24 - 93f9aca
-Set up a blank React and Convex app that shows a live value. Every push to main runs types, lint, tests, the build and a scan for keys.
+Set up a blank React and Convex app that shows a live value. Every push runs the checks and a scan for keys.
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
@@ -47,7 +47,6 @@ Proof: `convex/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/en
 
 ### 2026-12-24 - f1ba50d
 Louder has screens, with typed questions. A question typed on a phone lands on the big screen, and `/app` puts the stage and your turn side by side so one computer is enough.
-What didn't work: on phones held sideways the main button started below the fold, so those got their own layout.
 Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`, `src/words.ts`, `tests/refusals.test.ts`.
 
 ### 2026-12-24 - 89a82ea
@@ -73,7 +72,7 @@ Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
 
 ### 2026-12-25 - c2a601c
 Eight AI testers, each playing a different kind of person, used Louder start to finish and brought back 33 problems. The first fix: the question finder copes with how people really type. A ramble with no full stops gets cut where the question starts. It gets 55 of 58 right now.
-What didn't work: the first version took half a spoken sentence, like "is it", for a question. It still misses three, like "Tell me what happens if it rains."
+What didn't work: the first version took half a spoken sentence, like "is it", for a question.
 Proof: `convex/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -81,7 +80,7 @@ People can edit or take down their own question while it's up. The count starts 
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
-The code stays on the big screen while people ask, so latecomers can join. Someone called up gets 20 seconds in place of 10, and "Not now" lets the next person go. New codes have no B, because it looks like an 8.
+The code stays on the big screen while people ask, so latecomers can join. Someone called up gets 20 seconds in place of 10, and "Not now" lets the next person go.
 Proof: `src/parts/Stage.tsx`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.
 
 ### 2026-12-25 - c0b9098
@@ -90,7 +89,6 @@ Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`, `src/useSample.ts`, `tests/own
 
 ### 2026-12-25 - 0bcc293
 Text size grows the phone page and the whole app too. When time runs out or the Wi-Fi drops, people are told their words are saved. A screen reader hears the clock at 30 and 10 seconds, not every second.
-What didn't work: at Large on a small phone, a host button went off the edge, so those two wrap now.
 Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
 
 ### 2026-12-25 - 660c0af
@@ -102,16 +100,16 @@ Added the README, a guide for judges and pictures, and made this log shorter. Th
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
 ### 2026-12-25 - bb51c3e
-Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up and the words are saved.
+Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up.
 Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
-The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark. It still gets 55 of the 58 test questions right.
+The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark.
 What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions. Both are tests now.
 Proof: `convex/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
-Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely pressed Clear the screen, which left only the town. Now a cleared screen shows the event's name, the code and the QR code.
+Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely cleared it. Now a cleared screen shows the event's name, the code and the QR code.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
@@ -139,3 +137,7 @@ Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
 One person could have filled all 200 places in line by changing their browser's id. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works. Tested on the development deployment with 70 hands at once.
 What it doesn't stop: someone patient can still fill a line slowly.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
+
+### 2026-12-25 - Stop swallowing quick taps
+A tester pressed "Raise my hand" and nothing happened. They thought it was the second tab, but our own double tap guard was dropping the press. It ignored a second tap in the same spot for a whole second, even after a name was filled in. Now filling in anything clears it, and it only lasts half a second. Two tabs in one browser follow the same turn, checked in a sample and a real event.
+Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.

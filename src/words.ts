@@ -198,7 +198,7 @@ export const WORDS = {
     },
     elsewhere: {
       title: "You’re already in line",
-      line: "It’s open in another tab on this phone.",
+      line: "It’s open in another tab in this browser.",
     },
     manyHands: {
       title: "Lots of hands just went up",
