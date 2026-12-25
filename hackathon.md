@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T15:17:05Z
+- **Last updated:** 2026-12-25T15:34:54Z
 
 ## Partner evidence
 
@@ -58,12 +58,13 @@ The README and judges' guide now lead with talking.
 What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound. On an iPhone every browser claims to be Safari, so anything unsure gets general steps.
 Convex features: actions, mutations, realtime queries (`convex/mic.ts`, `src/lib/listen.ts`, `src/lib/sendWords.ts`, `src/lib/talk.ts`, `src/lib/check.ts`, `src/parts/trouble.tsx`, `src/micHelp.ts`, `tests/voice`).
 
-### 2026-12-25 - 3556208
+### 2026-12-25 - 9aa5bfd
 Louder went live on Convex production.
 - **Before that:** one visitor could use up everyone's mic time, so each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days. The mic closes after two seconds in another app, and the words stay. New events start from the page link, so the title fills itself in.
 - **After it, all live:** the web address fits on one line from 1280 wide to 4K. Build Break's own page came back as "Log in to Build Break", so sign-in, cookie, error and waiting pages can't be titles now. Leaving the app says we turned the mic off. Big screen headings keep their font with the lights down.
 - **Then, also live:** a button hides the sidebar, and the big screen grows into the space. The New event page lists the host's own events. The host can end one early, and later read, copy or delete its questions. They're kept in the host's own browser with no names, and a question taken down leaves that copy too. Only the host can end an event, and that empties it on Convex straight away. Pointing at a past event lights up its whole row.
+- **On the test version, not live yet:** small words could drop off the big screen while someone talked, then come back, because AssemblyAI's later guesses sometimes leave them out. A word stays up now until AssemblyAI settles on the sentence, real corrections still show, and two sentences don't run together.
 - **README:** the before and after pictures are now a spoken question, and the tests picture shows 235 passing.
 
 What didn't work: one page gave names but no title, so its share title stands in.
-Convex features: actions, internal mutations, realtime queries, scheduled functions, rate limiter, static hosting (`convex/limits.ts`, `convex/names.ts`, `convex/rooms.ts`, `convex/words.ts`, `src/myEvents.ts`, `src/look/host.css`, `src/parts/HideSidebar.tsx`, `tests/my-events.test.ts`, `src/lib/away.ts`, `src/parts/trouble.tsx`, `src/look/stage.css`, `src/look/listening.css`, `tests/names.test.ts`, `.github/pictures`).
+Convex features: actions, internal mutations, realtime queries, scheduled functions, rate limiter, static hosting (`convex/limits.ts`, `convex/names.ts`, `convex/rooms.ts`, `convex/words.ts`, `src/myEvents.ts`, `src/look/host.css`, `src/parts/HideSidebar.tsx`, `tests/my-events.test.ts`, `src/lib/away.ts`, `src/lib/steady.ts`, `tests/steady.test.ts`, `src/parts/trouble.tsx`, `src/look/stage.css`, `src/look/listening.css`, `tests/names.test.ts`, `.github/pictures`).
