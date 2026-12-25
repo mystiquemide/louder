@@ -1,6 +1,7 @@
 // A whole page the size of a phone: a color, a title, a line, and buttons where a thumb reaches.
 import type { ReactNode } from "react";
 import "../look/phone.css";
+import { useKeyboardPlace } from "../useKeyboardPlace";
 import type { Lines } from "../words";
 import { Bones } from "./Bones";
 import { Scene, type Picture } from "./Scene";
@@ -32,6 +33,7 @@ export function Screen({
   buttons?: ReactNode;
   children?: ReactNode;
 }) {
+  const place = useKeyboardPlace<HTMLElement>(now ?? says?.title);
   const inside = (
     <>
       {own && (
@@ -47,7 +49,7 @@ export function Screen({
       )}
       {says && (
         <div aria-live="polite">
-          <h1>{says.title}</h1>
+          <h1 tabIndex={-1}>{says.title}</h1>
           {says.line && <p>{says.line}</p>}
         </div>
       )}
@@ -61,7 +63,11 @@ export function Screen({
     </>
   );
   return (
-    <main className={`screen ${tone}`} data-now={now ?? (says ? undefined : "loading")}>
+    <main
+      ref={place}
+      className={`screen ${tone}`}
+      data-now={now ?? (says ? undefined : "loading")}
+    >
       <div>{says ? inside : <Bones>{inside}</Bones>}</div>
     </main>
   );

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:34:16Z
+- **Last updated:** 2026-12-25T06:46:30Z
 
 ## Partner evidence
 
@@ -155,3 +155,10 @@ Tested in a real browser on two phone sizes, on Ask a question and beside the bi
 What didn't work: before this, the phone said "Here's what the room sees" over nothing for about 4 seconds.
 Commit: "Let people fix or take down their question".
 Proof: `convex/words.ts`, `src/useTurn.ts`, `src/parts/moment.tsx`, `tests/own.test.ts`.
+
+### 2026-12-25 - 3aa7e8c
+A double tap counts once. When a tap changes the screen, a second one that lands on the button that took its place is ignored for a second, so nobody leaves the line, skips a person or sends half a question by accident. It's one small file for the whole site, and it replaces the guard that only covered Next. A single tap goes through at once, and so does a tap anywhere else. People using the keyboard keep their place too: when the screen changes, they land on its main button, or on its title when there's a box to fill in.
+Tested in a real browser on a phone and a computer, with double taps 120 to 800 milliseconds apart: raising a hand, leaving the line, taking over from a second tab, and pressing Next with one person left and with three. A whole turn was done by keyboard only, from a wrong code to the question on the screen.
+What didn't work: the first version also ignored someone who tabbed and typed right after a tap. Pressing any other key now clears it.
+Commit: "Count a double tap once and keep the keyboard's place".
+Proof: `src/oneTap.ts`, `src/useKeyboardPlace.ts`.

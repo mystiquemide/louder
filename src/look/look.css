@@ -129,6 +129,10 @@ textarea {
   outline: var(--ring, 3px) solid var(--focus, var(--mark));
   outline-offset: 3px;
 }
+/* The keyboard's place, not something to press */
+:is(.screen, .app) :is(h1, h2):focus {
+  outline: none;
+}
 .unseen {
   position: absolute;
   width: 1px;
