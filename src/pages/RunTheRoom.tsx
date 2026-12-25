@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost } from "../clock";
-import { isSet } from "../../convex/colors";
+import { isSet } from "../../convex/colorSets";
 import { COLORS, setFor } from "../colors";
 import { host, useHosting, type Hosting } from "../hosting";
 import { useDark } from "../lights";

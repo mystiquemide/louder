@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { SETS } from "../convex/colors";
+import { SETS } from "../convex/colorSets";
 import { COLORS, contrast, setFrom, valuesFor, wordsOn } from "../src/colors";
 import { makeRoom, refusal, SECOND, startBackend } from "./helpers";
 

@@ -1,7 +1,7 @@
 // Every color in the app has a name, and a set only swaps the values. Louder blue is what
 // look.css starts with, so it needs no painting.
 import { useEffect, useLayoutEffect } from "react";
-import { isOwn, isSet, type SetName } from "../convex/colors";
+import { isOwn, isSet, type SetName } from "../convex/colorSets";
 import { keep, recall, useKept } from "./keep";
 
 type Set = {

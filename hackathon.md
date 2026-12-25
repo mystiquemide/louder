@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:52:21Z
+- **Last updated:** 2026-12-25T07:02:27Z
 
 ## Partner evidence
 
@@ -180,3 +180,9 @@ The room, the phone and the host all see the right thing in the odd cases. A que
 Tested in a real browser on phones and computers with an Arabic name and question, a name with a hidden character in it, a screen cleared, put back and cleared again in the middle of typing, a nearly 1,000 letter question under a three line event name at six sizes, and a line of three.
 Commit: "Fix right to left questions, places in line and long names".
 Proof: `src/parts/Speech.tsx`, `src/whatNow.ts`, `convex/rooms.ts`, `src/look/host.css`, `tests/own.test.ts`.
+
+### 2026-12-25 - c0b9098
+The sample plays in step when it's open in two windows, because they share the moment it started. When someone types in one window, the big screen in the other shows the typing dots and no example. The list of color names moved to a file with no backend code in it, so the browser's console is clean.
+Tested in a real browser: the words in two windows matched eight times out of eight over 15 seconds, and the console had nothing in it on the front page and all four pages of the app.
+Commit: "Keep two sample windows in step".
+Proof: `src/useSample.ts`, `convex/colorSets.ts`, `src/pages/BigScreenPage.tsx`.

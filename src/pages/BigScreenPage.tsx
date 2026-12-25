@@ -44,7 +44,8 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
     ? {
         ...turn.view,
         stage: "waiting" as const,
-        typing: turn.text ? ("something" as const) : ("nothing yet" as const),
+        // Their words may be in another window, so the room gets a say too.
+        typing: turn.text ? ("something" as const) : (turn.view.typing ?? ("nothing yet" as const)),
       }
     : turn && turn.view.stage !== "empty"
       ? turn.view

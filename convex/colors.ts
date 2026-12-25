@@ -2,16 +2,9 @@
 // or the one color a person picked themselves.
 import { v } from "convex/values";
 import { mutation } from "./_generated/server";
+import { isOwn, isSet } from "./colorSets";
 import { fail } from "./limits";
 import { findRoomAsHost } from "./rooms";
-
-export const SETS = ["louder", "evergreen", "cherry", "sunflower", "ocean", "ink"] as const;
-export type SetName = (typeof SETS)[number];
-
-export const isSet = (colors: string): colors is SetName => SETS.some((name) => name === colors);
-
-/** A # and six letters or numbers that make a color. */
-export const isOwn = (colors: string) => /^#[0-9a-f]{6}$/i.test(colors);
 
 /** Host: the colors for the big screen and everyone's phone. */
 export const pick = mutation({

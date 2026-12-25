@@ -1,6 +1,6 @@
 // The ready-made color sets, each drawn in its own colors, and a color of your own.
 import { useEffect, useState } from "react";
-import { isSet, type SetName } from "../../convex/colors";
+import { isSet, type SetName } from "../../convex/colorSets";
 import { COLORS, setFor, wordsOn } from "../colors";
 import "../look/colors.css";
 import { WORDS } from "../words";
