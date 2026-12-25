@@ -63,3 +63,19 @@ test("mic checks and okays aren't questions", () => {
   expect(findQuestion("Is the park okay?")).toBe("Is the park okay?");
   expect(findQuestion("Can everyone hear me out on the parking plan?")).toBe("Can everyone hear me out on the parking plan?");
 });
+
+test("short ways of asking are found in a ramble with no question mark", () => {
+  for (const [said, question] of [
+    ["hey so im new here and my kid loves the pool anyway what about the dogs", "What about the dogs"],
+    ["hi ive lived here ten years and i read a lot any update on the library", "Any update on the library"],
+    ["i pay my taxes i wonder if you could tell us what the budget is", "I wonder if you could tell us what the budget is"],
+    ["it gets so cold in the hall can we get a text or something", "Can we get a text or something"],
+    ["we put a tent up last year is that allowed", "Is that allowed"],
+    ["i dont have any news on that and im fine", null],
+    ["i think that is okay and we should do it", null],
+    ["all we can get is a text", null],
+    ["we do what we can we really do", null],
+  ]) {
+    expect(findQuestion(said!)).toBe(question);
+  }
+});

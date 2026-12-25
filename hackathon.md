@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:04:36Z
+- **Last updated:** 2026-12-25T08:06:16Z
 
 ## Partner evidence
 
@@ -105,3 +105,8 @@ Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 ### 2026-12-25 - Say time's up after an old question comes down
 Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up and the words are saved. A new turn clears whatever happened to the last question. Tested in a real browser on `/r/CODE` and `/app/ask`, with the clock running out and with the host pressing Next and Clear.
 Proof: `src/useTurn.ts`.
+
+### 2026-12-25 - Find short questions like "what about the dogs"
+The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark. It still gets 55 of the 58 test questions right.
+What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions. Both are tests now.
+Proof: `convex/question.ts`, `tests/question.test.ts`.

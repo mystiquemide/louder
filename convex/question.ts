@@ -21,7 +21,7 @@ const TAG_ENDING = /, ((do )?(you )?(know|see) what i mean|right|you know|okay|o
 /** How people ask without a question mark. Read without apostrophes, because plenty of people skip them. */
 const ASKING =
   "i was (just )?wondering|im (just )?wondering|i (just )?wanted to ask|i want to ask|id like to ask|i would like to ask|" +
-  "id like to know|i would like to know|i want to know|my question is|does any(one|body) know|" +
+  "i wonder if|id like to know|i would like to know|i want to know|my question is|does any(one|body) know|" +
   "(can|could) (you|some(one|body)|any(one|body)) (please )?tell";
 const OPENERS = new RegExp(`\\b(${ASKING})\\b`, "i");
 
@@ -33,14 +33,19 @@ const THINGS = `${PEOPLE}|the|a|an|this|that|these|those`;
 const TURNED = `(when|where|why|who|(how|what|which|whose)( (?!(${PEOPLE}) )\\w+){0,3}?) (${HELPS}) (${THINGS})`;
 /** "What's the", "how's it", "who's paying". */
 const SHORT = `(whens|wheres|whys|hows|whats) (${THINGS})|whos \\w+ing|how come`;
+/** "What about the dogs", "any update on the library". */
+const ABOUT = "(what|how) about|any (update|updates|news) on";
+/** "I don't have any news on that" isn't asking. */
+const NOT_AFTER = "\\b(know|knows|is|thats|was|have|had|got|get|see|seen|hear|heard|there|without|for|want|need) ";
 const YES_OR_NO =
   `(is|are|was|were|will|does|did|can|could|would|should|has) (${THINGS})|do (${PEOPLE})`;
 
 /** A sentence that asks, whatever it ends with. */
-const ASKS = new RegExp(`^(and |but )?((if .+ )?(${TURNED}|${SHORT})|${YES_OR_NO}|who (?!knows|cares)\\w+)\\b`, "i");
+const ASKS = new RegExp(`^(and |but )?((if .+ )?(${TURNED}|${SHORT}|${ABOUT})|${YES_OR_NO}|who (?!knows|cares)\\w+)\\b`, "i");
 /** The same in the middle of a ramble. "Who is" only counts after a pause word, because "my son who is six" isn't asking. */
 const TURNS_TO = new RegExp(
-  `\\b(${ASKING}|(?<!\\b(is|thats|was) )${TURNED}|${SHORT}|(can|could) (you|someone|somebody|anyone|anybody)|(is|are) there|` +
+  `\\b(${ASKING}|(?<!\\b(is|thats|was) )${TURNED}|(?<!${NOT_AFTER})(${ABOUT})|${SHORT}|(?<!\\bwe )(can|could) (we|you|someone|somebody|anyone|anybody)|(is|are) there|` +
+    `is (this|that|it) (allowed|okay|ok|possible)|` +
     `(?<=\\b(so|and|but|anyway|like|um|uh|well|okay|ok|just|basically) )who (is|are|was|will|does|do|decides|pays|gets|runs) )\\b`,
   "gi",
 );
