@@ -5,6 +5,7 @@ import { go } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { checkMoment, stillInLine } from "../parts/check";
+import { ShowSidebar } from "../parts/HideSidebar";
 import { momentOf } from "../parts/moment";
 import { Page } from "../parts/Page";
 import { Panel } from "../parts/Panel";
@@ -144,6 +145,7 @@ function InRoom({
   if (!turn) {
     return (
       <main className="app-main ask" data-now="loading">
+        <ShowSidebar />
         <Bones>
           <div className="head">
             <Line width="8rem" />
@@ -197,6 +199,7 @@ function InRoom({
   if (moment.tone === "night") {
     return (
       <main className="app-main ask">
+        <ShowSidebar />
         <Panel now={turn.now} moment={moment} />
       </main>
     );

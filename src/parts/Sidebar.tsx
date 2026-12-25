@@ -10,6 +10,7 @@ import { showGuide } from "../useGuide";
 import { hasFloor, inPlay } from "../useTurn";
 import { WORDS } from "../words";
 import { Bones, Line, RowBones } from "./Bones";
+import { HideSidebar } from "./HideSidebar";
 import { Icon, Mark, type IconName } from "./Icon";
 import { Rows } from "./LineList";
 import { Link } from "./Link";
@@ -74,10 +75,13 @@ export function Sidebar({
   const busy = inPlay(hand);
   return (
     <div className="side">
-      <Link name="home" href="/" className="brand" aria-label={WORDS.louder}>
-        <Mark />
-        <span>{WORDS.louder}</span>
-      </Link>
+      <div className="side-head">
+        <Link name="home" href="/" className="brand" aria-label={WORDS.louder}>
+          <Mark />
+          <span>{WORDS.louder}</span>
+        </Link>
+        <HideSidebar />
+      </div>
       <nav>
         {PAGES.map(({ href, name, icon, long, short }) => (
           <Link

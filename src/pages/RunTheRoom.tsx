@@ -11,6 +11,7 @@ import { useDark } from "../lights";
 import { go, goInstead, useHash } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
+import { ShowSidebar } from "../parts/HideSidebar";
 import { Rows } from "../parts/LineList";
 import { Lights } from "../parts/Lights";
 import { Icon } from "../parts/Icon";
@@ -123,6 +124,7 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
   return (
     <main className="app-main" data-now="running">
       <div className="heading">
+        <ShowSidebar />
         <h1>{room.title}</h1>
         {(!quiet || start) && (
           <div>
@@ -270,6 +272,7 @@ function Loading() {
     <main className="app-main" data-now="loading">
       <Bones>
         <div className="heading">
+          <ShowSidebar />
           <h1>
             <Line width="16rem" />
           </h1>

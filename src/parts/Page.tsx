@@ -1,6 +1,7 @@
 // A page beside the sidebar: a title, a line, something to fill in, and the buttons.
 import type { Moment } from "./moment";
 import { useKeyboardPlace } from "../useKeyboardPlace";
+import { ShowSidebar } from "./HideSidebar";
 import { Scene, type Picture } from "./Scene";
 
 export function Page({
@@ -18,6 +19,7 @@ export function Page({
   const place = useKeyboardPlace<HTMLElement>(now);
   return (
     <main ref={place} className="app-main ask" data-now={now}>
+      <ShowSidebar />
       {(clock || head) && <div className="head">{clock ?? head}</div>}
       <div aria-live="polite">
         <h1 dir="auto" tabIndex={-1}>{says.title}</h1>

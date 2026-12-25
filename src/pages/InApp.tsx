@@ -3,7 +3,7 @@ import { useState } from "react";
 import "../look/app.css";
 import { useEventColors, useMyColors, usePaint } from "../colors";
 import { useHosting } from "../hosting";
-import { keep, recall } from "../keep";
+import { keep, recall, useKept } from "../keep";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
 import { useGrowing } from "../textSize";
@@ -56,11 +56,12 @@ export function InApp({
   const joinedOpen = joined.is === "open" ? joined.room.code : undefined;
   const ownOpen = own.is === "open" ? own.room.code : undefined;
   const theirs = hosts ? (ownOpen ?? joinedOpen) : (joinedOpen ?? ownOpen);
+  const hidden = useKept("sidebar") === "hidden";
   usePaint(useMyColors() ?? event ?? null);
   useGrowing();
   return (
     <div className="window">
-      <div className="app">
+      <div className={hidden ? "app off" : "app"}>
         <SafePart small>
           <Sidebar
             here={page}

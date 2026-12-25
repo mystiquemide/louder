@@ -311,6 +311,8 @@ export const WORDS = {
     newEvent: "New event",
     new: "New",
     backToHome: "Back to home",
+    hideSidebar: "Hide the sidebar",
+    showSidebar: "Show the sidebar",
     home: "Home",
     inLine: "In line",
     nobodyYet: "Nobody yet",

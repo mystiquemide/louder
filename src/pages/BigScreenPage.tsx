@@ -5,6 +5,7 @@ import { CAN_TALK } from "../canTalk";
 import { Block, Bones, Line, PanelBones } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Guide } from "../parts/Guide";
+import { ShowSidebar } from "../parts/HideSidebar";
 import { Icon } from "../parts/Icon";
 import { Link } from "../parts/Link";
 import { checkMoment } from "../parts/check";
@@ -83,6 +84,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
   return (
     <main className="app-main">
       <div className="top">
+        <ShowSidebar />
         <h1>{WORDS.app.bigScreen}</h1>
         <SizePicker size={size} pick={pickSize} />
         {turn && (
