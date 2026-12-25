@@ -1,10 +1,10 @@
 # Louder
 
-**The whole room reads your question.**
+**Ask out loud. The whole room reads your question.**
 
 <img src="public/share.png" width="640" alt="Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question.">
 
-Scan a code, type your question on your phone, and it lands on the big screen in letters the back row can read. If you ramble, the ramble falls away and only the question stays, in your own words.
+Talk into your phone and your words land on the big screen while you speak. When you finish, the speech falls away and only your question stays, in your own words. Rather not talk? Type it and it lands the same way.
 
 No app and no login. One computer is enough to try it.
 
@@ -17,12 +17,14 @@ Plenty of people had the same question. Nobody knows, because nobody could follo
 ## Try it in a minute
 
 1. Open Louder and press **Try it**. A sample town hall is already playing on the big screen.
-2. Press **Type it** and tell it a story with a question somewhere inside.
-3. Press **Put it on the screen** and watch what's left.
+2. Press **Start talking** and ramble a little. Put a question in there somewhere.
+3. Press **I'm done** and watch what's left.
+
+No mic? Press **Type it instead**. If your browser is blocking the mic, Louder shows you how to turn it back on.
 
 To see it the way a room would, press **Full screen**, then scan the code with your phone.
 
-<a href=".github/pictures/full-size/1-try-it.png"><img src=".github/pictures/1-try-it.png" width="420" alt="Louder's Try it screen. The big screen shows one question in large white letters on blue, with a Type it button beside it."></a>
+<a href=".github/pictures/full-size/1-try-it.png"><img src=".github/pictures/1-try-it.png" width="420" alt="Louder's Try it screen. The big screen shows one question in large white letters on blue, with Start talking and Type it instead buttons beside it."></a>
 
 <sub>Try it opens straight into this. No login, no app.</sub>
 
@@ -30,7 +32,7 @@ To see it the way a room would, press **Full screen**, then scan the code with y
 
 Town halls, PTA nights, company all-hands, meetups and classrooms.
 
-It helps the person asking, who doesn't have to stand up or wait for a mic. It helps the person answering, who can read the question instead of guessing at it. And it helps everyone who'd lose the question in a noisy room, or who's hard of hearing.
+It helps the person asking, who doesn't have to wait for a mic to reach them. It helps the person answering, who can read the question instead of guessing at it. And it helps everyone who'd lose the question in a noisy room, or who's hard of hearing.
 
 <a href=".github/pictures/full-size/2-event-screen.png"><img src=".github/pictures/2-event-screen.png" width="420" alt="The big screen for an event in dark green. It says Got a question, with a code to scan, the letters VQWC and a photo of a woman standing up in a crowd."></a>
 
@@ -38,15 +40,15 @@ It helps the person asking, who doesn't have to stand up or wait for a mic. It h
 
 ## How a question gets to the screen
 
-1. Scan the code, say what the screen should call you and raise your hand. Your phone shows your place in line.
+1. Scan the code, say what the screen should call you and raise your hand. Your phone shows your place in line. While you wait, you can check your mic.
 2. When it's your turn, your phone tells you. You have 20 seconds to start, or you can press **Not now** and let the next person go.
-3. Type your question. Your minute starts with your first letter, and you get more if you're still typing.
-4. It goes up. Anyone wondering the same thing taps **Same question** on their phone, and the big screen counts them.
+3. Talk for up to 30 seconds, or type it. If you're halfway through with no question yet, the screen asks, "Is there a question in there?"
+4. You finish, and your question stays up. Anyone wondering the same thing taps **Same question** on their phone, and the big screen counts them.
 5. Spot a typo? You can edit your question or take it down for as long as it's up.
 
 <p>
 <a href=".github/pictures/full-size/3-phone-in-line.png"><img src=".github/pictures/3-phone-in-line.png" width="240" alt="A phone screen in light green that says You're 2nd in line, with a big 2nd and a Leave the line button."></a>
-<a href=".github/pictures/full-size/4-phone-your-turn.png"><img src=".github/pictures/4-phone-your-turn.png" width="240" alt="A phone screen in yellow that says You're up, with 19 seconds left and two buttons, Type it and Not now."></a>
+<a href=".github/pictures/full-size/4-phone-your-turn.png"><img src=".github/pictures/4-phone-your-turn.png" width="240" alt="A phone screen in yellow that says You're up, with 20 seconds left, a big mic and three buttons, Start talking, Type it instead and Not now."></a>
 </p>
 
 <sub>Your place in line, then your turn.</sub>
@@ -55,7 +57,7 @@ The host runs the room from one page. They can call the next person, clear the s
 
 ## It keeps your words
 
-Louder never rewrites what you typed. One sentence goes up exactly the way you wrote it. If you type more than that, the room sees all of it for a moment, then Louder keeps the sentence with your question and drops the rest. The most it changes is taking a "so" or an "um" off the front and starting with a capital letter.
+Louder never rewrites what you said. The room sees every word while you talk, then Louder keeps the sentence with your question and drops the rest. The most it changes is taking a "so" or an "um" off the front and starting with a capital letter. If it misheard a word, you can fix it on your phone.
 
 <p>
 <a href=".github/pictures/full-size/5-before-whole-ramble.png"><img src=".github/pictures/5-before-whole-ramble.png" width="49%" alt="The big screen showing four sentences from Nora, who talks about Cedar Street, her daughter and two close calls before she asks about a crosswalk."></a>
@@ -69,6 +71,8 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 ## How well it works
 
 - **Finding the question:** right on 55 of 58 test questions. Some hold two questions, some hold none, and 18 are typed the way people really type, with no punctuation at all in some of them. You can read [every one](tests/speeches.ts).
+- **Speed:** half the words were on the screen within about a second of being said.
+- **Noise:** we played it [five recordings](tests/voice) of one person asking a question, each one clean and again with a crowd talking behind it. It got the question right in 8 of the 10. In one we can't be sure it got a small word right, and in one it lost the last word.
 - **Taking turns:** [two people raised a hand at the same moment](tests/live/two-taps.ts), 20 times in a row. One of them got the turn every time, and the other was next in line.
 - **Any color you like:** a host can pick any color for their event. A test checks 4,096 of them, and the words stay readable on every one.
 - **Every push:** GitHub checks the types, runs every test and builds the app.
@@ -82,22 +86,24 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 | Tool | What it does here | Where to look |
 | --- | --- | --- |
 | [Convex](https://convex.dev) | Keeps the line, runs the clock and gives one person the turn at a time, so every phone and screen agrees. It also keeps the event pictures and serves the site. | [floor.ts](convex/floor.ts), [line.ts](convex/line.ts), [words.ts](convex/words.ts) |
-| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the speakers' names and the page's own picture. | [names.ts](convex/names.ts), [pictures.ts](convex/pictures.ts) |
-| [Sentry](https://sentry.io) | Tells us when a page breaks or loses its connection, or when Firecrawl, AssemblyAI or a picture download fails. It never gets what people typed. | [report.ts](src/lib/report.ts), [convex/report.ts](convex/report.ts) |
+| [AssemblyAI](https://www.assemblyai.com) | Turns speech into words while you're still talking. Your phone gets a one-time pass, so the key never leaves the server. | [mic.ts](convex/mic.ts), [listen.ts](src/lib/listen.ts) |
+| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the page's own picture and the speakers' names, which go to AssemblyAI as names to listen for. | [names.ts](convex/names.ts), [pictures.ts](convex/pictures.ts) |
+| [Sentry](https://sentry.io) | Tells us when a page breaks, a mic fails, or Firecrawl, AssemblyAI or a picture download fails. It never gets what people said or typed. | [report.ts](src/lib/report.ts), [convex/report.ts](convex/report.ts) |
 
 The screens are React and TypeScript, built with Vite.
 
-## What happens to your words
+## What happens to your voice and your words
 
-There's no account, so we never ask for an email address. What you type is on the big screen, and anyone with the event's four letters can read it there.
+Your voice goes to AssemblyAI, which turns it into text and may use the sound to improve its service. Louder never saves the sound. The mic check stays on your device and isn't sent anywhere. There's no account, so we never ask for an email address. Your words are on the big screen, and anyone with the event's four letters can read them there.
 
 Words and names from an event are deleted after a day, and from the sample after an hour. An event's title, picture and colors stay one more week, so an old link can say it's over. Then those go too.
 
 ## What it can't do yet
 
-- **Talking:** you type your question for now. Asking out loud is the next thing we're building.
+- **Endless mic time:** the site is free and shared, so there's a daily limit on talking. Typing always works.
+- **Every word:** in a noisy room it can mishear you. You can fix the words or pick another line on your phone.
 - **Checking questions first:** a question goes straight up. The host can clear it, but there's no approval step before it shows.
-- **Other languages:** it only knows how to find a question in English. One sentence in any language still goes up as you typed it.
+- **Other languages:** it listens for English only. One typed sentence in any language still goes up as you wrote it.
 - **Every way of asking:** inside a longer story, "Tell me what happens if it rains." isn't seen as a question yet. You can tap it on your phone to put it up.
 - **Lots of event pages:** the free site reads six new event pages a day. After that, hosts type the names in.
 - **Real halls:** we've checked it in browser windows from a small phone to a 4K TV, but not on an actual projector yet.
@@ -121,6 +127,12 @@ npm run dev
 
 Louder is now at http://localhost:5173.
 
+To talk, you'll need an AssemblyAI key. Typing works without one.
+
+```bash
+npx convex env set ASSEMBLYAI_API_KEY your-key
+```
+
 Two extras are optional. A Firecrawl key lets Louder read event pages, and without one hosts type the names in.
 
 ```bash
@@ -133,7 +145,7 @@ For crash reports, put your Sentry address in `.env.local` as `VITE_SENTRY_DSN`.
 npx convex env set SENTRY_DSN your-sentry-address
 ```
 
-The AssemblyAI key in [.env.example](.env.example) is for talking, so leave it out for now.
+Every name is in [.env.example](.env.example).
 
 To run the same checks GitHub does:
 

@@ -11,16 +11,16 @@
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
-- **AI models:** none
+- **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:53:15Z
+- **Last updated:** 2026-12-25T13:01:10Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), event pictures in file storage (`convex/pictures.ts`), and it serves the app itself (`convex/convex.config.ts`)
-- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
+- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them and AssemblyAI can spell them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
 - **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). The phone then streams its mic there and the words come back as they're said (`src/lib/listen.ts`).
-- **Sentry:** crashes and lost connections in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
+- **Sentry:** crashes, lost connections and mic problems in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
 
 ## Log
 
@@ -179,7 +179,7 @@ Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - bb2d7cc
 Five recordings, each clean and with a crowd added. The voice agent model was faster but got two noisy questions wrong. The plain model got all four it tried right.
-What didn't work: AssemblyAI's word times are guesses that ignore pauses, so we timed the words from the sound.
+What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound.
 Proof: `tests/voice`.
 
 ### 2026-12-25 - 2a4a9a5
@@ -187,7 +187,7 @@ Now set to English. Of six more questions, four came out right, one is unclear a
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
-Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. In noise AssemblyAI hears a stray "Oh", so a lone word waits for a second one.
+Tap, talk, and the room reads along. In noise AssemblyAI hears a stray "Oh", so a lone word waits for a second one.
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - daec620
@@ -199,7 +199,7 @@ A spoken turn with no question in it gives 10 seconds to tap one of your own lin
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
 ### 2026-12-25 - d3f5067
-Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept, and it carries on when you're back. Without a key it says so without using up a go.
+Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept.
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - 5d7007b
@@ -207,7 +207,7 @@ Sentry gets which mic problem it was and the page, never what anyone said, a nam
 Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
 
 ### 2026-12-25 - 781e35c
-You can now ask out loud. The front page says plainly that AssemblyAI may use the sound to improve its service, because free accounts can't opt out.
+You can now ask out loud. The front page says AssemblyAI may use the sound, because free accounts can't opt out.
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - dbbe39f
@@ -220,9 +220,13 @@ What didn't work: on an iPhone every browser claims to be Safari, so anything un
 Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
 
 ### 2026-12-25 - d209a5b
-Waiting in line? Say anything and see the bars move. The sound stays on your device, and the mic goes off by itself after 30 seconds or when your turn comes.
+Waiting in line? Say anything and see the bars move. The sound stays on your device.
 Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
 
-### 2026-12-25 - Keep the time the mic comes back on one line
+### 2026-12-25 - 375c27b
 Checked the last four mic messages on a phone and a computer.
 Proof: `src/parts/trouble.tsx`.
+
+### 2026-12-25 - Tell people they can talk
+The README and the judges' guide now lead with talking, and say what AssemblyAI does with your voice.
+Proof: `README.md`, `JUDGES.md`.
