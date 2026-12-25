@@ -77,6 +77,10 @@ export function useTurn(room: Room | undefined) {
 
   const thisStep = `${code}:${view?.step}`;
   const editing = fixing === thisStep;
+  // The last step they had the floor for. Closing a turn takes two, so a thank you right after is theirs.
+  const [had, setHad] = useState(-9);
+  if (view && hasFloor(hand) && had !== view.step) setHad(view.step);
+  const thanked = view?.stage === "thanks" && view.step - had <= 2;
   // It's up, so the box starts empty next time.
   const mine = Boolean(said?.question);
   const sent = mine && !editing;
@@ -188,7 +192,7 @@ export function useTurn(room: Room | undefined) {
     /** Their question is on the screen, so they can fix it or take it down. */
     canFix: mine && view.stage === "question",
     /** What's on the stage is theirs. */
-    onStage: mine || hasFloor(hand),
+    onStage: mine || hasFloor(hand) || thanked,
     busy,
     refused,
     name,

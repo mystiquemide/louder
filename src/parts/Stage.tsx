@@ -116,7 +116,7 @@ export function Stage({
       return (
         <div className={look("thanks")} style={style} data-stage="thanks">
           {top}
-          {one({ title: WORDS.stage.thanks(name) })}
+          {one({ title: mine ? WORDS.stage.thanksYou : WORDS.stage.thanks(name) })}
         </div>
       );
     case "talking":

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:20:47Z
+- **Last updated:** 2026-12-25T12:35:50Z
 
 ## Partner evidence
 
@@ -25,12 +25,12 @@
 ## Log
 
 ### 2026-12-24 - 93f9aca
-Set up a blank React and Convex app that shows a live value.
+A blank React and Convex app that shows a live value.
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
-A whole turn runs on Convex with no screens yet. One person at a time gets the floor, and every step has its own clock.
-What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
+A whole turn runs on Convex, one person at a time, every step on its own clock.
+What didn't work: a plain "10 an hour" limit can let 20 through as it resets, so each place has its own one-hour wait.
 Proof: `convex/line.ts`, `convex/floor.ts`, `tests/live/two-taps.ts`.
 
 ### 2026-12-24 - 0f95d0c
@@ -38,15 +38,15 @@ Words go in and the question comes out, picked with plain rules and no model.
 Proof: `shared/question.ts`, `convex/words.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
-Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Old rooms are deleted hourly. A real read of buildbreak.sh gave 19 names.
+Anyone can tap Same question once. Louder reads speaker names off the event page. Old rooms are deleted hourly.
 Proof: `convex/names.ts`, `convex/crons.ts`.
 
 ### 2026-12-24 - e956d4c
-"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. With no question found, the person gets 10 seconds to pick a sentence.
+With no question found, the person gets 10 seconds to pick a sentence.
 Proof: `shared/question.ts`, `tests/pick.test.ts`.
 
 ### 2026-12-24 - f1ba50d
-Louder has screens, with typed questions. `/app` puts the stage and your turn side by side, so one computer is enough.
+Louder has screens, with typed questions. One computer is enough.
 Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`.
 
 ### 2026-12-24 - 89a82ea
@@ -58,11 +58,11 @@ The landing page is up. The sample plays on an outdoor movie screen in a town sq
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event. The host gets a private link to a page for running the room. Sentry hears about crashes, never what someone typed.
+People can start their own event, and the host gets a private link for running the room. Sentry hears about crashes.
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
-Settings, a short guide for first-time visitors, and colors. A host picks a color set or any color at all, and the big screen and every phone in the event change at once.
+Settings, a short guide for first-time visitors, and event colors that change every screen at once.
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - eea14de
@@ -106,39 +106,39 @@ The question finder now spots "what about", "any update on" and "can we" in a ra
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
-An outside tester found a big screen with no way to join. Now a cleared screen shows the event's name, the code and the QR code.
+A cleared big screen now shows how to join.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
-Three testers lost their event in the side menu. It now stays with the event you joined or run.
+The side menu stays with the event you joined or run.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-Testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter.
+Testers felt rushed. Now the typing minute starts with the first letter.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
-Testers thought they had to delete the grey text in the typing box. It now opens with "Example:".
+The grey text in the typing box now opens with "Example:".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 
 ### 2026-12-25 - 5e1fc3a
-The name box put off a shy tester. It now says the name is optional.
+The name box now says it's optional.
 Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - fc58653
-Three testers couldn't tell that Louder had cut their ramble. Now the extra words go faint before they fall away.
+The extra words now go faint before they fall away.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
-One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute.
+Each event takes 60 raised hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-A tester pressed "Raise my hand" and nothing happened. Our double tap guard was dropping the press.
+Our double tap guard was dropping a real press on "Raise my hand".
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
-The "See how it works" words were on `/app` twice. Now one copy does it.
+The guide's words were on `/app` twice. Now it's once.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
@@ -188,30 +188,28 @@ Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
 Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
-
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - daec620
 Halfway through with no question yet, the big screen and the phone both ask if there's one in there.
-
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - b9af0b1
 A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI, so they cost nothing.
-
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
 ### 2026-12-25 - d3f5067
 Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept, and it carries on when you're back. Without a key it says so without using up a go.
-
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - 5d7007b
 Sentry gets which mic problem it was and the page, never what anyone said, a name or a room code. The event's speaker names now go to AssemblyAI as spelling hints.
-
 Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
 
-### 2026-12-25 - Turn talking on in the test version
+### 2026-12-25 - 781e35c
 You can now ask out loud. The front page says plainly that AssemblyAI may use the sound to improve its service, because free accounts can't opt out.
-
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
+
+### 2026-12-25 - Stop calling you someone else on your own screen
+Trying it on a real phone, a turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it only says "Thanks".
+Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.

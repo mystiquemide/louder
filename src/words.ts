@@ -132,6 +132,8 @@ export const WORDS = {
     example: "Example",
     nudge: "Is there a question in there?",
     thanks: (name: string) => `Thanks, ${own(name)}`,
+    /** On their own screen, where a name would sound like somebody else. */
+    thanksYou: "Thanks",
     same: (people: number) =>
       people === 1
         ? "1 person has the same question"
