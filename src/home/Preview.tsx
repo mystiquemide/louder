@@ -130,7 +130,14 @@ const PANES: Record<string, ReactNode> = {
       </div>
       <h2>{WORDS.phone.listening.title}</h2>
       <p>{WORDS.phone.listening.line}</p>
-      <Pretend first={WORDS.buttons.imDone} second={preview.typeInstead} />
+      <p className="pretend">
+        <Link name="preview-done" href="/app">
+          {WORDS.buttons.imDone}
+        </Link>
+        <Link name="preview-type" href="/app">
+          {preview.typeInstead}
+        </Link>
+      </p>
     </>
   ),
   room: (

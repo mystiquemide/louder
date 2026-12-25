@@ -7,6 +7,7 @@ export const HOME = {
     answers: "Short answers",
     source: "Source",
   },
+  gotACode: "Got a code?",
   small: "No app, no login, and it works on one computer.",
 
   /** The small app on the outdoor screen. */
@@ -68,13 +69,9 @@ export const HOME = {
       ],
     },
     louder: {
-      title: "Say it louder, it lands bigger",
-      line: "Everyone reads along while you talk. Raise your voice and that word swells across the screen.",
-      speech: [
-        "Every year we talk about the parking lot. It’s ",
-        "huge",
-        " and it’s always empty.",
-      ],
+      title: "It lands big",
+      line: "Everyone can read along, even from the back row.",
+      speech: "Every year we talk about the parking lot. It’s huge and it’s always empty.",
     },
     time: {
       title: "Take your time, up to a point",
@@ -177,7 +174,7 @@ export const HOME = {
     assemblyai: "Turns your voice into words while you’re still talking.",
     convex: "Keeps every phone and screen in step, and picks who’s up.",
     firecrawl: "Reads your event page, so names come out right.",
-    sentry: "Tells us when somebody’s mic acts up, never what they said.",
+    sentry: "Tells us when something breaks, never what anyone said.",
   },
 
   foot: {

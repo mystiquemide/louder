@@ -76,6 +76,9 @@ export function Home() {
               <TryIt />
               <StartEvent />
             </div>
+            <Link name="got-code" href="/app/ask" className="got-code">
+              {HOME.gotACode}
+            </Link>
             <small>{HOME.small}</small>
           </div>
           <Square />

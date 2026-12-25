@@ -5,8 +5,8 @@ import { Rows } from "../parts/LineList";
 import { WORDS } from "../words";
 
 const { title, raise, louder, time, stays } = HOME.cards;
-/** How loud each moment was. The tall ones are the loud word. */
-const LOUD = [18, 30, 24, 40, 28, 36, 22, 34, 96, 100, 92, 38, 26, 34, 20, 28];
+/** How loud each moment was. */
+const LOUD = [38, 62, 50, 84, 58, 76, 46, 70, 54, 88, 64, 80, 54, 72, 42, 58];
 
 export function Cards() {
   return (
@@ -20,11 +20,7 @@ export function Cards() {
         <p>{WORDS.phone.next.line}</p>
       </Card>
       <Card {...louder}>
-        <p className="loud">
-          {louder.speech[0]}
-          <em>{louder.speech[1]}</em>
-          {louder.speech[2]}
-        </p>
+        <p className="loud">{louder.speech}</p>
         <div className="bars" aria-hidden="true">
           {LOUD.map((loud, i) => (
             <i key={i} style={{ height: `${loud}%` }} />

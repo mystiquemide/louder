@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T07:10:20Z
+- **Last updated:** 2026-12-25T07:34:03Z
 
 ## Partner evidence
 
@@ -27,7 +27,7 @@
 ### 2026-12-24 - 93f9aca
 Set up a blank React and Convex app. The first page shows one value from Convex and changes without a reload, checked in a real browser. Every push to main now runs types, lint, tests, the build and a scan for keys on GitHub.
 Commits: "Set up the app", "Connect the first page to Convex", "Check every push automatically".
-Proof: `src/App.tsx`, `src/App.test.tsx`, `.github/workflows/check.yml`.
+Proof: `src/App.tsx`, `tests/`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - a8cef3e
 Convex now runs a whole turn with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock, and a late timer from an old turn does nothing.
@@ -200,3 +200,9 @@ Tested in a real browser at Large and Small from 320 to 1440 wide, nine screens 
 What didn't work: at Large on a small phone, the host's "Lights down" button went off the edge, so those two buttons wrap now.
 Commit: "Make everything easier to read and hear".
 Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`, `src/look/look.css`.
+
+### 2026-12-25 - 0bcc293
+The front page only says what's true today. The lines about raising your voice and about mic trouble are off until talking works, and the box for speakers' names says "For talking, coming soon". "Got a code?" sits under Try it in the first screen and leads straight to the four letters. "I'm done" and "Type it instead" in the preview open the sample. The host's link step says an event lasts a day. The join code on the big screen is a quarter smaller too. The first entry in this log named a test that's gone, so it points at the tests we have.
+Tested in a real browser at seven sizes from 320 to 1920 wide. Then every earlier check ran again: settings, guides, colors, the sample, small phones, keyboard, typing boxes and each fix from today. Nothing new broke.
+Commit: "Only promise what works today".
+Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/words.ts`.

@@ -161,8 +161,17 @@ html:has(.front) {
   gap: 0.75rem;
   margin-top: 1.625rem;
 }
+.got-code {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.375rem;
+  padding: 0 1rem;
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
 .say small {
-  margin-top: 1rem;
   font-size: 1rem;
   font-weight: 500;
 }
@@ -408,9 +417,6 @@ html:has(.front) {
   .starts {
     margin-top: 1.125rem;
   }
-  .say small {
-    margin-top: 0.75rem;
-  }
 }
 /* Phones held sideways, and a folding phone lying open */
 @media (max-height: 600px) and (min-width: 561px) {
@@ -434,9 +440,6 @@ html:has(.front) {
   }
   .starts {
     margin-top: 1rem;
-  }
-  .say small {
-    margin-top: 0.75rem;
   }
 }
 /* A TV without a pointer */

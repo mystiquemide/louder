@@ -149,7 +149,8 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
           )}
         </section>
         <section className="box wide" data-part="names">
-          <h2>{words.names}</h2>
+          <h2>{words.names.title}</h2>
+          <p>{words.names.line}</p>
           <FixNames names={room.names} event={event} />
         </section>
         <Looks picture={room.picture} colors={room.colors} event={event} />

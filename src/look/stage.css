@@ -106,6 +106,7 @@
 /* Small, at the end of the top line, so it never sits on the question */
 .stage .join-code {
   flex: none;
+  font-size: max(0.875rem, 0.75em);
   margin-left: auto;
   white-space: nowrap;
 }

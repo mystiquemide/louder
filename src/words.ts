@@ -279,7 +279,7 @@ export const WORDS = {
     nameNumber: (number: number) => `Name ${number}`,
     ready: {
       title: "Your event is ready",
-      line: "Save this host link. It’s the only way back to these controls.",
+      line: "Save this host link. It’s the only way back to these controls. Your event lasts a day.",
     },
   },
 
@@ -339,7 +339,7 @@ export const WORDS = {
     },
     cleared: { title: "Cleared", line: "The big screen stays clear until the next person." },
     handsShow: "Hands show up here as they go up.",
-    names: "Names we’ll spell right",
+    names: { title: "Speakers’ names", line: "For talking, coming soon" },
     noEvent: {
       title: "No event to run yet",
       line: "The sample runs itself. Start your own event and the controls show up here.",
