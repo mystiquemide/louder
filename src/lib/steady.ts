@@ -11,7 +11,7 @@ export function steady(shown: Heard[], guess: Heard[]): Heard[] {
   const before = shown.map(plain);
   const after = next.map(plain);
   const same = matches(before, after);
-  const added = new Set(after.filter((_, at) => !same.some(([, b]) => b === at)));
+  const isNew = (at: number) => !same.some(([, b]) => b === at);
   const words: Heard[] = [];
   let [a, b] = [0, 0];
   for (const [toA, toB] of [...same, [before.length, after.length]]) {
@@ -20,7 +20,9 @@ export function steady(shown: Heard[], guess: Heard[]): Heard[] {
     else {
       for (; a < toA; a++) {
         const last = words.at(-1);
-        const twice = added.has(before[a]) || before[a] === after[toB] || (last && plain(last) === before[a]);
+        // Right beside the gap it's the same word, moved. Further on it's another one, like a second "the".
+        const moved = [toB - 2, toB + 1].some((at) => after[at] === before[a] && isNew(at));
+        const twice = moved || before[a] === after[toB] || (last && plain(last) === before[a]);
         if (before[a] && !twice) words.push(shown[a]);
       }
     }

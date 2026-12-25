@@ -28,6 +28,22 @@ test("a word that vanishes with nothing in its place stays up", () => {
   );
 });
 
+test("it's held even when the same word comes again later", () => {
+  // Two guesses from a real recording.
+  expect(
+    shown(
+      "We open 5, 7, there's a line out the door, which I'm not complaining about.",
+      "We open 5, 7, there's a line out door, which I'm not complaining about. When you closed the street last",
+    ),
+  ).toBe(
+    "We open 5, 7, there's a line out the door, which I'm not complaining about. When you closed the street last",
+  );
+  expect(shown("I went to town to eat", "I went town to eat and then to bed")).toBe(
+    "I went to town to eat and then to bed",
+  );
+  expect(shown("she has a cat a dog", "she has a cat dog and a bird")).toBe("she has a cat a dog and a bird");
+});
+
 test("a real correction still shows", () => {
   expect(shown("When you close the street", "When you closed the street")).toBe("When you closed the street");
   expect(shown("How do I", "How do my customers")).toBe("How do my customers");
