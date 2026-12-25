@@ -27,6 +27,6 @@ No mic handy? **Type it instead** shows you the same thing.
 | How is the mic kept safe on a public site? | [mic.ts](convex/mic.ts) |
 | What gets deleted, and when? | [crons.ts](convex/crons.ts) |
 
-The mic has a shared daily limit. If you hit it, typing still works.
+The mic has a daily limit for each browser and one for the whole site. If you hit either, typing still works.
 
 What we built and when is in the [build log](hackathon.md).

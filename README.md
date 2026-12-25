@@ -36,9 +36,9 @@ Town halls, PTA nights, company all-hands, meetups and classrooms.
 
 It helps the person asking, who doesn't have to wait for a mic to reach them. It helps the person answering, who can read the question instead of guessing at it. And it helps everyone who'd lose the question in a noisy room, or who's hard of hearing.
 
-<a href=".github/pictures/full-size/2-event-screen.png"><img src=".github/pictures/2-event-screen.png" width="420" alt="The big screen for an event in dark green. It says Got a question, with a code to scan, the letters VQWC and a photo of a woman standing up in a crowd."></a>
+<a href=".github/pictures/full-size/2-event-screen.png"><img src=".github/pictures/2-event-screen.png" width="420" alt="The big screen for an event in dark green. It says Got a question, with the event's name, a web address, a code to scan, the letters MPJJ and a photo of a woman standing up in a crowd."></a>
 
-<sub>An event with its own picture and colors, waiting for the first question.</sub>
+<sub>An event with its own picture and colors, waiting for its first question.</sub>
 
 ## How a question gets to the screen
 
@@ -49,11 +49,11 @@ It helps the person asking, who doesn't have to wait for a mic to reach them. It
 5. Spot a typo? You can edit your question or take it down for as long as it's up.
 
 <p>
-<a href=".github/pictures/full-size/3-phone-in-line.png"><img src=".github/pictures/3-phone-in-line.png" width="240" alt="A phone screen in light green that says You're 2nd in line, with a big 2nd and a Leave the line button."></a>
+<a href=".github/pictures/full-size/3-phone-in-line.png"><img src=".github/pictures/3-phone-in-line.png" width="240" alt="A phone screen in light green that says You're 2nd in line, with a big 2nd and two buttons, Check my mic and Leave the line."></a>
 <a href=".github/pictures/full-size/4-phone-your-turn.png"><img src=".github/pictures/4-phone-your-turn.png" width="240" alt="A phone screen in yellow that says You're up, with 20 seconds left, a big mic and three buttons, Start talking, Type it instead and Not now."></a>
 </p>
 
-<sub>Your place in line, then your turn.</sub>
+<sub>Check your mic while you wait, then it's your turn.</sub>
 
 The host runs the room from one page. They can call the next person, clear the screen, turn the lights down, add a picture of the event and pick its colors.
 
@@ -62,11 +62,11 @@ The host runs the room from one page. They can call the next person, clear the s
 Louder never rewrites what you said. The room sees every word while you talk, then Louder keeps the sentence with your question and drops the rest. The most it changes is taking a "so" or an "um" off the front and starting with a capital letter. If it misheard a word, you can fix it on your phone.
 
 <p>
-<a href=".github/pictures/full-size/5-before-whole-ramble.png"><img src=".github/pictures/5-before-whole-ramble.png" width="49%" alt="The big screen showing four sentences from Nora, who talks about Cedar Street, her daughter and two close calls before she asks about a crosswalk."></a>
-<a href=".github/pictures/full-size/6-after-only-the-question.png"><img src=".github/pictures/6-after-only-the-question.png" width="49%" alt="The same big screen, now green, with only Nora's question left. When are we getting a crosswalk on Cedar Street?"></a>
+<a href=".github/pictures/full-size/5-before-whole-ramble.png"><img src=".github/pictures/5-before-whole-ramble.png" width="49%" alt="The big screen while Nora is asking. We moved here in March and we love it, honestly we do, but the trucks start at 5 in the morning. What time are they allowed to start?"></a>
+<a href=".github/pictures/full-size/6-after-only-the-question.png"><img src=".github/pictures/6-after-only-the-question.png" width="49%" alt="The same big screen, now green, with only Nora's question left. What time are they allowed to start?"></a>
 </p>
 
-<sub>Before: everything Nora typed. After: only the question.</sub>
+<sub>Before: everything Nora said. After: only the question. We played a recording into the mic on the live site, and these are the words it heard.</sub>
 
 No chatbot is involved. It's a set of plain rules you can read in [question.ts](shared/question.ts). If it keeps the wrong sentence, tap the right one on your phone and the screen changes.
 
@@ -102,12 +102,12 @@ Words and names from an event are deleted after a day, and from the sample after
 
 ## What it can't do yet
 
-- **Endless mic time:** the site is free and shared, so there's a daily limit on talking. Typing always works.
+- **Endless mic time:** the site is free and shared, so talking has a daily limit, 30 turns for one browser and 300 for everyone. Typing always works.
 - **Every word:** in a noisy room it can mishear you. You can fix the words or pick another line on your phone.
 - **Checking questions first:** a question goes straight up. The host can clear it, but there's no approval step before it shows.
 - **Other languages:** it listens for English only. One typed sentence in any language still goes up as you wrote it.
 - **Every way of asking:** inside a longer story, "Tell me what happens if it rains." isn't seen as a question yet. You can tap it on your phone to put it up.
-- **Lots of event pages:** the free site reads 20 new event pages a day, and 180 a month. After that, hosts type the names in.
+- **Lots of event pages:** the free site reads 20 new event pages a day, and 180 in any 30 days. After that, hosts type the names in.
 - **Real halls:** we've checked it in browser windows from a small phone to a 4K TV, but not on an actual projector yet.
 
 ## Run it yourself

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T14:01:23Z
+- **Last updated:** 2026-12-25T14:05:28Z
 
 ## Partner evidence
 
@@ -58,7 +58,7 @@ The landing page is up, with the sample playing on it.
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event, and the host gets a private link. Sentry hears about crashes.
+People can start an event, and the host gets a private link. Sentry hears about crashes.
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
@@ -70,7 +70,7 @@ People can switch to another event.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
-Eight AI testers brought back 33 problems. The question finder now gets 55 of 58 right.
+Eight AI testers found 33 problems. The question finder now gets 55 of 58 right.
 Proof: `shared/question.ts`, `tests/speeches.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -134,7 +134,7 @@ Each event takes 60 hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-Our double tap guard was dropping real presses.
+The double tap guard was dropping real presses.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
@@ -146,15 +146,15 @@ Sentry hears when a service fails in Convex.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
-The question finder and color names moved to `shared/`.
+The question finder moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
 ### 2026-12-25 - 90ec259
-Photos now open in older browsers.
+Photos open in older browsers.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
 ### 2026-12-25 - 39925f1
-Tapping "Type it" and leaving holds the line for 30 seconds, not 80.
+Leaving after "Type it" holds the line for 30 seconds, not 80.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
@@ -166,7 +166,7 @@ Talking words have one switch.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
-The README links the two-hands-at-once script.
+The README links the two-hands script.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 46b8f0a
@@ -183,7 +183,7 @@ What didn't work: AssemblyAI's word times ignore pauses, so we timed the words f
 Proof: `tests/voice`.
 
 ### 2026-12-25 - 2a4a9a5
-Now set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
+Set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
@@ -228,26 +228,30 @@ Checked the last four mic messages.
 Proof: `src/parts/trouble.tsx`.
 
 ### 2026-12-25 - 2e9ca97
-The README and the judges' guide now lead with talking.
+The README and judges' guide lead with talking.
 Proof: `README.md`, `JUDGES.md`.
 
 ### 2026-12-25 - aa2a8ea
-A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days.
+One visitor could lock everybody out. Now each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days.
 Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
 
 ### 2026-12-25 - 3a5ac56
-Two seconds in another app and the mic closes. The words stay.
+The mic closes after two seconds in another app. The words stay.
 Proof: `src/lib/away.ts`, `tests/away.test.ts`.
 
 ### 2026-12-25 - 32db33a
-Starting an event now opens with the page link, so the title can fill itself in. What a host typed is never replaced.
+New events start from the page link, so the title fills itself in.
 What didn't work: a live read found 19 names but no title, so the page's share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
 ### 2026-12-25 - 93e1048
-Louder is on Convex production. A real event page filled in its own title and 39 names there.
+Louder is on Convex production. A real event page filled in its title and 39 names.
 Proof: `README.md`, `JUDGES.md`.
 
-### 2026-12-25 - Keep the web address on one line on the big screen
-The live address is longer than the test one and broke in half. Now it fits from 1280 wide to 4K.
+### 2026-12-25 - bb6fa8d
+The live address broke in half. Now it fits from 1280 wide to 4K.
 Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
+
+### 2026-12-25 - Retake the README's pictures on the live site
+The before and after pictures are now a spoken question, and every word came out right.
+Proof: `.github/pictures`, `README.md`.
