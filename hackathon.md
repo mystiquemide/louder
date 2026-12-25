@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T14:27:25Z
+- **Last updated:** 2026-12-25T14:36:18Z
 
 ## Partner evidence
 
@@ -24,242 +24,45 @@
 
 ## Log
 
-### 2026-12-24 - 93f9aca
-A blank React and Convex app that shows a live value.
-Proof: `src/App.tsx`, `.github/workflows/check.yml`.
-
-### 2026-12-24 - b248502
-A whole turn runs on Convex, one person at a time, every step on its own clock.
-What didn't work: a plain "10 an hour" limit can let 20 through as it resets.
-Proof: `convex/line.ts`, `convex/floor.ts`, `tests/live/two-taps.ts`.
-
-### 2026-12-24 - 0f95d0c
-Words go in and the question comes out, picked with plain rules and no model.
-Proof: `shared/question.ts`, `convex/words.ts`, `tests/question.test.ts`.
-
-### 2026-12-24 - 741bab7
-Same question counts once each. Speaker names come off the event page. Old rooms are deleted hourly.
-Proof: `convex/names.ts`, `convex/crons.ts`.
-
 ### 2026-12-24 - e956d4c
-With no question found, you get 10 seconds to pick a sentence.
-Proof: `shared/question.ts`, `tests/pick.test.ts`.
-
-### 2026-12-24 - f1ba50d
-Louder has screens, with typed questions. One computer is enough.
-Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`.
+A whole turn runs on Convex. You raise a hand, wait in line, get the turn, and your question goes up. Only one person can have the turn, even when two tap at once, and every step has its own clock. Words go in and the question comes out, picked with plain rules and no model. With no question found, you get 10 seconds to pick a sentence. The same question counts once for each person. Speaker names come off the event page through Firecrawl, AssemblyAI gives one-time mic passes, and old rooms are deleted every hour.
+What didn't work: a plain "10 an hour" limit can let 20 through as it resets, so each place has its own one-hour wait.
+Convex features: schema, indexes, queries, mutations, actions, scheduled functions, crons, rate limiter (`convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/names.ts`, `convex/mic.ts`, `convex/limits.ts`, `convex/crons.ts`, `tests/live/two-taps.ts`).
 
 ### 2026-12-24 - 89a82ea
-Typed questions can be 1,000 letters, and long ones work like a speech.
-Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
-
-### 2026-12-24 - bc301da
-The landing page is up, with the sample playing on it.
-Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
-
-### 2026-12-24 - 02c96b7
-People can start an event, and the host gets a private link. Sentry hears about crashes.
-Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
+Louder has screens. The big screen shows typed questions live, the extra words fall away and the question stays. The phone and the big screen sit side by side, so one computer is enough to try it. Everything fits from small phones to projectors, and people can pick the text size. Typed questions can be 1,000 letters, and long ones work like a speech.
+Convex features: realtime queries, static hosting (`src/parts/Stage.tsx`, `src/parts/Speech.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`, `convex/convex.config.ts`).
 
 ### 2026-12-24 - 55eb9e5
-Settings, a short guide and event colors.
-Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
-
-### 2026-12-25 - eea14de
-People can switch to another event.
-Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
-
-### 2026-12-25 - c2a601c
-Eight AI testers found 33 problems. The question finder now gets 55 of 58 right.
-Proof: `shared/question.ts`, `tests/speeches.ts`.
-
-### 2026-12-25 - 3aa7e8c
-People can edit or take down their own question.
-Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
-
-### 2026-12-25 - 4ac596f
-The code stays up for latecomers. "Not now" lets the next person go.
-Proof: `src/parts/Stage.tsx`, `convex/floor.ts`.
-
-### 2026-12-25 - c0b9098
-A question in Arabic reads right to left.
-Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
-
-### 2026-12-25 - 0bcc293
-Text size works on every page.
-Proof: `src/textSize.ts`.
-
-### 2026-12-25 - 660c0af
-The front page promises only what works.
-Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
-
-### 2026-12-25 - f637828
-Added the README, a guide for judges and pictures.
-Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
-
-### 2026-12-25 - afb89f6
-Running out of time now says time's up.
-Proof: `src/useTurn.ts`.
-
-### 2026-12-25 - 8af43ca
-The question finder spots "what about" with no question mark.
-Proof: `shared/question.ts`, `tests/question.test.ts`.
-
-### 2026-12-25 - e0b2fbb
-A cleared big screen now shows how to join.
-Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
-
-### 2026-12-25 - 381d0d1
-The side menu stays with your event.
-Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
-
-### 2026-12-25 - 38d0404
-The typing minute now starts with the first letter.
-Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
-
-### 2026-12-25 - 8d098ff
-The grey text in the typing box now opens with "Example:".
-Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
-
-### 2026-12-25 - 07edfd5
-The name box now says it's optional.
-Proof: `src/words.ts`, `src/parts/Fields.tsx`.
-
-### 2026-12-25 - be0cdeb
-The extra words now go faint before they fall away.
-Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
-
-### 2026-12-25 - 2047ebe
-Each event takes 60 hands at once, then 30 a minute.
-Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
-
-### 2026-12-25 - 1f7cdd2
-The double tap guard was dropping real presses.
-Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
-
-### 2026-12-25 - 150b516
-The guide's words are on `/app` once, not twice.
-Proof: `src/parts/Guide.tsx`.
-
-### 2026-12-25 - 303d4af
-Sentry hears when a service fails in Convex.
-Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
-
-### 2026-12-25 - 8b6a0c1
-The question finder moved to `shared/`.
-Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
-
-### 2026-12-25 - 1ad5321
-Photos open in older browsers.
-Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
-
-### 2026-12-25 - cfcc647
-Leaving after "Type it" holds the line for 30 seconds, not 80.
-Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
-
-### 2026-12-25 - b6f02a6
-The front page dropped its source links.
-Proof: `src/home/End.tsx`.
-
-### 2026-12-25 - 85de891
-Talking words have one switch.
-Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
+The landing page is up, with the sample playing on it. Anyone can start an event, and the host gets a private link to call the next person, clear a question and turn the lights down. Hosts can add a picture, or use the one from their event page. We added settings, a short guide, and event colors that change every screen at once. Sentry hears about crashes.
+Convex features: file storage, mutations, realtime queries (`src/pages/Home.tsx`, `src/pages/RunTheRoom.tsx`, `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `src/colors.ts`, `src/lib/report.ts`, `convex/rooms.ts`, `convex/pictures.ts`).
 
 ### 2026-12-25 - e177dfc
-The README links the two-hands script.
-Proof: `README.md`, `tests/live/two-taps.ts`.
+Eight AI testers found 33 problems, and most of this session went on fixing them. The question finder got 55 of 58 test questions right, then learned "what about" with no question mark. It moved to `shared/`, so the screens and the backend use the same rules.
+- **Asking:** people can switch events, and edit or take down their own question. The typing minute starts with the first letter, and running out says time's up. Examples open with "Example:", and the name box says it's optional.
+- **The room:** the join code stays up for latecomers and after a question is cleared. "Not now" lets the next person go. Leaving after "Type it" holds the line for 30 seconds, not 80. Each event takes 60 hands at once, then 30 a minute. The side menu stays with your event.
+- **Reading:** Arabic reads right to left, text size works on every page, the extra words go faint before they fall, and photos open in older browsers.
+- **Front page and docs:** it promises only what works and dropped its source links. Talking words have one switch, and the guide shows once. We added the README, a guide for judges and pictures.
 
-### 2026-12-25 - 0ba0ecc
-The first page that listens. Sound goes straight to AssemblyAI and words come back.
-Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
-
-### 2026-12-25 - 05fe947
-Words go through Convex at most four times a second, always the newest ones.
-Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
-
-### 2026-12-25 - 0764103
-Five recordings, each clean and with a crowd added. The voice agent model was faster but got two noisy questions wrong. The plain model got all four it tried right.
-What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound.
-Proof: `tests/voice`.
-
-### 2026-12-25 - 134003b
-Set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
-Proof: `src/lib/listen.ts`, `tests/voice`.
-
-### 2026-12-25 - ed0417b
-Tap, talk, and the room reads along.
-Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
-
-### 2026-12-25 - afa951f
-Halfway through with no question yet, both screens ask for one.
-Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
-
-### 2026-12-25 - 6693063
-A spoken turn with no question gives 10 seconds to tap one of your own lines. Tests replay real AssemblyAI answers.
-Proof: `tests/talk.test.ts`, `tests/voice`.
-
-### 2026-12-25 - 140dbba
-Ten things can go wrong with a mic, and each has its own message with typing one tap away.
-Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
-
-### 2026-12-25 - a33174d
-Sentry gets which mic problem it was, never what anyone said. Speaker names go to AssemblyAI as spelling hints.
-Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
-
-### 2026-12-25 - a066275
-You can now ask out loud. The front page says AssemblyAI may use the sound.
-Proof: `src/canTalk.ts`, `src/homeWords.ts`.
-
-### 2026-12-25 - da3e7a7
-A turn that ended with no question now just says "Thanks".
-Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
-
-### 2026-12-25 - ff46b39
-A blocked mic now comes with the steps for your browser. It guesses which one, and you can change it.
-What didn't work: on an iPhone every browser claims to be Safari, so anything unsure gets general steps.
-Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
-
-### 2026-12-25 - 51cb9ee
-Waiting in line? Check your mic. The sound stays on your device.
-Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
-
-### 2026-12-25 - 341fbc2
-Checked the last four mic messages.
-Proof: `src/parts/trouble.tsx`.
+Sentry now hears when a service fails in Convex.
+What didn't work: our double tap guard was dropping real presses, so it got fixed too.
+Convex features: mutations, scheduled functions, rate limiter (`shared/question.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/report.ts`, `src/oneTap.ts`, `src/textSize.ts`, `tests/speeches.ts`).
 
 ### 2026-12-25 - 68828aa
-The README and judges' guide lead with talking.
-Proof: `README.md`, `JUDGES.md`.
+You can ask out loud. Tap, talk, and the room reads along. Sound goes straight to AssemblyAI, and the words go through Convex at most four times a second, always the newest ones. Halfway through with no question yet, both screens ask for one. A spoken turn with no question gives 10 seconds to tap one of your own lines, and one that ends with none just says "Thanks".
+- **Picking a model:** we tried five recordings, each clean and with a crowd added. The voice agent model was faster but got two noisy questions wrong. The plain model got all four it tried right. Set to English, it got four of six more right. One is unclear, and one noisy one lost a word. Tests replay real AssemblyAI answers.
+- **When the mic won't work:** ten things can go wrong, and each has its own message with typing one tap away. A blocked mic comes with steps for your browser. While you wait in line you can check your mic, and that sound stays on your device.
+- **Privacy:** Sentry gets which mic problem it was, never what anyone said. The front page says AssemblyAI may use the sound. Speaker names go to AssemblyAI as spelling hints.
 
-### 2026-12-25 - a6cdb28
-One visitor could lock everybody out. Now each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days.
-Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
+The README and judges' guide now lead with talking.
+What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound. On an iPhone every browser claims to be Safari, so anything unsure gets general steps.
+Convex features: actions, mutations, realtime queries (`convex/mic.ts`, `src/lib/listen.ts`, `src/lib/sendWords.ts`, `src/lib/talk.ts`, `src/lib/check.ts`, `src/parts/trouble.tsx`, `src/micHelp.ts`, `tests/voice`).
 
-### 2026-12-25 - 8707d3d
-The mic closes after two seconds in another app. The words stay.
-Proof: `src/lib/away.ts`, `tests/away.test.ts`.
-
-### 2026-12-25 - 0ae1eeb
-New events start from the page link, so the title fills itself in.
-What didn't work: one page gave names but no title, so its share title stands in.
-Proof: `convex/names.ts`, `tests/names.test.ts`.
-
-### 2026-12-25 - 5228b8f
+### 2026-12-25 - bcf2fbf
 Louder went live on Convex production.
-Proof: `README.md`, `JUDGES.md`.
+- **Before that:** one visitor could use up everyone's mic time, so each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days. The mic closes after two seconds in another app, and the words stay. New events start from the page link, so the title fills itself in.
+- **After it, all live:** the web address fits on one line from 1280 wide to 4K. Build Break's own page came back as "Log in to Build Break", so sign-in, cookie, error and waiting pages can't be titles now. Leaving the app says we turned the mic off. Big screen headings keep their font with the lights down.
+- **README:** the before and after pictures are now a spoken question, and the tests picture shows 235 passing.
 
-### 2026-12-25 - e7abe5a
-The live address broke in half. Now it fits from 1280 wide to 4K. This went live too.
-Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
-
-### 2026-12-25 - 462e1d9
-The before and after pictures are now a spoken question, and every word came out right.
-Proof: `.github/pictures`, `README.md`.
-
-### 2026-12-25 - da8181a
-Build Break's own page came back as "Log in to Build Break". Sign-in, cookie, error and waiting pages can't be titles now.
-Proof: `convex/names.ts`, `tests/names.test.ts`.
-
-### 2026-12-25 - f33b8e7
-Leaving the app no longer reads like a settings problem. It says we turned the mic off. This and the title fix went live together.
-Proof: `src/words.ts`, `src/parts/trouble.tsx`.
+What didn't work: one page gave names but no title, so its share title stands in.
+Convex features: actions, internal mutations, rate limiter, static hosting (`convex/limits.ts`, `convex/names.ts`, `src/lib/away.ts`, `src/parts/trouble.tsx`, `src/look/stage.css`, `src/look/listening.css`, `tests/names.test.ts`, `.github/pictures`).
