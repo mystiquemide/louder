@@ -83,7 +83,7 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 | --- | --- | --- |
 | [Convex](https://convex.dev) | Keeps the line, runs the clock and gives one person the turn at a time, so every phone and screen agrees. It also keeps the event pictures and serves the site. | [floor.ts](convex/floor.ts), [line.ts](convex/line.ts), [words.ts](convex/words.ts) |
 | [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the speakers' names and the page's own picture. | [names.ts](convex/names.ts), [pagePicture.ts](convex/pagePicture.ts) |
-| [Sentry](https://sentry.io) | Tells us when a page breaks or loses its connection. It never gets what people typed. | [report.ts](src/lib/report.ts) |
+| [Sentry](https://sentry.io) | Tells us when a page breaks or loses its connection, or when Firecrawl, AssemblyAI or a picture download fails. It never gets what people typed. | [report.ts](src/lib/report.ts), [convex/report.ts](convex/report.ts) |
 
 The screens are React and TypeScript, built with Vite.
 
@@ -127,7 +127,13 @@ Two extras are optional. A Firecrawl key lets Louder read event pages, and witho
 npx convex env set FIRECRAWL_API_KEY your-key
 ```
 
-For crash reports, put your Sentry address in `.env.local` as `VITE_SENTRY_DSN`. The AssemblyAI key in [.env.example](.env.example) is for talking, so leave it out for now.
+For crash reports, put your Sentry address in `.env.local` as `VITE_SENTRY_DSN`. To hear about failures in Convex too, give it the same address:
+
+```bash
+npx convex env set SENTRY_DSN your-sentry-address
+```
+
+The AssemblyAI key in [.env.example](.env.example) is for talking, so leave it out for now.
 
 To run the same checks GitHub does:
 

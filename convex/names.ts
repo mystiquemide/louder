@@ -6,8 +6,10 @@ import {
   internalMutation,
   internalQuery,
   mutation,
+  type ActionCtx,
 } from "./_generated/server";
 import { limitPages } from "./limits";
+import { refused, report } from "./report";
 import { checkBrowser, findRoomAsHost, tidy } from "./rooms";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -37,7 +39,7 @@ export const read = action({
     if (copy) return foundOrNot(copy);
     const seconds = await ctx.runMutation(internal.names.countPage, { browser });
     if (seconds !== null) return { result: "daily limit", seconds };
-    const page = await askFirecrawl(url);
+    const page = await askFirecrawl(ctx, url);
     if (!page) return { result: "won't open" };
     await ctx.runMutation(internal.names.keepCopy, { url, ...page });
     return foundOrNot(page);
@@ -86,14 +88,17 @@ export const keepCopy = internalMutation({
 });
 
 /** The names on the page and the address of its share picture, or null if it won't open. Costs 5 credits. */
-async function askFirecrawl(url: string) {
+async function askFirecrawl(ctx: ActionCtx, url: string) {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) return null;
+  const where = "reading an event page";
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
   try {
     const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}`,
+        Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -112,14 +117,23 @@ async function askFirecrawl(url: string) {
       }),
       signal: giveUp.signal,
     });
-    if (!response.ok) return null;
-    const { data } = await response.json();
-    if (data?.metadata?.statusCode >= 400 || !Array.isArray(data?.json?.names)) return null;
+    const { data, code } = await response.json().catch(() => ({}));
+    // The page itself is down, missing or off limits, so nothing of ours is broken.
+    if (data?.metadata?.statusCode >= 400 || /^(SCRAPE|UNSUPPORTED|THIRD_PARTY)_/.test(code)) return null;
+    if (!response.ok) {
+      await report(ctx, refused(where, response.status));
+      return null;
+    }
+    if (!Array.isArray(data?.json?.names)) {
+      await report(ctx, { where, what: "StrangeAnswer" });
+      return null;
+    }
     const names = cleanNames(data.json.names);
     const { ogImage } = data.metadata ?? {};
     const picture = typeof ogImage === "string" && publicAddress(new URL(ogImage, url).href);
     return picture ? { names, picture } : { names };
   } catch {
+    await report(ctx, { where, what: giveUp.signal.aborted ? "TimedOut" : "Unreachable" });
     return null;
   } finally {
     clearTimeout(timer);

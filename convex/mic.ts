@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import { action, internalMutation } from "./_generated/server";
 import { myTurn } from "./floor";
 import { fail, limitMicStarts } from "./limits";
+import { refused, report } from "./report";
 
 const PASSES = "https://token.assemblyai.com/v1/token";
 const ANSWER_WITHIN_MS = 5000;
@@ -21,13 +22,16 @@ export const getPass = action({
   returns: v.string(),
   handler: async (ctx, me): Promise<string> => {
     await ctx.runMutation(internal.mic.start, me);
+    const key = process.env.ASSEMBLYAI_API_KEY;
+    if (!key) fail("mic_not_working");
+    const where = "getting a mic pass";
     const giveUp = new AbortController();
     const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
     try {
       const response = await fetch(PASSES, {
         method: "POST",
         headers: {
-          Authorization: process.env.ASSEMBLYAI_API_KEY!,
+          Authorization: key,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -39,7 +43,9 @@ export const getPass = action({
       });
       const { token } = response.ok ? await response.json() : {};
       if (typeof token === "string" && token) return token;
+      await report(ctx, response.ok ? { where, what: "StrangeAnswer" } : refused(where, response.status));
     } catch {
+      await report(ctx, { where, what: giveUp.signal.aborted ? "TimedOut" : "Unreachable" });
       if (giveUp.signal.aborted) fail("mic_no_answer");
     } finally {
       clearTimeout(timer);

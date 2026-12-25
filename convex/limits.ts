@@ -22,6 +22,8 @@ const limiter = new RateLimiter(components.rateLimiter, {
   picturesADay: { kind: "fixed window", rate: 60, period: DAY, start: 0 },
   pagePicturesADayPerBrowser: { kind: "fixed window", rate: 15, period: DAY, start: 0 },
   pagePicturesADay: { kind: "fixed window", rate: 90, period: DAY, start: 0 },
+  reportsPerProblem: { kind: "fixed window", rate: 1, period: HOUR, start: 0 },
+  reportsADay: { kind: "fixed window", rate: 20, period: DAY, start: 0 },
   sampleRoomsInAll: { kind: "fixed window", rate: 60, period: MINUTE, start: 0 },
 });
 
@@ -105,4 +107,10 @@ export async function limitPictures(ctx: MutationCtx, browser: string) {
 export async function limitPagePictures(ctx: MutationCtx, browser: string) {
   const mine = await limiter.limit(ctx, "pagePicturesADayPerBrowser", { key: browser });
   return mine.ok && (await limiter.limit(ctx, "pagePicturesADay")).ok;
+}
+
+/** Telling Sentry: the same problem once an hour, and 20 a day in all. */
+export async function limitReports(ctx: MutationCtx, problem: string) {
+  const again = await limiter.limit(ctx, "reportsPerProblem", { key: problem });
+  return again.ok && (await limiter.limit(ctx, "reportsADay")).ok;
 }

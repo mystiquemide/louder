@@ -1,9 +1,10 @@
 // Fetches the share picture from an event page, so the host's browser never visits the other site.
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, internalMutation } from "./_generated/server";
+import { action, internalMutation, type ActionCtx } from "./_generated/server";
 import { limitPagePictures } from "./limits";
 import { publicAddress } from "./names";
+import { refused, report } from "./report";
 import { checkBrowser } from "./rooms";
 
 const MOST_BYTES = 10_000_000;
@@ -20,7 +21,7 @@ export const get = action({
     const copy = url && (await ctx.runQuery(internal.names.copyOf, { url }));
     if (!copy || !copy.picture) return null;
     if (!(await ctx.runMutation(internal.pagePicture.count, { browser }))) return null;
-    return await download(copy.picture);
+    return await download(ctx, copy.picture);
   },
 });
 
@@ -30,7 +31,8 @@ export const count = internalMutation({
   handler: async (ctx, { browser }) => await limitPagePictures(ctx, browser),
 });
 
-async function download(from: string) {
+async function download(ctx: ActionCtx, from: string) {
+  const where = "fetching a page's picture";
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
   try {
@@ -43,10 +45,18 @@ async function download(from: string) {
         address = publicAddress(new URL(next, address).href);
         continue;
       }
-      return response.ok ? await readPicture(response) : null;
+      if (response.ok) {
+        const picture = await readPicture(response);
+        if (!picture) await report(ctx, { where, what: "StrangeAnswer" });
+        return picture;
+      }
+      // A picture that isn't there is the page's own mistake.
+      if (![404, 410].includes(response.status)) await report(ctx, refused(where, response.status));
+      return null;
     }
     return null;
   } catch {
+    await report(ctx, { where, what: giveUp.signal.aborted ? "TimedOut" : "Unreachable" });
     return null;
   } finally {
     clearTimeout(timer);

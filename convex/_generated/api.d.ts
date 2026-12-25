@@ -19,6 +19,7 @@ import type * as names from "../names.js";
 import type * as pagePicture from "../pagePicture.js";
 import type * as pictures from "../pictures.js";
 import type * as question from "../question.js";
+import type * as report from "../report.js";
 import type * as rooms from "../rooms.js";
 import type * as words from "../words.js";
 
@@ -40,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   pagePicture: typeof pagePicture;
   pictures: typeof pictures;
   question: typeof question;
+  report: typeof report;
   rooms: typeof rooms;
   words: typeof words;
 }>;
