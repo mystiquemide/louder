@@ -136,7 +136,7 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       };
     case "listening":
       return {
-        says: { title: phone.listening.title },
+        says: { title: view.nudge ? stage.nudge : phone.listening.title },
         tone: "night",
         clock: <Countdown endsAt={view.endsAt} over={turn.mic.is === "closing"} />,
         body: <Listening turn={turn} />,

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:08:14Z
+- **Last updated:** 2026-12-25T12:09:11Z
 
 ## Partner evidence
 
@@ -186,7 +186,12 @@ Proof: `tests/voice`.
 Now set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
-### 2026-12-25 - Let people talk into their phone
+### 2026-12-25 - c0460b2
 Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. Switched off until every mic problem has its own way out. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
 
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
+
+### 2026-12-25 - Ask if there's a question in there
+Halfway through with no question yet, the big screen and the phone both ask if there's one in there.
+
+Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.

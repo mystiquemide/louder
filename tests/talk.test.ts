@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { putTogether, type listen, type Message } from "../src/lib/listen";
 import { makeMic, type Trouble } from "../src/lib/talk";
-import { makeRoom, SECOND, startBackend, toWords, until, wait } from "./helpers";
+import { makeRoom, SECOND, startBackend, toWords, wait as jump, type Backend } from "./helpers";
 
 type Saved = { messages: { at: number; message: Message }[] };
 const voices = import.meta.glob<Saved>("./voice/*.json", { import: "default", eager: true });
@@ -50,6 +50,26 @@ function playing(messages: Saved["messages"] = []) {
   return { open, calls };
 }
 
+/** The real clock's, from before the tests take over the time. */
+const realTimeout = setTimeout;
+
+/** The backend takes a little real time to answer, so pretend time goes by in small steps around it. */
+async function step(t: Backend, ms: number) {
+  await new Promise((done) => realTimeout(done, 0));
+  await jump(t, ms);
+}
+async function wait(t: Backend, ms: number) {
+  for (let left = ms; left > 0; left -= 50) await step(t, Math.min(50, left));
+}
+const until = (t: Backend, moment: number) => wait(t, moment - Date.now());
+
+/** Lets the clock run a little at a time until it's done. */
+async function inSteps(doing: Promise<unknown>, t: Backend) {
+  let done = false;
+  void doing.finally(() => (done = true));
+  while (!done) await step(t, 10);
+}
+
 /** Ana's phone, in a real room with a pretend mic. */
 async function phone(open: Open, more: Partial<Parameters<typeof makeMic>[0]> = {}) {
   const t = startBackend();
@@ -72,13 +92,11 @@ async function phone(open: Open, more: Partial<Parameters<typeof makeMic>[0]> = 
   );
   const now = { open };
   const start = async (kept?: string[]) => {
-    void mic.start(kept);
-    await wait(t, 50);
+    await inSteps(mic.start(kept), t);
   };
   /** The page does this when the clock or the room says so. */
   const finish = async () => {
-    void mic.finish();
-    await wait(t, 600);
+    await inSteps(mic.finish(), t);
   };
   return { t, room, mic, told, now, start, finish };
 }
@@ -152,4 +170,26 @@ test("the mic stops when the turn ends some other way", async () => {
   expect(mic.now()).toMatchObject({ is: "off", words: [], trouble: null });
   await until(t, Date.now() + 20 * SECOND);
   expect(mic.now().is).toBe("off");
+});
+
+/** The same story, stopped before the question comes. */
+const noQuestion = () => voice("2-clean-b").filter(({ at }) => at < 11 * SECOND);
+
+test("the nudge comes at 15 seconds with no question, and goes once there's one", async () => {
+  const { room, start, finish, t } = await phone(playing(noQuestion()).open);
+  await start();
+  const { endsAt } = await room.stage();
+  await until(t, endsAt! - 15 * SECOND - 1);
+  expect((await room.stage()).nudge).toBe(false);
+  await until(t, endsAt! - 15 * SECOND);
+  expect((await room.stage()).nudge).toBe(true);
+  await finish();
+
+  const late = voice("2-clean-b").map(({ at, message }) => ({ at: at + 5 * SECOND, message }));
+  const other = await phone(playing(late).open);
+  await other.start();
+  await wait(other.t, 15.5 * SECOND);
+  expect((await other.room.stage()).nudge).toBe(true);
+  await wait(other.t, 8 * SECOND);
+  expect((await other.room.stage()).nudge).toBe(false);
 });
