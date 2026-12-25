@@ -36,7 +36,11 @@ export function InApp({
   };
   // Someone asking in a real event sees its colors here too.
   const asked = page === "/app/ask" ? asking : null;
-  const event = useEventColors(asked, useRoom(asked).room) ?? undefined;
+  const { room } = useRoom(asked);
+  const event = useEventColors(asked, room) ?? undefined;
+  const hosts = page === "/app/room" || page === "/app/new";
+  // Theirs to run, or the one they've joined.
+  const theirs = hosts ? hosting?.code : room?.code;
   usePaint(useMyColors() ?? event ?? null);
   return (
     <div className="window">
@@ -45,11 +49,8 @@ export function InApp({
           <Sidebar
             here={page}
             colors={event}
-            code={
-              page === "/app/room" || page === "/app/new"
-                ? (hosting?.code ?? null)
-                : (page === "/app/ask" && asking) || sample.code
-            }
+            code={hosts ? (theirs ?? null) : (asked ?? sample.code)}
+            screen={theirs ? `/r/${theirs}/stage` : undefined}
             making={page === "/app" && !sample.code && !sample.trouble}
             leaveRoom={() => ask(null)}
           />

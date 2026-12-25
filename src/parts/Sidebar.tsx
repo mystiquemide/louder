@@ -52,6 +52,7 @@ export function Sidebar({
   here,
   colors,
   code,
+  screen,
   making,
   leaveRoom,
 }: {
@@ -59,6 +60,8 @@ export function Sidebar({
   /** The event's, when someone is asking in one. */
   colors?: string;
   code: string | null;
+  /** Their event's own big screen. Without an event it's the sample's page. */
+  screen?: string;
   /** The room is on its way. */
   making: boolean;
   /** Back to the four letters, for joining another room. */
@@ -78,7 +81,7 @@ export function Sidebar({
           <Link
             key={href}
             name={name}
-            href={href}
+            {...(href === "/app" && screen ? { href: screen, target: "_blank" } : { href })}
             aria-label={long}
             aria-current={href === here ? "page" : undefined}
             onPress={href === here && href === "/app/ask" && !busy ? leaveRoom : undefined}

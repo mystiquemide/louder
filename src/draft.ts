@@ -16,7 +16,7 @@ export type Draft = {
 
 function read(): Draft | null {
   try {
-    return JSON.parse(recall("draft") ?? "null");
+    return JSON.parse(recall("newEvent") ?? "null");
   } catch {
     return null;
   }
@@ -28,7 +28,7 @@ export function pageWithPicture(code: string) {
   return draft?.made?.code === code && draft.read?.picture ? draft.url : undefined;
 }
 
-const save = (draft: Draft) => keep("draft", JSON.stringify(draft));
+const save = (draft: Draft) => keep("newEvent", JSON.stringify(draft));
 
 /** The one they were in the middle of, or a new one. */
 export function openDraft(): Draft {

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:46:30Z
+- **Last updated:** 2026-12-25T06:46:43Z
 
 ## Partner evidence
 
@@ -162,3 +162,9 @@ Tested in a real browser on a phone and a computer, with double taps 120 to 800 
 What didn't work: the first version also ignored someone who tabbed and typed right after a tap. Pressing any other key now clears it.
 Commit: "Count a double tap once and keep the keyboard's place".
 Proof: `src/oneTap.ts`, `src/useKeyboardPlace.ts`.
+
+### 2026-12-25 - d60cf8f
+Asking a question no longer wipes a half-made event, because the two are saved under different names now. And for someone in an event or running one, Big screen in the menu opens that event's own screen in a new tab, so their page and its code stay where they were. Without an event it still opens the sample.
+Tested in a real browser on a phone and a computer, as someone asking, as a host and with no event, and with an event left half made while a question went up.
+Commit: "Keep a half-made event and open the right big screen".
+Proof: `src/draft.ts`, `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
