@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:45:33Z
+- **Last updated:** 2026-12-25T11:46:14Z
 
 ## Partner evidence
 
@@ -169,6 +169,10 @@ Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 The README no longer quotes a test count that goes stale, and it links the script where two people raise a hand at once.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
-### 2026-12-25 - Add a page to test live words
+### 2026-12-25 - 46b8f0a
 The first page that listens. The mic's sound goes straight to AssemblyAI and the words come back while they're being said. It's a bare test page that no production build includes.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
+
+### 2026-12-25 - Send live words to every screen
+Words go through Convex at most four times a second, always the newest ones. A second screen shows them one after another, so they flow.
+Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.

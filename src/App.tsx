@@ -42,10 +42,10 @@ function pageFor(path: string) {
     return <BigScreen code={second.toUpperCase()} />;
   }
   if (first === "r" && second && !third) return <Phone code={second.toUpperCase()} />;
-  if (VoiceTest && first === "test" && second === "talk" && !third) {
+  if (VoiceTest && first === "test" && (second === "talk" || second === "watch") && !third) {
     return (
       <Suspense>
-        <VoiceTest />
+        <VoiceTest page={second} />
       </Suspense>
     );
   }
