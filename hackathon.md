@@ -5,13 +5,13 @@
 - **What it does:** Ask out loud into your phone, or type, and the whole room reads it on the big screen. If you ramble, the ramble falls away and only your question stays, in your own words.
 - **Live app:** https://determined-tapir-251.convex.site
 - **Repo:** private
-- **Frontend:** React, served by Convex static hosting at https://determined-tapir-251.convex.site
-- **Convex deployment:** production, determined-tapir-251
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://determined-tapir-251.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
-- **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
+- **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-24T11:38:57Z
 - **Last updated:** 2026-12-25T14:27:25Z
 
@@ -241,15 +241,15 @@ Proof: `src/lib/away.ts`, `tests/away.test.ts`.
 
 ### 2026-12-25 - 0ae1eeb
 New events start from the page link, so the title fills itself in.
-What didn't work: a live read found 19 names but no title, so the page's share title stands in.
+What didn't work: one page gave names but no title, so its share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
 ### 2026-12-25 - 5228b8f
-Louder is on Convex production. A real event page filled in its title and 39 names.
+Louder went live on Convex production.
 Proof: `README.md`, `JUDGES.md`.
 
 ### 2026-12-25 - e7abe5a
-The live address broke in half. Now it fits from 1280 wide to 4K.
+The live address broke in half. Now it fits from 1280 wide to 4K. This went live too.
 Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
 
 ### 2026-12-25 - 462e1d9
@@ -261,5 +261,5 @@ Build Break's own page came back as "Log in to Build Break". Sign-in, cookie, er
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
 ### 2026-12-25 - f33b8e7
-Leaving the app no longer reads like a settings problem. It says we turned the mic off.
+Leaving the app no longer reads like a settings problem. It says we turned the mic off. This and the title fix went live together.
 Proof: `src/words.ts`, `src/parts/trouble.tsx`.
