@@ -28,7 +28,7 @@ for (let count = 1; count <= ALL.length; count++) {
     then({ words }, count === ALL.length ? 700 : pause);
   }
 }
-then({ stage: "question", question }, 2400);
+then({ stage: "question", question }, 3900);
 // Once the question has settled, four neighbors have the same one.
 for (const shared of [1, 2, 3, 4]) then({ stage: "question", question, shared }, 430);
 const WHOLE = at + 4870;

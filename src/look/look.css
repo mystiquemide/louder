@@ -343,6 +343,18 @@ textarea::placeholder {
   background: var(--mark);
   color: #fff;
 }
+.picks small {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+/* Off the screen, but still theirs to tap */
+.picks.cut button:not([aria-pressed="true"]) {
+  background: none;
+  color: var(--quiet);
+  font-weight: 400;
+}
 
 /* The logo: three dots getting bigger until the last one speaks */
 .brand {

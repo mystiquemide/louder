@@ -116,7 +116,7 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         buttons: button("done", buttons.imDone, turn.finish, { main: true }),
       };
     case "sent":
-      return { says: { title: phone.roomSees }, head: phone.onScreen, body: <Picks turn={turn} /> };
+      return { says: { title: phone.roomSees, line: phone.allOfIt }, head: phone.onScreen, body: <Picks turn={turn} /> };
     case "editing":
       return {
         says: phone.editing,
@@ -155,10 +155,10 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       };
     case "sees":
       return {
-        says: {
-          title: phone.roomSees,
-          line: turn.sentences.length > 1 ? phone.wrongLine : undefined,
-        },
+        says:
+          turn.sentences.length > 1
+            ? { title: phone.keptOne, line: phone.wrongLine }
+            : { title: phone.roomSees },
         head: phone.onScreen,
         body: <Picks turn={turn} />,
         buttons: panel ? (

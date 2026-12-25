@@ -1,5 +1,5 @@
 // What someone fills in or taps between the title and the buttons.
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { letters, MOST_IN_QUESTION, type Turn } from "../useTurn";
 import { WORDS } from "../words";
 
@@ -95,7 +95,7 @@ export function QuestionField({ turn }: { turn: Turn }) {
   );
 }
 
-/** Opens a long list with the picked line in the middle. */
+/** Moves a long list so the picked line is in the middle. */
 function showPicked(list: HTMLDivElement | null) {
   const picked = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
   if (!list || !picked) return;
@@ -110,8 +110,15 @@ export function Picks({ turn }: { turn: Turn }) {
   const up = turn.sentences.findLastIndex(
     (one) => turn.question && bare(one).endsWith(bare(turn.question)),
   );
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => showPicked(list.current), [up]);
+  // With one line there was nothing to cut.
+  const cut = up >= 0 && turn.sentences.length > 1;
   return (
-    <div className="picks" ref={showPicked}>
+    <div className={cut ? "picks cut" : "picks"} ref={list}>
+      <span className="unseen" aria-live="polite">
+        {cut && `${WORDS.phone.kept}: ${turn.sentences[up]}`}
+      </span>
       {turn.sentences.map((sentence, i) => (
         <button
           key={i}
@@ -122,6 +129,7 @@ export function Picks({ turn }: { turn: Turn }) {
           disabled={turn.busy || turn.now === "sent"}
           onClick={() => turn.choose(i)}
         >
+          {cut && i === up && <small>{WORDS.phone.kept}</small>}
           {sentence}
         </button>
       ))}

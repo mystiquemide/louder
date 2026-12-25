@@ -164,13 +164,16 @@ export const WORDS = {
     listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
     onScreen: "On the screen now",
     roomSees: "Here’s what the room sees",
+    allOfIt: "All of it, just for a moment.",
+    keptOne: "We kept one line",
+    kept: "The room sees this",
     editing: { title: "Fix your question", line: "The room keeps the old one until you send this." },
     off: {
       title: "Your question left the screen",
       line: "Your new words are saved. Raise your hand to ask again.",
     },
     down: { title: "It’s off the screen", line: "You can raise your hand again." },
-    wrongLine: "Wrong line? Tap the right one.",
+    wrongLine: "The rest is off the screen. Wrong line? Tap the right one.",
     noQuestion: {
       title: "No question in that one",
       line: "Tap a line to leave it on the screen, or let the next person go.",

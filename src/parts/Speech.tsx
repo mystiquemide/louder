@@ -15,6 +15,8 @@ const TO_TYPE = 60;
 const LEAST = 2.8;
 const LEAST_PX = 17;
 const SMALLEST = 0.8;
+/** How long the extra words stay on, dimmed, so the room sees what's being cut. */
+const SEE_THE_CUT = 1500;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Speech({
@@ -42,7 +44,7 @@ export function Speech({
   if (talking && landed) setLanded(false);
 
   const start = talking ? -1 : findIn(spoken, now);
-  const falling = start >= 0 && !landed && !calm();
+  const falling = start >= 0 && !landed;
   const kept = !talking && !falling;
   const words = falling ? spoken : now;
   const stays = (i: number) => i >= start && i < start + now.length;
@@ -77,9 +79,13 @@ export function Speech({
     return () => watch.disconnect();
   });
 
-  // Everything but the question drops off the bottom.
+  // Everything but the question goes faint, waits a moment, then drops away.
   useLayoutEffect(() => {
     if (!falling || !box.current) return;
+    if (calm()) {
+      const timer = setTimeout(() => setLanded(true), SEE_THE_CUT);
+      return () => clearTimeout(timer);
+    }
     const all = [...box.current.querySelectorAll("span")];
     const far = box.current.closest(".stage")!.clientHeight;
     const drops = all
@@ -88,13 +94,12 @@ export function Speech({
         const lean = i % 2 ? 14 : -12;
         return one.animate(
           [
-            { transform: "none", opacity: 1 },
-            { transform: `translateY(${far * 0.5}px) rotate(${lean}deg)`, opacity: 1, offset: 0.82 },
+            { transform: "none" },
             { transform: `translateY(${far * 0.6}px) rotate(${lean * 1.3}deg)`, opacity: 0 },
           ],
           {
             duration: 720,
-            delay: (i * 47) % 420,
+            delay: SEE_THE_CUT + ((i * 47) % 420),
             fill: "forwards",
             easing: "cubic-bezier(.5,0,.9,.6)",
           },

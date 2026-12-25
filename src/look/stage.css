@@ -197,6 +197,11 @@
   display: inline-block;
   max-width: 100%;
 }
+/* Cut, but still there for a moment */
+.stage [data-falls] {
+  opacity: 0.3;
+  transition: opacity 0.4s;
+}
 .stage .lands {
   animation: drop 0.3s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
 }

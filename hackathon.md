@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:38:42Z
+- **Last updated:** 2026-12-25T08:49:20Z
 
 ## Partner evidence
 
@@ -55,11 +55,11 @@ Typed questions can be 1,000 letters, and long ones work like a speech. Someone 
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
-The landing page is up. The app's own stage plays the sample on an outdoor movie screen in a town square. Ten small fixes followed after a read through every screen (aafd7fb).
+The landing page is up. The app's own stage plays the sample on an outdoor movie screen in a town square. Ten small fixes followed (aafd7fb).
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. The browser makes two small JPEGs, which drops the location hidden in phone photos. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed. A double tap on Next skipped nobody, and someone without the key gets no controls.
+People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Pictures are shrunk in the browser, which drops the location hidden in phone photos. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
 What didn't work: stopping a new picture halfway used to lose the old one too. Now the old one comes back (a2cca7a).
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `convex/pagePicture.ts`, `src/lib/report.ts`, `tests/pictures.test.ts`, `tests/report.test.ts`.
 
@@ -68,7 +68,7 @@ Settings, a short guide for first-time visitors, and colors. A host picks a colo
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/colors.ts`, `src/colors.ts`, `tests/colors.test.ts`.
 
 ### 2026-12-25 - eea14de
-Small fixes after using it: people can switch to another event, the color picker reads better, and buttons stay visible over every part of the front page.
+Small fixes after using it: people can switch to another event, the color picker reads better.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
 
 ### 2026-12-25 - c2a601c
@@ -95,7 +95,6 @@ Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
 
 ### 2026-12-25 - 660c0af
 The front page only promises what works today, so the lines about raising your voice are off until talking is built. That was the last of the 33 problems.
-What didn't work: one check didn't finish at three window sizes, because its test people had to wait in line.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
@@ -113,7 +112,6 @@ Proof: `convex/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
 Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely pressed Clear the screen, which left only the town. Now a cleared screen shows the event's name, the code and the QR code. Tested in a real browser from a phone to a 4K TV.
-What didn't work: at Large on a squarish projector the code touched the buttons, so it grows less there.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
@@ -121,13 +119,18 @@ Three of the eight outside testers lost their event in the side menu. Now Big sc
 Proof: `src/pages/InApp.tsx`, `src/pages/AskPage.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time. Tested in a real browser on `/r/CODE`, `/app/ask` and `/app`.
+The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
-Testers thought they had to delete the grey text in the typing box. It now opens with "Example:" in a lighter weight, and still goes at the first letter. The code box starts empty, with "Example: MAPL" under it. Tested in a real browser at five window sizes.
+Testers thought they had to delete the grey text in the typing box. It now opens with "Example:" in a lighter weight, and still goes at the first letter.
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 
-### 2026-12-25 - Say that a name is optional
-A shy tester was put off by the name box. It now says the name is optional and that a blank one shows up as "Someone in the room". `/app` has no name box, so it says no name is needed. Tested in a real browser at five window sizes.
+### 2026-12-25 - 5e1fc3a
+A shy tester was put off by the name box. It now says the name is optional and that a blank one shows up as "Someone in the room".
 Proof: `src/words.ts`, `src/parts/Fields.tsx`, `src/parts/moment.tsx`.
+
+### 2026-12-25 - Show what gets cut
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped. With reduced motion nothing moves, and a screen reader hears the kept line. Tested in a real browser from a phone to a TV.
+What didn't work: on small screens the kept line sat out of view, so the list now scrolls to it.
+Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
