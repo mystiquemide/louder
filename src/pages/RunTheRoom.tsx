@@ -72,7 +72,7 @@ export function RunTheRoom({ link, changing }: { link?: string; changing: boolea
   const event = { code: room.code, hostKey };
   if (changing) {
     return (
-      <PictureSteps event={event} picture={room.picture} fromRoom onDone={() => go("/app/room")} />
+      <PictureSteps event={event} room={room} fromRoom onDone={() => go("/app/room")} />
     );
   }
   return <Controls room={room} event={event} />;
@@ -141,7 +141,7 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
           {line.next.length > 0 ? (
             <Rows
               rows={line.next.map((name, i) =>
-                i === 0 ? placeRow(name, i) : { name, says: WORDS.app.placeInLine(i + 2) },
+                i === 0 ? placeRow(name, i) : { name, says: WORDS.app.placeInLine(i + 1) },
               )}
             />
           ) : (

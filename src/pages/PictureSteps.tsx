@@ -1,10 +1,11 @@
 // Adding the event's picture: choose it, move it into place, and save it. It's part of
 // New event, and Run the room opens it at /app/room/picture.
 import { useAction, useMutation } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { useAfter, useLost } from "../clock";
+import { COLORS, setFor, valuesFor } from "../colors";
 import { pageWithPicture } from "../draft";
 import type { Hosting } from "../hosting";
 import { browserId } from "../keep";
@@ -13,15 +14,30 @@ import { Button } from "../parts/Button";
 import { Icon } from "../parts/Icon";
 import { Page } from "../parts/Page";
 import { Place } from "../parts/Place";
-import { Framed, type Frame, type Picture } from "../parts/Scene";
+import { Framed, type Frame } from "../parts/Scene";
+import { Stage, type View } from "../parts/Stage";
 import { Toast } from "../parts/Toast";
 import { readRefusal } from "../refusal";
 import { shrink, type Problem, type Shrunk } from "../shrink";
+import type { Room } from "../useRoom";
 import { WORDS } from "../words";
 
 const { picture: words, buttons } = WORDS;
 const MIDDLE: Frame = { x: 50, y: 50, closer: 1 };
 const WHOLE: Frame = { ...MIDDLE, closer: 0 };
+
+/** The big screen with nobody talking. */
+const QUIET: View = {
+  stage: "empty",
+  name: null,
+  words: [],
+  question: null,
+  shared: 0,
+  nudge: false,
+  endsAt: null,
+  typing: null,
+  step: 0,
+};
 
 type Step =
   | { at: "choose" | "opening" | "added" }
@@ -33,12 +49,12 @@ type Step =
 
 export function PictureSteps({
   event,
-  picture,
+  room: { picture, colors, dark },
   fromRoom = false,
   onDone,
 }: {
   event: Hosting;
-  picture: Picture | null;
+  room: Pick<Room, "picture" | "colors" | "dark">;
   fromRoom?: boolean;
   onDone: () => void;
 }) {
@@ -269,8 +285,13 @@ export function PictureSteps({
           moment={{
             says: words.added,
             body: (
-              <div className="shape wide beside">
-                {picture && <Framed src={picture.big} frame={picture.frame} />}
+              // The real one, small. The host's own colors stay off it.
+              <div
+                className="shape wide"
+                style={valuesFor(setFor(colors) ?? COLORS.louder) as CSSProperties}
+                inert
+              >
+                <Stage view={QUIET} code={code} picture={picture} dark={dark} />
               </div>
             ),
             buttons: (

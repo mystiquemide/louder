@@ -266,6 +266,11 @@
   line-height: 1.4;
 }
 
+.app-main .page-buttons:has(+ .peek) {
+  position: static;
+  box-shadow: none;
+}
+
 /* Asking from the app */
 .ask > *,
 .ask > .bones > * {

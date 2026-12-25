@@ -186,3 +186,10 @@ The sample plays in step when it's open in two windows, because they share the m
 Tested in a real browser: the words in two windows matched eight times out of eight over 15 seconds, and the console had nothing in it on the front page and all four pages of the app.
 Commit: "Keep two sample windows in step".
 Proof: `src/useSample.ts`, `convex/colorSets.ts`, `src/pages/BigScreenPage.tsx`.
+
+### 2026-12-25 - 2e15871
+Pictures look right in three more places. The town no longer has a strip missing from its top left corner. People who type an event's code see the event's picture when they're asked for a name, the same as people who scan. And "That's your big screen" shows the real screen, small, in the event's colors, even when the host picked other colors for themselves. The host's list also counts places the way phones do now.
+Tested in a real browser on a phone and a computer, with an event in evergreen and a host in cherry.
+What we got wrong: the missing strip looked like a bad photo. It was the blank patch that keeps text from showing behind the buttons, sitting on top of the picture.
+Commit: "Show the event's picture and colors where they belong".
+Proof: `src/pages/PictureSteps.tsx`, `src/pages/AskPage.tsx`, `src/look/app.css`.

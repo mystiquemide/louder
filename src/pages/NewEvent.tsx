@@ -323,7 +323,7 @@ function PictureStep({ event, onDone }: { event: Hosting; onDone: () => void }) 
   useLayoutEffect(() => {
     if (gone) goInstead("/app/room");
   }, [gone]);
-  if (is === "open") return <PictureSteps event={event} picture={room.picture} onDone={onDone} />;
+  if (is === "open") return <PictureSteps event={event} room={room} onDone={onDone} />;
   return (
     <Page
       now="loading"

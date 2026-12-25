@@ -177,5 +177,13 @@ function InRoom({
       </>
     );
   }
-  return <Page now={turn.refused ? "refused" : turn.now} moment={moment} />;
+  const naming = turn.now === "name" && !turn.refused;
+  return (
+    <Page
+      now={turn.refused ? "refused" : turn.now}
+      picture={naming && room?.picture != null}
+      own={room?.picture}
+      moment={moment}
+    />
+  );
 }
