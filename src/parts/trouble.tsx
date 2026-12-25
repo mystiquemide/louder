@@ -132,7 +132,7 @@ export function troubleMoment(turn: Turn, where: Where): Moment {
     case "left":
       return {
         clock,
-        says: noMic.blocked,
+        says: words.length > 0 ? noMic.left : { title: noMic.left.title },
         buttons: (
           <>
             {again(true)}

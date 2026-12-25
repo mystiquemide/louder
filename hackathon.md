@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T14:25:38Z
+- **Last updated:** 2026-12-25T14:27:25Z
 
 ## Partner evidence
 
@@ -256,6 +256,10 @@ Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
 The before and after pictures are now a spoken question, and every word came out right.
 Proof: `.github/pictures`, `README.md`.
 
-### 2026-12-25 - Never name an event after a sign-in page
+### 2026-12-25 - da8181a
 Build Break's own page came back as "Log in to Build Break". Sign-in, cookie, error and waiting pages can't be titles now.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
+
+### 2026-12-25 - Say why the mic went off after leaving the app
+Leaving the app no longer reads like a settings problem. It says we turned the mic off, and that your words are still here.
+Proof: `src/words.ts`, `src/parts/trouble.tsx`.

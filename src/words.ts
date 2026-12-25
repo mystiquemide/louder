@@ -206,6 +206,7 @@ export const WORDS = {
     /** When the mic won't work. Typing is always one of the buttons. */
     noMic: {
       blocked: { title: "Your mic’s turned off", line: "Type it now, or turn it on and try again." },
+      left: { title: "You left the app, so we turned your mic off", line: "Your words are still here." },
       none: {
         title: "We can’t find a mic here",
         line: "Type your question instead.",
