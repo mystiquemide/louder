@@ -1,6 +1,7 @@
 // Sends the mic's sound to AssemblyAI, which answers with words while they're being said.
 import { whenAway } from "./away";
 import pcm from "./pcm.js?url&no-inline";
+import { steady } from "./steady";
 
 const ADDRESS = "wss://streaming.assemblyai.com/v3/ws";
 const RATE = 16_000;
@@ -21,12 +22,14 @@ export type Message =
  * noisy room it hears a stray "Oh" or "What" before anyone has said a thing.
  */
 export function putTogether() {
-  // Each message carries its whole turn again, so it replaces what that turn had.
+  // Each message carries its whole turn again. A settled one replaces what that turn had.
   const turns: Heard[][] = [];
   let settled = false;
   return (message: Message) => {
     if (message.type !== "Turn") return null;
-    turns[message.turn_order] = message.words.map(({ text, start, end }) => ({ text, start, end }));
+    const heard = message.words.map(({ text, start, end }) => ({ text, start, end }));
+    const shown = turns[message.turn_order] ?? [];
+    turns[message.turn_order] = message.end_of_turn ? heard : steady(shown, heard);
     settled ||= message.end_of_turn;
     const words = turns.flat();
     return words.length > 1 || settled ? words : [];
