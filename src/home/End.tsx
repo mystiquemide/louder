@@ -6,7 +6,7 @@ import sentry from "../pictures/tools/sentry.svg";
 import { HOME } from "../homeWords";
 import { Mark } from "../parts/Icon";
 import { Link } from "../parts/Link";
-import { GITHUB, WORDS } from "../words";
+import { WORDS } from "../words";
 import { Scene } from "./Photo";
 import { Snow } from "./Snow";
 import { TryIt } from "./TryIt";
@@ -85,7 +85,6 @@ export function Foot() {
             {WORDS.louder}
           </span>
           <p>{foot.about}</p>
-          <p>{foot.madeBy}</p>
         </div>
         <div>
           <h3>{foot.product}</h3>
@@ -104,12 +103,6 @@ export function Foot() {
           <Link name="foot-voice" href="/voice">
             {foot.yourVoice}
           </Link>
-        </div>
-        <div>
-          <h3>{menu.source}</h3>
-          <a href={GITHUB}>{foot.code}</a>
-          <a href={`${GITHUB}/blob/main/hackathon.md`}>{foot.log}</a>
-          <a href={`${GITHUB}/blob/main/LICENSE`}>{foot.license}</a>
         </div>
       </div>
       <div className="end">

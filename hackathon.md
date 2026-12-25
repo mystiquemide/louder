@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T10:57:34Z
+- **Last updated:** 2026-12-25T11:00:25Z
 
 ## Partner evidence
 
@@ -146,13 +146,17 @@ Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nob
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
-The question finder and the color names need no Convex, so they moved to `shared/`. Nothing works differently.
+The question finder and color names need no Convex, so they moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
 ### 2026-12-25 - 90ec259
-Older browsers can't open the kind of photo the front page used, and one that failed was never tried again. Now each has a spare, gets more tries, and shows a plain block until one loads.
+Older browsers couldn't open the front page's photos. Now each has a spare, gets more tries, and shows a plain block until one loads.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
-### 2026-12-25 - Move on when someone leaves while typing
-Someone who tapped "Type it" and left held the line up for 80 seconds. Now their page says it's still there every 5 seconds, and the line moves on after 30 without a word. Slow typists and reloads keep their turn, tested in real browsers.
+### 2026-12-25 - 39925f1
+Someone who tapped "Type it" and left held the line up for 80 seconds. Now their page says it's still there every 5 seconds, and the line moves on after 30 without a word. Slow typists keep their turn.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
+
+### 2026-12-25 - Take the source links off the front page
+The front page no longer links to the source or names its maker. The menu and the footer close up around what's left.
+Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.

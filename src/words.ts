@@ -10,8 +10,6 @@ export function nth(place: number) {
 /** Keeps a name in its own direction, so one in Arabic doesn't move the words around it. */
 const own = (name: string) => `\u2068${name}\u2069`;
 
-export const GITHUB = "https://github.com/mystiquemide/louder";
-
 export const WORDS = {
   louder: "Louder",
   headline: "Ask out loud. The whole room reads your question.",

@@ -18,7 +18,7 @@ import { Mark } from "../parts/Icon";
 import { Link } from "../parts/Link";
 import { HolidaySwitch } from "../parts/Season";
 import { showPart } from "../path";
-import { GITHUB, WORDS } from "../words";
+import { WORDS } from "../words";
 
 export function Home() {
   const page = useRef<HTMLDivElement>(null);
@@ -61,7 +61,6 @@ export function Home() {
           <Link name="menu-answers" href="/answers">
             {HOME.menu.answers}
           </Link>
-          <a href={GITHUB}>{HOME.menu.source}</a>
         </nav>
         <HolidaySwitch />
         <TryIt name="menu-try" />

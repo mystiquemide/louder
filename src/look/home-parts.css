@@ -494,16 +494,13 @@ figcaption {
 }
 .links {
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  grid-template-columns: 1.7fr 1fr 1fr;
   gap: 2.25rem;
   margin-top: clamp(3.75rem, 7vw, 6.5rem);
 }
 .links p {
   max-width: 20em;
   margin-top: 0.875rem;
-}
-.links p + p {
-  color: var(--nmute);
 }
 .front footer h3 {
   margin-bottom: 0.5rem;
