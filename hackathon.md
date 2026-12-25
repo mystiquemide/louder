@@ -170,7 +170,7 @@ The README links the two-hands script.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 0ba0ecc
-The first page that listens. The mic's sound goes straight to AssemblyAI and words come back as they're said.
+The first page that listens. Sound goes straight to AssemblyAI and words come back.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - 05fe947
@@ -191,11 +191,11 @@ Tap, talk, and the room reads along.
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - afa951f
-Halfway through with no question yet, both screens ask if there's one in there.
+Halfway through with no question yet, both screens ask for one.
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - 6693063
-A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI.
+A spoken turn with no question gives 10 seconds to tap one of your own lines. Tests replay real AssemblyAI answers.
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
 ### 2026-12-25 - 140dbba
@@ -220,7 +220,7 @@ What didn't work: on an iPhone every browser claims to be Safari, so anything un
 Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
 
 ### 2026-12-25 - 51cb9ee
-Waiting in line? Say anything and see the bars move. The sound stays on your device.
+Waiting in line? Check your mic. The sound stays on your device.
 Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
 
 ### 2026-12-25 - 341fbc2
@@ -260,6 +260,6 @@ Proof: `.github/pictures`, `README.md`.
 Build Break's own page came back as "Log in to Build Break". Sign-in, cookie, error and waiting pages can't be titles now.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
 
-### 2026-12-25 - Say why the mic went off after leaving the app
-Leaving the app no longer reads like a settings problem. It says we turned the mic off, and that your words are still here.
+### 2026-12-25 - f33b8e7
+Leaving the app no longer reads like a settings problem. It says we turned the mic off.
 Proof: `src/words.ts`, `src/parts/trouble.tsx`.
