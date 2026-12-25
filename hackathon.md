@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T09:05:43Z
+- **Last updated:** 2026-12-25T09:06:34Z
 
 ## Partner evidence
 
@@ -29,12 +29,12 @@ Set up a blank React and Convex app that shows a live value. Every push runs the
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
-A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock. On the development deployment two people tapped at the same moment 20 times, with one winner every time.
+A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock. Two people tapped at the same moment 20 times, with one winner every time.
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
 Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/floor.test.ts`, `tests/live/two-taps.ts`.
 
 ### 2026-12-24 - 0f95d0c
-Words go in and the question comes out, picked with plain rules and no model. It got 37 of 40 written speeches right. AssemblyAI gave one real pass on the development deployment.
+Words go in and the question comes out, picked with plain rules and no model. It got 37 of 40 written speeches right. AssemblyAI gave one real pass.
 Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
@@ -42,7 +42,7 @@ Anyone can tap Same question once. Louder reads speaker names off the event page
 Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
 
 ### 2026-12-24 - e956d4c
-"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. Everything a public site could be flooded with has a cap. Four real browsers ran a whole event.
+"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. Four real browsers ran a whole event.
 Proof: `convex/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
 
 ### 2026-12-24 - f1ba50d
@@ -84,7 +84,7 @@ The code stays on the big screen while people ask, so latecomers can join. Someo
 Proof: `src/parts/Stage.tsx`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.
 
 ### 2026-12-25 - c0b9098
-A question in Arabic reads right to left, and hidden characters that flip text are dropped. A place in line no longer counts the person already talking. The sample plays in step when it's open in two windows (2e15871).
+A question in Arabic reads right to left, and hidden characters that flip text are dropped. A place in line no longer counts the person already talking. Two sample windows stay in step (2e15871).
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`, `src/useSample.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 0bcc293
@@ -96,7 +96,7 @@ The front page only promises what works today, so the lines about raising your v
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
-Added the README, a guide for judges and pictures, and made this log shorter. The setup steps worked on a fresh copy.
+Added the README, a guide for judges and pictures, and made this log shorter.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
 ### 2026-12-25 - bb51c3e
@@ -105,7 +105,7 @@ Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
 The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark.
-What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions. Both are tests now.
+What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions.
 Proof: `convex/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
@@ -138,6 +138,10 @@ One person could have filled all 200 places in line by changing their browser's 
 What it doesn't stop: someone patient can still fill a line slowly.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
-### 2026-12-25 - Stop swallowing quick taps
+### 2026-12-25 - 981f2a4
 A tester pressed "Raise my hand" and nothing happened. They thought it was the second tab, but our own double tap guard was dropping the press. It ignored a second tap in the same spot for a whole second, even after a name was filled in. Now filling in anything clears it, and it only lasts half a second. Two tabs in one browser follow the same turn, checked in a sample and a real event.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
+
+### 2026-12-25 - Put the guide on the page once
+The "See how it works" words were on `/app` twice, once to look at and once for screen readers. Now one copy does both, and it looks the same.
+Proof: `src/parts/Guide.tsx`.

@@ -25,18 +25,14 @@ export function Guide({
   });
   return (
     <section className="panel guide" data-now="guide">
-      <div>
-        {/* All three take up room, so the button never moves. */}
+      <div aria-live="polite">
+        {/* All three take up room, so the button never moves. Nobody sees or hears the other two. */}
         {cards.map(({ title, line }, i) => (
-          <div key={title} className={i === card ? undefined : "later"} aria-hidden="true">
+          <div key={title} className={i === card ? undefined : "later"}>
             <h2>{title}</h2>
             <p>{line}</p>
           </div>
         ))}
-        <div className="unseen" aria-live="polite">
-          <h2>{cards[card].title}</h2>
-          <p>{cards[card].line}</p>
-        </div>
         <Button
           name="skip-guide"
           onClick={() => {
