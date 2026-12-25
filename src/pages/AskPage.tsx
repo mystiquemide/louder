@@ -8,7 +8,7 @@ import { momentOf } from "../parts/moment";
 import { Page } from "../parts/Page";
 import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
-import { useTurn } from "../useTurn";
+import { inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function AskPage({
@@ -165,7 +165,17 @@ function InRoom({
       </main>
     );
   }
-  return (
-    <Page now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "page", size)} />
-  );
+  const moment = momentOf(turn, "page", size);
+  // Free to go: not in line, not in their turn, and not looking at their own question.
+  if (!inPlay(turn.hand) && !turn.onStage) {
+    moment.buttons = (
+      <>
+        {moment.buttons}
+        <Button name="different-code" disabled={turn.busy} onClick={startOver}>
+          {WORDS.buttons.differentCode}
+        </Button>
+      </>
+    );
+  }
+  return <Page now={turn.refused ? "refused" : turn.now} moment={moment} />;
 }

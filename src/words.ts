@@ -378,6 +378,7 @@ export const WORDS = {
     sameQuestion: "Same question",
     readAlong: "Read along",
     join: "Join",
+    differentCode: "Use a different code",
     useThisOne: "Use this one",
     next: "Next",
     readThePage: "Read the page",

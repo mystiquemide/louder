@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T00:36:06Z
+- **Last updated:** 2026-12-25T00:40:26Z
 
 ## Partner evidence
 
@@ -114,3 +114,10 @@ Tested in a real browser at six sizes, from a small phone to a computer, with th
 What isn't right yet: on a phone, the floating Try it button is hard to pick out while it passes over this part, because both are the same blue.
 Commit: "Make the voice section blue".
 Proof: `src/look/home-parts.css`.
+
+### 2026-12-25 - 9e1f132
+Someone who joined one event from the app can switch to another. "Use a different code" sits under Raise my hand and goes back to the four letters. It's gone while they're in line, in their turn or looking at their own question, and it never shows on the page people get from scanning.
+Tested in a real browser with two events: joining one, going back by keyboard, a reload, joining the other in its own colors, and every step of a turn in between. The page was checked at 22 sizes.
+What didn't work: on a small phone with the keyboard up, two buttons covered the name box. Now the box and Raise my hand stay in view, upright and sideways.
+Commit: "Let people switch events".
+Proof: `src/pages/AskPage.tsx`, `src/look/app.css`.
