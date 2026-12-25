@@ -80,8 +80,8 @@ export const WORDS = {
           line: "You’ll see their name in the line, right here.",
         },
         {
-          title: "Press Next",
-          line: "It calls the next person. They get 30 seconds, then the screen keeps their question.",
+          title: "Let them ask, then press Next",
+          line: "The first person’s called for you. Next calls whoever’s after them.",
         },
       ],
       skip: "Skip this",

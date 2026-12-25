@@ -8,8 +8,18 @@ import { OpenScreen } from "./OpenScreen";
 
 const { title, steps, skip } = WORDS.guide.host;
 
-export function StartGuide({ code, done }: { code: string; done: boolean[] }) {
-  const now = done.indexOf(false);
+export function StartGuide({
+  code,
+  done,
+  asked,
+}: {
+  code: string;
+  done: boolean[];
+  /** A question is up, so it's time for Next. Any sooner and it skips someone. */
+  asked: boolean;
+}) {
+  const first = done.indexOf(false);
+  const now = first === 2 && !asked ? -1 : first;
   return (
     <section className="now-card starting" data-part="start-guide">
       <div>

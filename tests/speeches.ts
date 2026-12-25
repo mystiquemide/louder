@@ -1,4 +1,4 @@
-// 40 speeches, and the question that should be left from each.
+// 58 speeches, and the question that should be left from each. The last 18 are typed the way people really type.
 export const speeches: { said: string; question: string | null }[] = [
   {
     said: "When does the new library open on weekends?",
@@ -159,5 +159,77 @@ export const speeches: { said: string; question: string | null }[] = [
   {
     said: "Where do I park? Sorry, no, what I meant was the bus.",
     question: "Where do I park?",
+  },
+  {
+    said: "hey so im really tired its been a long night anyway who is paying for all this",
+    question: "Who is paying for all this",
+  },
+  {
+    said: "so i live by the school and my kids walk every day and the cars go so fast when are you putting in a crossing",
+    question: "When are you putting in a crossing",
+  },
+  {
+    said: "hi um sorry ive never done this before but when are they fixing the lights",
+    question: "When are they fixing the lights",
+  },
+  {
+    said: "I live on Oak Street. When does the bridge open",
+    question: "When does the bridge open",
+  },
+  {
+    said: "My truck lost a wheel cover. I would like to know what the town is doing about the potholes.",
+    question: "I would like to know what the town is doing about the potholes.",
+  },
+  {
+    said: "My truck lost a wheel cover last Tuesday. I would like to know what the town is doing about the potholes on Main Street and whether anybody is going to repair the sidewalk next to the bakery before somebody really gets hurt this winter",
+    question: "I would like to know what the town is doing about the potholes on Main Street and whether anybody is going to repair the sidewalk next to the bakery before somebody really gets hurt this winter",
+  },
+  {
+    said: "My truck lost a wheel cover I'd like to know what the town is doing about the potholes",
+    question: "I'd like to know what the town is doing about the potholes",
+  },
+  {
+    said: "Do you know what i mean? Can someone tell me when theyre getting fixed",
+    question: "Can someone tell me when theyre getting fixed",
+  },
+  {
+    said: "The lights are out on my road, do you know what i mean? My mum is 71 and she walks home. It gets dark at four now. Can someone tell me when theyre getting fixed",
+    question: "Can someone tell me when theyre getting fixed",
+  },
+  {
+    said: "hey, so im really tired, its been a long night, anyway who is paying for all this?",
+    question: "Who is paying for all this?",
+  },
+  {
+    said: "if main street is closed on saturdays where are people going to park",
+    question: "If main street is closed on saturdays where are people going to park",
+  },
+  {
+    said: "i love the pool and the kids love it how much does it cost to keep it open",
+    question: "How much does it cost to keep it open",
+  },
+  {
+    said: "the bus is late every day why cant you fix it",
+    question: "Why cant you fix it",
+  },
+  {
+    said: "so yeah i guess my thing is how come nobody tells us anything",
+    question: "How come nobody tells us anything",
+  },
+  {
+    said: "I like the plan. Is the pool staying open",
+    question: "Is the pool staying open",
+  },
+  {
+    said: "When I was a kid we had a bus and it was great",
+    question: null,
+  },
+  {
+    said: "the man who is paying for it is my uncle and he told me what the plan is",
+    question: null,
+  },
+  {
+    said: "I just want to say the library is great do you know what i mean",
+    question: null,
   },
 ];

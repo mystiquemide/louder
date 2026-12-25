@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T00:49:22Z
+- **Last updated:** 2026-12-25T06:28:09Z
 
 ## Partner evidence
 
@@ -52,7 +52,7 @@ Proof: `convex/words.ts`, `convex/names.ts`, `convex/crons.ts`, `tests/same.test
 
 ### 2026-12-24 - 1e24754
 Five fixes before the screens. "St. Mary's" and "J. Lopez" stay in one piece, and "Is this thing on?" isn't taken for a question. If no question is found, the speaker has 10 seconds to pick one of their own sentences or skip. A turn closes as soon as the phone says the last words are saved. An open screen gets nothing instead of an error when its room ends, and there are caps on events, the line, mic passes, page reads and Same question.
-Tested each rule and its clock, and the question finder still gets 37 of the 40 written speeches. On the development deployment, four real browsers ran a whole event with typed questions and pretend speech, 33 checks in all: a picked line, a skip, a phone that went quiet, and a room ending with every screen open. The stage changed about a tenth of a second after Done. No live voice yet.
+Tested each rule and its clock, and the question finder still gets 37 of the 40 written speeches (55 of 58 since 2026-12-25). On the development deployment, four real browsers ran a whole event with typed questions and pretend speech, 33 checks in all: a picked line, a skip, a phone that went quiet, and a room ending with every screen open. The stage changed about a tenth of a second after Done. No live voice yet.
 What didn't work: an open screen isn't told the moment its time is up, only when something changes or the hourly clean-up runs, so screens need to watch the end time themselves. A sentence that really ends in "U.S." or "plan B." runs into the next one.
 Commits: "Tell real questions from mic checks", "Let people pick a line when no question is found", "Cap how much one browser or room can do", "Keep open screens calm when a room ends", "End the turn once the last words are saved".
 Proof: `convex/question.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/line.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`, `tests/ended.test.ts`, `tests/question.test.ts`.
@@ -140,3 +140,11 @@ On phones, the Try it button that floats over the front page has a thin white ou
 Tested in a real browser on two phone sizes, over the blue section and over the pale ones. The front page on a computer hasn't changed.
 Commit: "Outline the floating button".
 Proof: `src/look/home.css`.
+
+### 2026-12-25 - eea14de
+Eight test people used Louder start to finish and brought back 33 problems. This is the first of the fixes. The question finder now copes with how people really type. A long ramble with no full stops gets cut where the question starts, so "hi um sorry ive never done this before but when are they fixing the lights" goes up as "When are they fixing the lights". "I would like to know", "can someone tell me" and a question with no question mark all count, and "do you know what i mean?" doesn't. The host's third step now says to let them ask before pressing Next, and it only lights up once a question is on the screen, so nobody loses their turn.
+Tested on the test people's own sentences plus the ones it already knew: 55 of 58 are right, and nothing it got right before broke. Six of them were sent through a real room on the development address. The host's list was run on a computer and a phone.
+What didn't work: the first version took half a spoken sentence, like "is it", for a question. While someone's still talking, only a finished question counts.
+What isn't right yet: it still misses three, like "Tell me what happens if it rains."
+Commit: "Find the question in a ramble".
+Proof: `convex/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`, `src/parts/StartGuide.tsx`.

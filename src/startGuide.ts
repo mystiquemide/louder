@@ -6,7 +6,7 @@ import type { View } from "./parts/Stage";
 const GUIDE = "hostGuide";
 const DONE = "done";
 
-/** This browser opened an event's big screen, or pressed Next in it. */
+/** This browser opened an event's big screen, or pressed Next after a question. */
 export const didOpenScreen = (code: string) => keep("openedScreen", code);
 export const didPressNext = (code: string) => keep("pressedNext", code);
 

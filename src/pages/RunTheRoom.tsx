@@ -119,6 +119,7 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
   const start = useStartGuide(code, view);
   if (!view || !line) return <Loading />;
   const quiet = view.stage === "empty";
+  const asked = view.stage === "question";
   return (
     <main className="app-main" data-now="running">
       <div className="heading">
@@ -132,9 +133,9 @@ function Controls({ room, event }: { room: Room; event: Hosting }) {
       </div>
       <div className="run">
         {!(quiet && start) && (
-          <NowCard view={view} event={event} dark={room.dark} onNext={() => didPressNext(code)} />
+          <NowCard view={view} event={event} dark={room.dark} onNext={() => asked && didPressNext(code)} />
         )}
-        {start && <StartGuide code={code} done={start} />}
+        {start && <StartGuide code={code} done={start} asked={asked} />}
         <section className="box" data-part="line">
           <h2>{WORDS.app.inLine}</h2>
           {line.next.length > 0 ? (

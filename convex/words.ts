@@ -37,7 +37,7 @@ export const save = mutation({
     const now = Date.now();
     const lastSecond = live.savedAt.filter((at) => now - at < 1000);
     if (lastSecond.length >= SAVES_A_SECOND) return "too fast";
-    const question = findQuestion(words.map((one) => one.text).join(" "));
+    const question = findQuestion(words.map((one) => one.text).join(" "), false);
     await ctx.db.patch("live", live._id, {
       words,
       save,

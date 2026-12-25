@@ -2,13 +2,13 @@ import { expect, test } from "vitest";
 import { findQuestion, splitSentences } from "../convex/question";
 import { speeches } from "./speeches";
 
-test("at least 37 of the 40 speeches leave the right question", () => {
+test("at least 55 of the 58 speeches leave the right question", () => {
   const misses = speeches.flatMap(({ said, question }, i) => {
     const got = findQuestion(said);
     return got === question ? [] : [{ speech: i + 1, got, question }];
   });
   console.log(`${speeches.length - misses.length} of ${speeches.length} right`, misses);
-  expect(speeches).toHaveLength(40);
+  expect(speeches).toHaveLength(58);
   expect(misses.length).toBeLessThanOrEqual(3);
 });
 
