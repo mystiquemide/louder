@@ -621,7 +621,11 @@ input[type="range"]::-moz-range-thumb {
   height: 1.25rem;
 }
 @media (hover: hover) {
-  .event.past button:hover {
+  /* The whole row at once, with the bin a step darker under the mouse */
+  .event.past:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--snow));
+  }
+  .event.past .bin:hover {
     background: var(--shade);
   }
 }
