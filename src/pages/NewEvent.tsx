@@ -7,6 +7,7 @@ import { useAfter } from "../clock";
 import { openDraft, useDraft, type Draft } from "../draft";
 import { host, hostLink, type Hosting } from "../hosting";
 import { browserId } from "../keep";
+import { addMyEvent } from "../myEvents";
 import { go, goInstead, useStep } from "../path";
 import { Block, Bones } from "../parts/Bones";
 import { Button } from "../parts/Button";
@@ -14,9 +15,12 @@ import { HostLink } from "../parts/HostLink";
 import { NameBoxes } from "../parts/NameBoxes";
 import { OpenScreen } from "../parts/OpenScreen";
 import { Page } from "../parts/Page";
+import { Toast } from "../parts/Toast";
+import { YourEvents } from "../parts/YourEvents";
 import { readRefusal } from "../refusal";
 import { useRoom } from "../useRoom";
 import { linesFor, WORDS } from "../words";
+import { PastEvent } from "./PastEvent";
 import { PictureSteps } from "./PictureSteps";
 
 const { newEvent, buttons } = WORDS;
@@ -28,15 +32,25 @@ const tidy = (text: string) => text.replace(/\s+/g, " ").trim();
 export function NewEvent() {
   // Each step remembers whose it is, so Back from a newer event can't mix two up.
   const at = useStep();
+  const [said, say] = useState<string>();
   useLayoutEffect(() => {
     if (!at) goInstead("/app/new", `page ${openDraft().id}`);
   }, [at]);
   if (!at) return null;
   const [step, id] = at.split(" ");
-  return <Steps key={id} id={id} step={step} />;
+  return (
+    <>
+      {step === "event" ? (
+        <PastEvent key={id} id={id} say={say} />
+      ) : (
+        <Steps key={id} id={id} step={step} say={say} />
+      )}
+      {said && <Toast says={said} gone={() => say(undefined)} />}
+    </>
+  );
 }
 
-function Steps({ id, step }: { id: string; step: string }) {
+function Steps({ id, step, say }: { id: string; step: string; say: (line: string) => void }) {
   const [draft, change] = useDraft(id);
   const [refused, setRefused] = useState<string>();
   const busy = useRef(false);
@@ -62,6 +76,7 @@ function Steps({ id, step }: { id: string; step: string }) {
         const { code, hostKey } = await createEvent({ browser: browserId(), title });
         made = { code, hostKey, title };
         host({ code, hostKey });
+        addMyEvent({ code, hostKey, title });
       } else if (made.title !== title) {
         await rename({ code: made.code, hostKey: made.hostKey, title });
         made = { ...made, title };
@@ -93,6 +108,7 @@ function Steps({ id, step }: { id: string; step: string }) {
       change={change}
       onRead={() => next("names")}
       onSkip={() => next("name")}
+      say={say}
     />
   );
 }
@@ -158,11 +174,13 @@ function PageLink({
   change,
   onRead,
   onSkip,
+  say,
 }: {
   draft: Draft;
   change: (changes: Partial<Draft>) => void;
   onRead: () => void;
   onSkip: () => void;
+  say: (line: string) => void;
 }) {
   const hint = useId();
   const readPage = useAction(api.names.read);
@@ -277,7 +295,9 @@ function PageLink({
           </>
         ),
       }}
-    />
+    >
+      <YourEvents say={say} />
+    </Page>
   );
 }
 

@@ -1,4 +1,5 @@
 // A page beside the sidebar: a title, a line, something to fill in, and the buttons.
+import type { ReactNode } from "react";
 import type { Moment } from "./moment";
 import { useKeyboardPlace } from "../useKeyboardPlace";
 import { ShowSidebar } from "./HideSidebar";
@@ -9,12 +10,15 @@ export function Page({
   moment: { says, clock, head, body, buttons },
   picture = false,
   own,
+  children,
 }: {
   now: string;
   moment: Moment;
   /** Shows the town, or the event's own picture. */
   picture?: boolean;
   own?: Picture | null;
+  /** What comes under the buttons. */
+  children?: ReactNode;
 }) {
   const place = useKeyboardPlace<HTMLElement>(now);
   return (
@@ -32,6 +36,7 @@ export function Page({
           <Scene picture={own} big />
         </div>
       )}
+      {children}
     </main>
   );
 }

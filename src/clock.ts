@@ -77,3 +77,11 @@ export function useStill() {
   };
   return [still, moved] as const;
 }
+
+/** 7 PM, or 5:30 AM where the hour isn't a whole one, by the clock where they are. */
+export function clockTime(at: number) {
+  const time = new Date(at);
+  const minute = time.getMinutes() === 0 ? undefined : "2-digit";
+  // The space never breaks, so PM stays beside its number.
+  return time.toLocaleTimeString("en-US", { hour: "numeric", minute }).replace(/\s/, "\u00a0");
+}

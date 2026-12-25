@@ -1,4 +1,5 @@
 // The mic won't work, so what happened and what to do instead. Typing is always one tap away.
+import { clockTime } from "../clock";
 import { go } from "../path";
 import type { Turn } from "../useTurn";
 import { WORDS } from "../words";
@@ -149,12 +150,4 @@ export function troubleMoment(turn: Turn, where: Where): Moment {
     default:
       return { clock, says: noMic.noAnswer, buttons: typeOrAgain };
   }
-}
-
-/** 7 PM, or 5:30 AM where the hour isn't a whole one, by the clock where they are. */
-function clockTime(at: number) {
-  const time = new Date(at);
-  const minute = time.getMinutes() === 0 ? undefined : "2-digit";
-  // The space never breaks, so PM stays beside its number.
-  return time.toLocaleTimeString("en-US", { hour: "numeric", minute }).replace(/\s/, "\u00a0");
 }

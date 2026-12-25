@@ -25,7 +25,7 @@ No mic handy? **Type it instead** shows you the same thing.
 | How does it find the question without an AI model? | [question.ts](shared/question.ts), with its [58 test questions](tests/speeches.ts) |
 | How does a public site with no login stay within its free limits? | [limits.ts](convex/limits.ts) |
 | How is the mic kept safe on a public site? | [mic.ts](convex/mic.ts) |
-| What gets deleted, and when? | [crons.ts](convex/crons.ts) |
+| What gets deleted, and when? Words and names go after a day. The host's own browser keeps the questions, without names, until the host deletes them. | [crons.ts](convex/crons.ts), [myEvents.ts](src/myEvents.ts) |
 
 The mic has a daily limit for each browser and one for the whole site. If you hit either, typing still works.
 

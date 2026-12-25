@@ -6,7 +6,7 @@ import { liveIn, moveOn, myTurn, sentencesIn, showQuestion, showTyped } from "./
 import { fail } from "./limits";
 import { findHand } from "./line";
 import { findQuestion, splitSentences, trimStart } from "../shared/question";
-import { checkBrowser, clean, findRoom, roomByCode } from "./rooms";
+import { askedIn, checkBrowser, clean, findRoom, keyFits, roomByCode } from "./rooms";
 import { word } from "./schema";
 
 const SAVES_A_SECOND = 4;
@@ -97,9 +97,21 @@ export const takeDown = mutation({
   returns: v.null(),
   handler: async (ctx, { code, browser }) => {
     const room = await findRoom(ctx, code);
-    await myQuestionUp(ctx, room, browser);
+    const { asked } = await myQuestionUp(ctx, room, browser);
+    await ctx.db.patch("questions", asked._id, { takenDown: true });
     await moveOn(ctx, room, "missed");
     return null;
+  },
+});
+
+/** Host: every question that went up, in order and in its last words, for the host's own browser. No names. */
+export const allAsked = query({
+  args: { code: v.string(), hostKey: v.string() },
+  returns: v.union(v.array(v.string()), v.null()),
+  handler: async (ctx, { code, hostKey }) => {
+    const room = await roomByCode(ctx, code);
+    if (!room || !(await keyFits(room, hostKey))) return null;
+    return await askedIn(ctx, room._id);
   },
 });
 

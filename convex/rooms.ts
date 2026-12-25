@@ -1,7 +1,8 @@
 // Makes a sample room or a real one, and opens a room by its code.
 import { v } from "convex/values";
 import { isOwn, isSet } from "../shared/colorSets";
-import type { Doc } from "./_generated/dataModel";
+import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
 import {
   mutation,
   query,
@@ -99,6 +100,29 @@ export const setColors = mutation({
     return null;
   },
 });
+
+/** Host: ends the event now, and gives back every question for the host to keep. */
+export const end = mutation({
+  args: { code: v.string(), hostKey: v.string() },
+  returns: v.array(v.string()),
+  handler: async (ctx, { code, hostKey }) => {
+    const room = await findRoomAsHost(ctx, code, hostKey);
+    const questions = await askedIn(ctx, room._id);
+    // From here it's like any event whose day is up. The clean-up comes now instead of within the hour.
+    await ctx.db.patch("rooms", room._id, { expiresAt: Date.now() });
+    await ctx.scheduler.runAfter(0, internal.crons.deleteOld, {});
+    return questions;
+  },
+});
+
+/** The questions that went up, without the ones their askers took down. */
+export async function askedIn(ctx: QueryCtx, room: Id<"rooms">) {
+  const all = await ctx.db
+    .query("questions")
+    .withIndex("by_room", (q) => q.eq("room", room))
+    .take(1000);
+  return all.filter((one) => !one.takenDown).map((one) => one.question);
+}
 
 /** A room by its code. An event that's over still opens for a week, with only its name, colors and picture. */
 export const open = query({
@@ -259,7 +283,7 @@ function toHex(bytes: Uint8Array) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function keyFits(room: Doc<"rooms">, hostKey: string) {
+export async function keyFits(room: Doc<"rooms">, hostKey: string) {
   return (
     room.hostKeyHash !== undefined &&
     room.hostKeyHash === (await scramble(hostKey))

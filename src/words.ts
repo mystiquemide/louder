@@ -143,7 +143,7 @@ export const WORDS = {
     lost: { title: "Reconnecting", line: "This screen will catch up on its own." },
     ended: {
       title: "That’s a wrap",
-      line: "This event has ended. Its words are deleted.",
+      line: "This event has ended. Louder deletes its words.",
     },
     lightsDown: "Lights down",
     lightsUp: "Lights up",
@@ -298,7 +298,7 @@ export const WORDS = {
     },
     ended: {
       title: "This event has ended",
-      line: "The words from it are deleted. You can still try Louder on your own.",
+      line: "Louder deletes the words from it. You can still try Louder on your own.",
     },
   },
 
@@ -385,8 +385,38 @@ export const WORDS = {
     nameNumber: (number: number) => `Name ${number}`,
     ready: {
       title: "Your event is ready",
-      line: "Save this host link. It’s the only way back to these controls. Your event lasts a day.",
+      line: "Save this host link. It brings you back to these controls on any device. Your event lasts a day.",
     },
+  },
+
+  events: {
+    title: "Your events",
+    open: "Open",
+    past: "Past",
+    openNow: (code: string) => `Open now, code ${code}`,
+    closes: (day: string, time: string) => `Closes ${day} at ${time}`,
+    today: "today",
+    tomorrow: "tomorrow",
+    /** Friday, December 18, with the year once it's an old one. */
+    date: (at: number) =>
+      new Date(at).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+      }),
+    questions: (count: number) =>
+      count === 0 ? "No questions" : count === 1 ? "1 question" : `${count} questions`,
+    deleteOne: (title: string) => `Delete ${title}`,
+    sureDelete: (title: string) =>
+      `Delete ${title}? Its questions go too, and you can’t get them back.`,
+    sureEnd: (title: string) =>
+      `End ${title}? Phones and the big screen will say it’s over. Its questions stay here.`,
+    deleted: "Deleted",
+    ended: "Event ended",
+    noCopy: "Your browser didn’t allow the copy",
+    onlyHere:
+      "Only this browser remembers them. We don’t save anyone’s name here, and Louder deletes its own copy after a day.",
   },
 
   picture: {
@@ -460,7 +490,7 @@ export const WORDS = {
     },
     ended: {
       title: "This event has ended",
-      line: "Events last a day. The words from it are deleted.",
+      line: "Louder deletes the words from it. The questions are under New event, in the browser you made it in.",
     },
     offline: {
       title: "You’re offline",
@@ -541,6 +571,11 @@ export const WORDS = {
     startAnEvent: "Start an event",
     startANewEvent: "Start a new event",
     askInstead: "Ask a question instead",
+    endEvent: "End event",
+    keepItOpen: "Keep it open",
+    delete: "Delete",
+    keepIt: "Keep it",
+    copyQuestions: "Copy questions",
   },
 };
 

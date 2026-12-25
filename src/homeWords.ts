@@ -198,13 +198,13 @@ export const HOME = {
       title: "What happens to your voice",
       lines: [
         "Your voice goes to AssemblyAI, which turns it into text and may use the sound to improve its service. Louder never saves the sound.",
-        "The words from an event are deleted after a day, and words from the sample after an hour.",
+        "Louder deletes the words from an event after a day, and words from the sample after an hour. The host’s own browser keeps the questions, without names, until the host deletes them.",
       ],
     },
     {
       title: "What happens to your words",
       lines: [
-        "The words from an event are deleted after a day, and words from the sample after an hour.",
+        "Louder deletes the words from an event after a day, and words from the sample after an hour. The host’s own browser keeps the questions, without names, until the host deletes them.",
       ],
     },
   ),

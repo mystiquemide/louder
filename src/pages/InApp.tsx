@@ -4,6 +4,7 @@ import "../look/app.css";
 import { useEventColors, useMyColors, usePaint } from "../colors";
 import { useHosting } from "../hosting";
 import { keep, recall, useKept } from "../keep";
+import { Remember } from "../parts/Remember";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
 import { useGrowing } from "../textSize";
@@ -71,6 +72,7 @@ export function InApp({
             making={page === "/app" && !sample.code && !sample.trouble}
             leaveRoom={() => ask(null)}
           />
+          <Remember />
         </SafePart>
         <SafePart key={page}>
           {page === "/app" ? (

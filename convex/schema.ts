@@ -114,6 +114,8 @@ export default defineSchema({
     question: v.string(),
     using: spokenOrTyped,
     shared: v.number(),
+    // Its asker took it off the screen, so the host never gets a copy.
+    takenDown: v.optional(v.boolean()),
   }).index("by_room", ["room"]),
 
   // One row for each browser that tapped Same question.

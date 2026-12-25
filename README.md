@@ -55,7 +55,7 @@ It helps the person asking, who doesn't have to wait for a mic to reach them. It
 
 <sub>Check your mic while you wait, then it's your turn.</sub>
 
-The host runs the room from one page. They can call the next person, clear the screen, turn the lights down, add a picture of the event and pick its colors.
+The host runs the room from one page. They can call the next person, clear the screen, turn the lights down, add a picture of the event and pick its colors. Under **New event** they can end it, and read or copy its questions later.
 
 ## It keeps your words
 
@@ -98,7 +98,7 @@ The screens are React and TypeScript, built with Vite.
 
 Your voice goes to AssemblyAI, which turns it into text and may use the sound to improve its service. Louder never saves the sound. The mic check stays on your device and isn't sent anywhere. There's no account, so we never ask for an email address. Your words are on the big screen, and anyone with the event's four letters can read them there.
 
-Words and names from an event are deleted after a day, and from the sample after an hour. An event's title, picture and colors stay one more week, so an old link can say it's over. Then those go too.
+Louder deletes the words and names from an event after a day, or as soon as the host ends it, and from the sample after an hour. The host's own browser keeps the questions, without names, until the host deletes them. If you take your question down, that copy goes too. An event's title, picture and colors stay one more week, so an old link can say it's over. Then those go too.
 
 ## What it can't do yet
 

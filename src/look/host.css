@@ -509,3 +509,197 @@ input[type="range"]::-moz-range-thumb {
     width: max(12rem, calc((100cqh - 12.5rem) * 1.78));
   }
 }
+
+/* The host's own events, under the page link box */
+.ask > .events {
+  max-width: 53.75rem;
+  margin-top: 1rem;
+}
+.events h2,
+.past-event h2 {
+  font-size: 1.5625rem;
+}
+.events h3 {
+  margin: 1rem 0 0.5rem;
+  color: var(--quiet);
+  font: 700 1rem/1.3 var(--body);
+}
+.events ul,
+.all-asked {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.events > p {
+  margin-top: 1rem;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 1.375rem;
+  background: var(--snow);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.event > span,
+.event > button:first-child > span:last-child {
+  display: grid;
+}
+.event strong {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+.event b {
+  color: var(--pine);
+}
+.event strong ~ span {
+  color: var(--quiet);
+}
+.shot {
+  display: grid;
+  place-items: center;
+  width: 5.75rem;
+  aspect-ratio: 4/3;
+  border-radius: 0.9375rem;
+  background: var(--blue);
+  color: var(--ink);
+  overflow: hidden;
+}
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shot svg {
+  width: 45%;
+}
+.event-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.event .btn:not(.main) {
+  background: var(--ice);
+}
+.event.past {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0 0.75rem 0 0;
+}
+.event.past button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.event.past > button:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: inherit;
+  text-align: start;
+}
+.event.past .bin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.bin svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (hover: hover) {
+  .event.past button:hover {
+    background: var(--shade);
+  }
+}
+.event.sure {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 1rem 1.25rem;
+  background: var(--pink);
+}
+.event.sure p {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.event.sure .btn.main {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.event.sure .btn:not(.main) {
+  background: var(--snow);
+}
+
+/* One of them, opened */
+.past-title {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+.past-title .shot {
+  flex: none;
+  width: 7.75rem;
+}
+.app-main .past-title h1 + p {
+  margin-top: 0.25rem;
+}
+.past-event .page-buttons {
+  position: static;
+  margin-top: 0;
+  box-shadow: none;
+}
+.past-event h2 {
+  margin-top: 0.5rem;
+}
+.all-asked {
+  counter-reset: asked;
+}
+.all-asked li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.375rem;
+  background: var(--snow);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.all-asked li::before {
+  counter-increment: asked;
+  content: counter(asked);
+  color: var(--quiet);
+}
+@container app (max-width: 759px) {
+  .shot {
+    width: 4.5rem;
+  }
+  .past-title .shot {
+    width: 6rem;
+  }
+  .event:not(.past) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .event.sure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-buttons {
+    grid-column: 1/-1;
+  }
+  .event-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

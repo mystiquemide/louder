@@ -67,3 +67,21 @@ async function draw(photo: HTMLImageElement, { width, bytes }: typeof BIG) {
     scale *= 0.8;
   }
 }
+
+/** A little one the browser can keep as text, cut around the part the host chose. */
+export async function smallCopy(src: string, x: number, y: number) {
+  const photo = new Image();
+  photo.crossOrigin = "anonymous";
+  photo.src = src;
+  await photo.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = 248;
+  canvas.height = 186;
+  const { naturalWidth, naturalHeight } = photo;
+  const scale = Math.max(canvas.width / naturalWidth, canvas.height / naturalHeight);
+  const [width, height] = [naturalWidth * scale, naturalHeight * scale];
+  const left = ((canvas.width - width) * x) / 100;
+  const top = ((canvas.height - height) * y) / 100;
+  canvas.getContext("2d")!.drawImage(photo, left, top, width, height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}

@@ -343,7 +343,7 @@
   line-height: 1.4;
 }
 
-.app-main .page-buttons:has(+ .peek) {
+.app-main .page-buttons:has(+ :is(.peek, .events)) {
   position: static;
   box-shadow: none;
 }
