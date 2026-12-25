@@ -1,6 +1,6 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { browser, makeRoom, refusal, SECOND, startBackend, type Backend } from "./helpers";
 import { BUILD_BREAK } from "./saved-names";
 
@@ -89,9 +89,49 @@ test("the page's share title stands in when no title was picked out", async () =
   const metadata = { statusCode: 200, ogTitle: "Build Break | December 14 to January 15" };
   const answer = (json: object) => Response.json({ success: true, data: { json, metadata } });
   pretend(() => answer({ title: "", names: BUILD_BREAK }));
-  expect(await read(t, "https://buildbreak.sh")).toMatchObject({ title: metadata.ogTitle, names: BUILD_BREAK });
+  expect(await read(t, "https://buildbreak.sh")).toMatchObject({ title: "Build Break", names: BUILD_BREAK });
   pretend(() => answer({ title: "Build Break", names: [] }));
   expect(await read(t, "https://example.com")).toMatchObject({ title: "Build Break" });
+});
+
+test("a sign-in, cookie, error or waiting page never names the event", async () => {
+  const title = async (picked: string, ogTitle?: string) => {
+    pretend(() =>
+      Response.json({ success: true, data: { json: { title: picked, names: [] }, metadata: { statusCode: 200, ogTitle } } }),
+    );
+    const got = await read(startBackend(), "https://example.com");
+    return "title" in got ? got.title : undefined;
+  };
+  for (const wrong of [
+    "Log in to Build Break", "Login", "Sign in", "Please log in", "Sign in with Google", "Sign up", "Sign-up page",
+    "Login | Build Break", "Build Break - Log in", "Create an account", "We use cookies", "Cookie settings",
+    "Before you continue", "404", "404 Not Found", "Page not found | Build Break", "Error", "Access denied",
+    "Something went wrong", "Just a moment...", "Just a moment\u2026", "Attention Required! | Cloudflare",
+    "Checking your browser before accessing example.com", "Verify you are human", "Loading...",
+  ]) {
+    expect(await title(wrong), wrong).toBeUndefined();
+    expect(await title(wrong, "Oak Street picnic"), wrong).toBe("Oak Street picnic");
+  }
+  expect(await title("Log in to Build Break", "Build Break | December 14 to January 15")).toBe("Build Break");
+  expect(await title("", "Log in | Build Break")).toBeUndefined();
+  for (const real of [
+    "Login Conference 2026", "Sign Language Night", "Signs of Spring", "Sign Painting 101", "Neon Signs - A History",
+    "Cookie Baking Night", "Cookies and Cocoa", "Error 404 Comedy Night", "The Error of Our Ways", "Loading Dock Sessions",
+    "A Moment for Maple Street", "Just a Moment in Time", "Upstate Login Summit", "Lost and Not Found", "Security Check-in Meetup",
+    "Town hall | Maple Street", "Marching Band | Mar Vista",
+  ]) {
+    expect(await title(real), real).toBe(real);
+    expect(await title("Sign in", real), real).toBe(real);
+  }
+});
+
+test("forgetting a page means a new read, and leaves the other pages alone", async () => {
+  const t = startBackend();
+  const calls = pretend(() => page(["Dana Reyes"], 200, "Maple Street town hall"));
+  for (const url of ["https://a.example.com", "https://b.example.com"]) await read(t, url);
+  expect(await t.mutation(internal.names.forgetCopy, { url: "https://a.example.com/" })).toBe(1);
+  for (const url of ["https://b.example.com", "https://a.example.com"]) await read(t, url);
+  expect(calls).toHaveLength(3);
 });
 
 test("a page with nobody on it says no names", async () => {

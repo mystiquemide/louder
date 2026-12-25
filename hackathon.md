@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T14:05:28Z
+- **Last updated:** 2026-12-25T14:25:38Z
 
 ## Partner evidence
 
@@ -30,7 +30,7 @@ Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
 A whole turn runs on Convex, one person at a time, every step on its own clock.
-What didn't work: a plain "10 an hour" limit can let 20 through as it resets, so each place has its own one-hour wait.
+What didn't work: a plain "10 an hour" limit can let 20 through as it resets.
 Proof: `convex/line.ts`, `convex/floor.ts`, `tests/live/two-taps.ts`.
 
 ### 2026-12-24 - 0f95d0c
@@ -74,7 +74,7 @@ Eight AI testers found 33 problems. The question finder now gets 55 of 58 right.
 Proof: `shared/question.ts`, `tests/speeches.ts`.
 
 ### 2026-12-25 - 3aa7e8c
-People can edit or take down their own question while it's up. A double tap counts once.
+People can edit or take down their own question.
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
@@ -199,19 +199,19 @@ A spoken turn with no question in it gives 10 seconds to tap one of your own lin
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
 ### 2026-12-25 - 140dbba
-Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept.
+Ten things can go wrong with a mic, and each has its own message with typing one tap away.
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - a33174d
-Sentry gets which mic problem it was and the page, never what anyone said, a name or a room code. The event's speaker names now go to AssemblyAI as spelling hints.
+Sentry gets which mic problem it was, never what anyone said. Speaker names go to AssemblyAI as spelling hints.
 Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
 
 ### 2026-12-25 - a066275
-You can now ask out loud. The front page says AssemblyAI may use the sound, because free accounts can't opt out.
+You can now ask out loud. The front page says AssemblyAI may use the sound.
 Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - da3e7a7
-A turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it says "Thanks".
+A turn that ended with no question now just says "Thanks".
 Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
 
 ### 2026-12-25 - ff46b39
@@ -255,3 +255,7 @@ Proof: `src/look/stage.css`, `src/parts/Stage.tsx`.
 ### 2026-12-25 - 462e1d9
 The before and after pictures are now a spoken question, and every word came out right.
 Proof: `.github/pictures`, `README.md`.
+
+### 2026-12-25 - Never name an event after a sign-in page
+Build Break's own page came back as "Log in to Build Break". Sign-in, cookie, error and waiting pages can't be titles now.
+Proof: `convex/names.ts`, `tests/names.test.ts`.

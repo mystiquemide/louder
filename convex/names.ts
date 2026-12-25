@@ -90,6 +90,17 @@ export const keepCopy = internalMutation({
   },
 });
 
+/** For us: forgets a page that was read wrong, so the next host gets a new read. */
+export const forgetCopy = internalMutation({
+  args: { url: v.string() },
+  returns: v.number(),
+  handler: async (ctx, { url }) => {
+    const copies = await ctx.db.query("pages").withIndex("by_url", (q) => q.eq("url", url)).collect();
+    for (const { _id } of copies) await ctx.db.delete("pages", _id);
+    return copies.length;
+  },
+});
+
 /** The title and names on the page, and the address of its share picture, or null if it won't open. Costs 5 credits. */
 async function askFirecrawl(ctx: ActionCtx, url: string) {
   const key = process.env.FIRECRAWL_API_KEY;
@@ -137,8 +148,8 @@ async function askFirecrawl(ctx: ActionCtx, url: string) {
       return null;
     }
     const { ogTitle, ogImage } = data.metadata ?? {};
-    // The page's share title stands in when none was picked out of the words.
-    const title = cleanTitle(data.json.title) ?? cleanTitle(ogTitle);
+    // The page's share title stands in when the words gave no good one. "| December 14 to January 15" isn't its name.
+    const title = cleanTitle(data.json.title) ?? cleanTitle(ogTitle)?.replace(DATES_AFTER, "");
     const names = cleanNames(data.json.names);
     const picture = typeof ogImage === "string" && publicAddress(new URL(ogImage, url).href);
     return { title, names, picture: picture || undefined };
@@ -150,10 +161,29 @@ async function askFirecrawl(ctx: ActionCtx, url: string) {
   }
 }
 
+const DATES_AFTER = /\s*\|\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d.*$/i;
+
+// What a page is called when it stands in the way of the event's own page.
+// These have to be the whole name, or all of it before or after a "|" or a dash.
+const NOT_THE_EVENT = [
+  "(please )?(log|sign)[ -]?(in|on|up)( (to|with|for|or|here|now|page|required)( .*)?)?",
+  "create (an|your) account",
+  "(accept |manage |we use |this (web)?site uses )?cookies?( (settings|preferences|policy|consent|notice))?",
+  "we value your privacy|before you continue( to .*)?",
+  "(error )?[45]\\d\\d( error)?:?( (page )?not found| forbidden| bad gateway)?|error|oops",
+  "(page|site|event) not found|not found|(this )?page (can.?t|cannot) be found|access denied|forbidden",
+  "something went wrong|(internal )?server error|bad gateway|service unavailable",
+  "(just a|one) moment(,? please)?|please wait|loading|attention required|security check",
+  "checking your browser.*|verify(ing)? (that )?you are (a )?human.*|(please )?enable javascript.*",
+];
+const isInTheWay = new RegExp(`^(${NOT_THE_EVENT.join("|")})[.…!]*$`, "i");
+
 /** One plain line that fits the title box, or nothing if the page has no clear title. */
 function cleanTitle(found: unknown) {
   const title = typeof found === "string" ? tidy(found) : "";
   if (!/\p{L}/u.test(title) || /^(unknown|untitled|none|null|n\/a)$/i.test(title)) return undefined;
+  const parts = title.split(/\s+[|·–—-]\s+/);
+  if ([title, parts[0], parts[parts.length - 1]].some((part) => isInTheWay.test(part))) return undefined;
   if (title.length <= MOST_IN_TITLE) return title;
   return title.slice(0, MOST_IN_TITLE + 1).replace(/\s+\S*$|.$/u, "");
 }
