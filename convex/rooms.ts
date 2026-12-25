@@ -172,9 +172,14 @@ function goodTitle(typed: string) {
   return title && title.length <= 80 ? title : fail("bad_title");
 }
 
-/** One line, no doubled spaces. */
+/** Hidden characters that turn the words after them around, or that nobody can see. */
+// eslint-disable-next-line no-control-regex
+const HIDDEN = /[\u0000-\u0008\u000e-\u001f\u007f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+export const clean = (text: string) => text.replace(HIDDEN, "");
+
+/** One line, no doubled spaces, nothing hidden. */
 export function tidy(text: string) {
-  return text.replace(/\s+/g, " ").trim();
+  return clean(text).replace(/\s+/g, " ").trim();
 }
 
 /** No code has an 8 in it, so it's a B from before we stopped using them. */

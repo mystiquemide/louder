@@ -203,6 +203,13 @@ export function useTurn(room: Room | undefined) {
       }),
     finish: () => void tap(() => finish(me)),
     skip: () => void tap(() => skip(me)),
+    /** Gives up the turn they're in, if they're in one, and gets back in line. */
+    startOver: () =>
+      void tap(async () => {
+        if (hand?.state === "picking") await skip(me);
+        else if (hasFloor(hand)) await lower(me);
+        await raiseHand();
+      }),
     askAgain: () => void tap(() => skip(me), raiseHand),
     choose: (sentence: number) => void tap(() => choose({ ...me, sentence })),
     same: () => void tap(() => same({ ...me, step, leaveLine: false })),

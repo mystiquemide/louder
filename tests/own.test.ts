@@ -62,3 +62,15 @@ test("what they typed shows on their own phone the moment it's sent", async () =
   });
   expect(await room.mySentences("Ben")).toBeNull();
 });
+
+test("hidden characters never reach the screen, and joined emoji still do", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana", "\u202eKid is typing");
+  await room.type("Ana");
+  await room.ask("Ana", "\u202eIs it open \u{1F468}\u200d\u{1F469}\u200d\u{1F467}?");
+  expect(await room.stage()).toMatchObject({
+    name: "Kid is typing",
+    question: "Is it open \u{1F468}\u200d\u{1F469}\u200d\u{1F467}?",
+  });
+});

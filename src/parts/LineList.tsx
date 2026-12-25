@@ -23,7 +23,7 @@ export function LineList({ turn }: { turn: Turn }) {
   if (place > 1) rows.push({ name: turn.line.next[0] ?? "", says: WORDS.app.next });
   rows.push({
     name: WORDS.you,
-    says: place === 1 ? WORDS.app.next : WORDS.app.placeInLine(place + 1),
+    says: place === 1 ? WORDS.app.next : WORDS.app.placeInLine(place),
   });
   return <Rows rows={rows} />;
 }

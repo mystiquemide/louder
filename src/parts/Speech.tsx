@@ -148,6 +148,7 @@ export function Speech({
       </div>
       <div
         ref={box}
+        dir="auto"
         className={`words${kept ? " kept" : ""}${falling ? " falling" : ""}`}
         // A swapped question lands fresh, and a kept one carries on from the speech.
         key={kept && start < 0 ? now.join(" ") : "speech"}

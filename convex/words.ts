@@ -6,7 +6,7 @@ import { liveIn, moveOn, myTurn, sentencesIn, showQuestion, showTyped } from "./
 import { fail } from "./limits";
 import { findHand } from "./line";
 import { findQuestion, splitSentences, trimStart } from "./question";
-import { checkBrowser, findRoom, roomByCode } from "./rooms";
+import { checkBrowser, clean, findRoom, roomByCode } from "./rooms";
 import { word } from "./schema";
 
 const SAVES_A_SECOND = 4;
@@ -53,7 +53,8 @@ export const save = mutation({
 export const ask = mutation({
   args: { ...me, question: v.string() },
   returns: v.null(),
-  handler: async (ctx, { question, ...me }) => {
+  handler: async (ctx, { question: typed, ...me }) => {
+    const question = clean(typed);
     const { hand, live } = await myTurn(ctx, me, "opening");
     if (hand.using !== "typed") fail("wrong_moment");
     checkTyped(question);
@@ -79,7 +80,8 @@ function checkTyped(question: string) {
 export const edit = mutation({
   args: { ...me, question: v.string() },
   returns: v.null(),
-  handler: async (ctx, { code, browser, question }) => {
+  handler: async (ctx, { code, browser, question: typed }) => {
+    const question = clean(typed);
     checkTyped(question);
     const { live, asked } = await myQuestionUp(ctx, await findRoom(ctx, code), browser);
     const split = splitSentences(question);

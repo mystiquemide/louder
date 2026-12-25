@@ -68,6 +68,7 @@ export function QuestionField({ turn }: { turn: Turn }) {
         <span className="grows">
           <textarea
             data-field="question"
+            dir="auto"
             ref={goToEnd}
             rows={3}
             autoFocus
@@ -117,6 +118,7 @@ export function Picks({ turn }: { turn: Turn }) {
         <button
           key={i}
           type="button"
+          dir="auto"
           data-button={`line-${i}`}
           aria-pressed={i === up}
           disabled={turn.busy || turn.now === "sent"}

@@ -15,5 +15,5 @@ export function onFloor(view: View, mine: boolean): Row[] {
 
 export const placeRow = (name: string, i: number): Row => ({
   name,
-  says: i === 0 ? WORDS.app.next : nth(i + 2),
+  says: i === 0 ? WORDS.app.next : nth(i + 1),
 });

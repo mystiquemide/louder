@@ -64,7 +64,7 @@ export function NowCard({
   const card = (look: string, title: string, line: ReactNode, actions: ReactNode) => (
     <section className={`now-card ${look}`} data-stage={view.stage}>
       <div aria-live="polite">
-        <h2 className={title.length > 280 ? "long" : undefined}>{title}</h2>
+        <h2 dir="auto" className={title.length > 280 ? "long" : undefined}>{title}</h2>
         {line && <p>{line}</p>}
       </div>
       <div className="now-buttons">{actions}</div>

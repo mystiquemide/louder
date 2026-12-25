@@ -324,7 +324,7 @@ textarea::placeholder {
   border-radius: 1.125rem;
   background: var(--field, var(--ice));
   font: 600 1rem/1.35 var(--body);
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
 }

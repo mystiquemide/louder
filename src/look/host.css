@@ -64,9 +64,15 @@
 }
 .heading {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.625rem 0.875rem;
+}
+.heading h1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-bottom: 0.1em;
+  overflow: hidden;
 }
 .run {
   display: grid;
@@ -84,7 +90,7 @@
   gap: 1rem;
   min-height: 18.75rem;
   /* However long the question is, its buttons stay on the page */
-  max-height: calc(100cqh - 8rem);
+  max-height: calc(100cqh - 10.5rem);
   padding: clamp(1.375rem, 2.6cqw, 2.25rem);
   border-radius: 1.75rem;
   background: var(--snow);
@@ -183,14 +189,10 @@
 }
 @container app (max-width: 759px) {
   .heading {
+    flex-wrap: wrap;
     gap: 0.625rem 0.375rem;
   }
   .heading h1 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    padding-bottom: 0.1em;
-    overflow: hidden;
     flex: 1 0 100%;
   }
   .heading .btn {
@@ -217,13 +219,7 @@
     flex-wrap: nowrap;
   }
   .heading h1 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    padding-bottom: 0.1em;
-    overflow: hidden;
     flex: 0 1 auto;
-    min-width: 0;
     font-size: 1.375rem;
   }
   .heading .btn {

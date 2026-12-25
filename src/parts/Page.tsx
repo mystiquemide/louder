@@ -20,7 +20,7 @@ export function Page({
     <main ref={place} className="app-main ask" data-now={now}>
       {(clock || head) && <div className="head">{clock ?? head}</div>}
       <div aria-live="polite">
-        <h1 tabIndex={-1}>{says.title}</h1>
+        <h1 dir="auto" tabIndex={-1}>{says.title}</h1>
         {says.line && <p>{says.line}</p>}
       </div>
       {body}

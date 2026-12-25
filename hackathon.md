@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:47:16Z
+- **Last updated:** 2026-12-25T06:52:21Z
 
 ## Partner evidence
 
@@ -174,3 +174,9 @@ Joining and being called are kinder now. The code stays on the big screen while 
 Tested in a real browser at seven screen sizes, from a small phone to a projector and a screen that stands up, with a short question and one of nearly 1,000 letters. The code never touched the words or the name. "Not now" was tested on two phones and a computer with someone waiting.
 Commit: "Keep the code in view and let people say not now".
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.
+
+### 2026-12-25 - 4ac596f
+The room, the phone and the host all see the right thing in the odd cases. A question in Arabic reads right to left, in the right order, and a name in another direction doesn't move the words around it. Hidden characters that flip text are dropped. When a host clears the screen while someone types, their phone says so at once and keeps their words. A place in line no longer counts the person who's already talking, so "You're next" and the big number agree. A very long question or event name can't push Next off the host's screen, and a 60 letter word wraps on a phone.
+Tested in a real browser on phones and computers with an Arabic name and question, a name with a hidden character in it, a screen cleared, put back and cleared again in the middle of typing, a nearly 1,000 letter question under a three line event name at six sizes, and a line of three.
+Commit: "Fix right to left questions, places in line and long names".
+Proof: `src/parts/Speech.tsx`, `src/whatNow.ts`, `convex/rooms.ts`, `src/look/host.css`, `tests/own.test.ts`.

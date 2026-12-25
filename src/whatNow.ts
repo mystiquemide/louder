@@ -53,6 +53,9 @@ export function whatNow({
   /** Their question went away while they were fixing it, or they took it down. */
   after: "off" | "down" | null;
 }): Now {
+  // Nobody can see them until the host puts the screen back, so say so in place of their turn.
+  const hasFloor = ["up", "opening", "talking", "picking"].includes(hand?.state ?? "");
+  if (hasFloor && view.stage === "cleared") return "cleared";
   switch (hand?.state) {
     case "up":
       return "up";

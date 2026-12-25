@@ -95,3 +95,11 @@ test("reads a refusal without trusting its shape", () => {
   const { until } = readRefusal(new ConvexError({ code: "too_many", seconds: 20 }));
   expect(until! - Date.now()).toBeGreaterThan(19_000);
 });
+
+test("a cleared screen says so at once, whatever they were doing", () => {
+  const cleared = { view: { stage: "cleared" }, named: true } as const;
+  for (const state of ["up", "opening", "talking", "picking"]) {
+    expect(now({ ...cleared, hand: hand(state, { using: "typed" }) })).toBe("cleared");
+  }
+  expect(now({ ...cleared, hand: hand("waiting", { place: 2 }) })).toBe("line");
+});

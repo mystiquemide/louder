@@ -49,7 +49,7 @@ export function Screen({
       )}
       {says && (
         <div aria-live="polite">
-          <h1 tabIndex={-1}>{says.title}</h1>
+          <h1 dir="auto" tabIndex={-1}>{says.title}</h1>
           {says.line && <p>{says.line}</p>}
         </div>
       )}

@@ -7,6 +7,9 @@ export function nth(place: number) {
   return `${place}${ending}`;
 }
 
+/** Keeps a name in its own direction, so one in Arabic doesn't move the words around it. */
+const own = (name: string) => `\u2068${name}\u2069`;
+
 export const GITHUB = "https://github.com/mystiquemide/louder";
 
 export const WORDS = {
@@ -101,14 +104,14 @@ export const WORDS = {
   stage: {
     gotAQuestion: "Got a question?",
     scan: (address: string) => `Scan this. Or go to ${address} and type`,
-    upNext: (name: string) => `${name}’s up next`,
-    asking: (name: string) => `${name} is asking`,
+    upNext: (name: string) => `${own(name)}’s up next`,
+    asking: (name: string) => `${own(name)} is asking`,
     youreAsking: "You’re asking",
-    typing: (name: string) => `${name} is typing`,
+    typing: (name: string) => `${own(name)} is typing`,
     youreTyping: "You’re typing",
     example: "Example",
     nudge: "Is there a question in there?",
-    thanks: (name: string) => `Thanks, ${name}`,
+    thanks: (name: string) => `Thanks, ${own(name)}`,
     same: (people: number) =>
       people === 1
         ? "1 person has the same question"
@@ -182,6 +185,7 @@ export const WORDS = {
     cleared: {
       title: "The host cleared the screen",
       line: "You can raise your hand again.",
+      saved: "Your words are saved. You can raise your hand again.",
     },
     elsewhere: {
       title: "You’re already in line",
@@ -324,8 +328,8 @@ export const WORDS = {
   },
 
   room: {
-    asked: (name: string, shared: string) => (shared ? `${name} asked, and ${shared}` : `${name} asked`),
-    waitingFor: (name: string) => `Waiting for ${name}`,
+    asked: (name: string, shared: string) => (shared ? `${own(name)} asked, and ${shared}` : `${own(name)} asked`),
+    waitingFor: (name: string) => `Waiting for ${own(name)}`,
     moveOn: (seconds: number) =>
       `We’ll move on in ${seconds === 1 ? "1 second" : `${seconds} seconds`}.`,
     nobody: {

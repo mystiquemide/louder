@@ -24,6 +24,7 @@
   min-height: 2rem;
   font-size: 0.9375rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .screen .head > svg:not(.ring) {
   width: 1.625rem;

@@ -2,7 +2,7 @@
 // the sidebar page and the panel beside the big screen all draw the same moment.
 import type { ReactNode } from "react";
 import type { TextSize } from "../textSize";
-import type { Turn } from "../useTurn";
+import { hasFloor, type Turn } from "../useTurn";
 import { linesFor, nth, WORDS, type Lines } from "../words";
 import { Button } from "./Button";
 import { Clock } from "./Clock";
@@ -27,7 +27,7 @@ export type Where = "phone" | "page" | "panel";
 export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
   const { phone, buttons, stage } = WORDS;
   const { view, hand, busy } = turn;
-  const place = (hand?.place ?? 1) + 1;
+  const place = hand?.place ?? 1;
   const name = view.name ?? "";
   const button = (
     fixed: string,
@@ -239,7 +239,15 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
     case "skipped":
       return { says: phone.skipped, buttons: raise() };
     case "cleared":
-      return { says: phone.cleared, buttons: raise() };
+      return {
+        says: { ...phone.cleared, line: turn.text ? phone.cleared.saved : phone.cleared.line },
+        // What they just sent takes a moment to finish. Then the button's back.
+        buttons:
+          hand?.state !== "talking" &&
+          (hasFloor(hand)
+            ? button("raise", buttons.raiseMyHand, turn.startOver, { main: true, icon: "hand" })
+            : raise()),
+      };
   }
 }
 
