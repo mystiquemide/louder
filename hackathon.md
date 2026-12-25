@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T15:39:21Z
+- **Last updated:** 2026-12-25T16:28:14Z
 
 ## Partner evidence
 
@@ -58,7 +58,7 @@ The README and judges' guide now lead with talking.
 What didn't work: AssemblyAI's word times ignore pauses, so we timed the words from the sound. On an iPhone every browser claims to be Safari, so anything unsure gets general steps.
 Convex features: actions, mutations, realtime queries (`convex/mic.ts`, `src/lib/listen.ts`, `src/lib/sendWords.ts`, `src/lib/talk.ts`, `src/lib/check.ts`, `src/parts/trouble.tsx`, `src/micHelp.ts`, `tests/voice`).
 
-### 2026-12-25 - 939d3e8
+### 2026-12-25 - a27946e
 Louder went live on Convex production.
 - **Before that:** one visitor could use up everyone's mic time, so each browser gets 30 mic starts a day, out of 300. Event pages stop at 180 in any 30 days. The mic closes after two seconds in another app, and the words stay. New events start from the page link, so the title fills itself in.
 - **After it, all live:** the web address fits on one line from 1280 wide to 4K. Build Break's own page came back as "Log in to Build Break", so sign-in, cookie, error and waiting pages can't be titles now. Leaving the app says we turned the mic off. Big screen headings keep their font with the lights down.
