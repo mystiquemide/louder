@@ -28,7 +28,7 @@ export function Cards() {
         </div>
       </Card>
       <Card {...time}>
-        <p className="loud push">{WORDS.stage.nudge}</p>
+        <p className="loud push">{time.push}</p>
         <p className="count">
           <svg className="ring" viewBox="0 0 40 40" aria-hidden="true">
             <circle cx="20" cy="20" r="15.9" />

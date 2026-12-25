@@ -1,20 +1,26 @@
 // Every line on the front page that isn't also in the app.
+import { say } from "./canTalk";
+import { WORDS } from "./words";
+
 export const HOME = {
   skip: "Skip to the page",
   menu: {
-    micToScreen: "Mic to screen",
+    micToScreen: say("Mic to screen", "Phone to screen"),
     hosts: "For hosts",
     answers: "Short answers",
   },
   gotACode: "Got a code?",
-  small: "No app, no login, and it works on one computer.",
+  small: say(
+    "No app, no login, and it works on one computer.",
+    "You can type today. Talking is on its way.",
+  ),
 
   /** The small app on the outdoor screen. */
   preview: {
     title: "Preview of Louder",
     code: "MAPL",
     inLine: [
-      { name: "A neighbor", says: "talking" },
+      { name: "A neighbor", says: WORDS.app.talking },
       { name: "Marcus", says: "next" },
       { name: "Priya", says: "3rd" },
     ],
@@ -25,7 +31,14 @@ export const HOME = {
     asking: "A neighbor is asking",
     next: "Next",
     clear: "Clear the screen",
-    typeInstead: "Type it instead",
+    yourTurn: say(
+      { ...WORDS.phone.listening, buttons: [WORDS.buttons.imDone, "Type it instead"] },
+      {
+        title: WORDS.phone.up,
+        line: "Type your question and put it on the screen.",
+        buttons: [WORDS.buttons.typeIt, WORDS.buttons.notNow],
+      },
+    ),
     waiting: [
       { name: "Marcus", says: "next" },
       { name: "Priya", says: "3rd in line" },
@@ -50,19 +63,26 @@ export const HOME = {
     speech:
       "Hi, so, my son’s in third grade, he loves it here, and last year we had the whole thing with the pizza, which was great by the way, everybody ate the pizza.",
     question: "Can my son bring his own lunch on field day?",
-    photo:
+    photo: say(
       "A man in a blue sweater tells a long story into his phone while his neighbors wait, smiling.",
-    caption:
+      "A man in a blue sweater holds up his phone and waves his other hand while his neighbors look on, smiling.",
+    ),
+    caption: say(
       "You know this person. Sometimes you are this person. Louder waits, listens, and leaves one line on the wall that everyone can read.",
+      "You know this person. Sometimes you are this person. Louder lets you get it all out, then leaves one line on the wall that everyone can read.",
+    ),
   },
 
   cards: {
     title: "From row 12 to the big screen",
     raise: {
       title: "Raise your hand",
-      line: "Scan the code on the wall. Your phone tells you when you’re up, so nobody has to run a mic to row 12.",
+      line: say(
+        "Scan the code on the wall. Your phone tells you when you’re up, so nobody has to run a mic to row 12.",
+        "Scan the code on the wall. Your phone tells you when you’re up, even if you’re in row 12.",
+      ),
       rows: [
-        { name: "A neighbor", says: "talking" },
+        { name: "A neighbor", says: WORDS.app.talking },
         { name: "You", says: "next" },
         { name: "Marcus", says: "3rd in line" },
       ],
@@ -74,12 +94,25 @@ export const HOME = {
     },
     time: {
       title: "Take your time, up to a point",
-      line: "You get 30 seconds. If there’s no question halfway through, the screen gives you a friendly push.",
-      left: "15 seconds left",
+      ...say(
+        {
+          line: "You get 30 seconds. If there’s no question halfway through, the screen gives you a friendly push.",
+          push: WORDS.stage.nudge,
+          left: WORDS.phone.secondsLeft(15),
+        },
+        {
+          line: "Your minute starts with your first letter. Still typing when it runs out? You get a little more.",
+          push: WORDS.phone.typing,
+          left: WORDS.phone.secondsLeft(30),
+        },
+      ),
     },
     stays: {
       title: "Your question stays",
-      line: "The rest falls away. It’s the exact sentence you said, and anyone who was wondering the same thing can tap to say so.",
+      line: say(
+        "The rest falls away. It’s the exact sentence you said, and anyone who was wondering the same thing can tap to say so.",
+        "The rest falls away. It’s the exact sentence you typed, and anyone who was wondering the same thing can tap to say so.",
+      ),
       question: "Why don’t we let the farmers market use it?",
     },
   },
@@ -93,45 +126,66 @@ export const HOME = {
         name: "Town hall",
         question: "When does the bridge open again?",
         screen: [39.5, 9.84, 41.65, 41.09],
-        alt: "A town hall meeting. A woman stands and speaks into her phone.",
+        alt: say(
+          "A town hall meeting. A woman stands and speaks into her phone.",
+          "A town hall meeting. A woman stands in the crowd, holding up her phone.",
+        ),
       },
       {
         photo: "pta",
         name: "PTA night",
         question: "Who’s bringing the folding tables?",
         screen: [30.27, 16.65, 40.5, 36.99],
-        alt: "Parents in a school library. A father stands and speaks into his phone.",
+        alt: say(
+          "Parents in a school library. A father stands and speaks into his phone.",
+          "Parents in a school library. A father stands by the screen, holding up his phone.",
+        ),
       },
       {
         photo: "work",
         name: "Company all-hands",
         question: "Are we still hiring in the spring?",
         screen: [27.53, 10.87, 45.38, 42.67],
-        alt: "Coworkers on wide steps in an office. One stands and speaks into her phone.",
+        alt: say(
+          "Coworkers on wide steps in an office. One stands and speaks into her phone.",
+          "Coworkers on wide steps in an office. One stands at the front with her phone in her hand, smiling.",
+        ),
       },
       {
         photo: "meet",
         name: "Meetup",
         question: "What would you build first if you started over?",
         screen: [29.15, 10.08, 41.61, 36.3],
-        alt: "A packed evening meetup lit by the screen. A man speaks into his phone.",
+        alt: say(
+          "A packed evening meetup lit by the screen. A man speaks into his phone.",
+          "A packed evening meetup lit by the screen. A man stands at the front with his phone in his hand.",
+        ),
       },
       {
         photo: "class",
         name: "Classroom",
         question: "Will this be on the final?",
         screen: [28.17, 9.45, 44.14, 42.6],
-        alt: "A college classroom. A student stands and speaks into her phone.",
+        alt: say(
+          "A college classroom. A student stands and speaks into her phone.",
+          "A college classroom. A student stands, holding her phone up near her face.",
+        ),
       },
     ],
   },
 
   hosts: {
     title: "You keep the room moving",
-    lines: [
-      "Paste your event page and Louder learns how to spell your speakers’ names.",
-      "One person talks at a time, for up to 30 seconds. Move on or clear the screen with one tap.",
-    ],
+    lines: say(
+      [
+        "Paste your event page and Louder learns how to spell your speakers’ names.",
+        "One person talks at a time, for up to 30 seconds. Move on or clear the screen with one tap.",
+      ],
+      [
+        "Paste your event page and Louder looks for your speakers’ names and a picture.",
+        "One person asks at a time. Move on or clear the screen with one tap.",
+      ],
+    ),
     photo: "A host in a green blazer stands beside her audience with a phone in her hands.",
     fixed: [
       ["Shivon", "Siobhan Reyes"],
@@ -139,25 +193,42 @@ export const HOME = {
     ],
   },
 
-  voice: {
-    title: "Louder never saves the sound of your voice",
-    lines: [
-      "It goes to AssemblyAI, which turns it into text, and that’s it.",
-      "The words from an event are deleted after a day. Words from the sample go after an hour.",
-    ],
-  },
+  voice: say(
+    {
+      title: "Louder never saves the sound of your voice",
+      lines: [
+        "It goes to AssemblyAI, which turns it into text, and that’s it.",
+        "The words from an event are deleted after a day. Words from the sample go after an hour.",
+      ],
+    },
+    {
+      title: "What happens to your words",
+      lines: [
+        "The words from an event are deleted after a day, and words from the sample after an hour.",
+      ],
+    },
+  ),
 
   answers: {
     title: "Short answers",
     list: [
       ["Does everyone need an app?", "No. It opens in the phone’s browser."],
-      [
-        "What if I can’t or don’t want to talk?",
-        "Type your question. It lands on the screen the same way.",
-      ],
+      say(
+        [
+          "What if I can’t or don’t want to talk?",
+          "Type your question. It lands on the screen the same way.",
+        ],
+        [
+          "Do I have to talk in front of everyone?",
+          "No. You type your question on your phone and it lands on the big screen.",
+        ],
+      ),
       [
         "Does Louder rewrite my question?",
-        "No. It keeps the sentence you said and trims a “so” or an “um” from the front.",
+        say(
+          "No. It keeps the sentence you said and trims a “so” or an “um” from the front.",
+          "No. It keeps the sentence you typed and trims a “so” or an “um” from the front.",
+        ),
       ],
       [
         "What if it keeps the wrong sentence?",
@@ -170,10 +241,19 @@ export const HOME = {
 
   tools: {
     title: "Built on four tools that each do one job",
-    assemblyai: "Turns your voice into words while you’re still talking.",
+    assemblyai: say(
+      "Turns your voice into words while you’re still talking.",
+      "Will turn your voice into words while you’re still talking. Coming next.",
+    ),
     convex: "Keeps every phone and screen in step, and picks who’s up.",
-    firecrawl: "Reads your event page, so names come out right.",
-    sentry: "Tells us when something breaks, never what anyone said.",
+    firecrawl: say(
+      "Reads your event page, so names come out right.",
+      "Reads your event page and finds your speakers’ names.",
+    ),
+    sentry: say(
+      "Tells us when something breaks, never what anyone said.",
+      "Tells us when something breaks, never what anyone typed.",
+    ),
   },
 
   foot: {
@@ -181,7 +261,7 @@ export const HOME = {
     about: "Louder puts the question on the big screen, in your own words.",
     product: "Product",
     help: "Help",
-    yourVoice: "Your voice",
+    yourVoice: say("Your voice", "Your words"),
     copyright: "Copyright © 2026 Louder",
     backToTop: "Back to top",
     photo: "The name Louder in huge glowing letters, lying in a field at night.",

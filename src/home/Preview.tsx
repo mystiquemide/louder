@@ -128,14 +128,14 @@ const PANES: Record<string, ReactNode> = {
       <div className="round">
         <Icon name="mic" />
       </div>
-      <h2>{WORDS.phone.listening.title}</h2>
-      <p>{WORDS.phone.listening.line}</p>
+      <h2>{preview.yourTurn.title}</h2>
+      <p>{preview.yourTurn.line}</p>
       <p className="pretend">
         <Link name="preview-done" href="/app">
-          {WORDS.buttons.imDone}
+          {preview.yourTurn.buttons[0]}
         </Link>
         <Link name="preview-type" href="/app">
-          {preview.typeInstead}
+          {preview.yourTurn.buttons[1]}
         </Link>
       </p>
     </>

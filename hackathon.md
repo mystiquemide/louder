@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:00:25Z
+- **Last updated:** 2026-12-25T11:23:12Z
 
 ## Partner evidence
 
@@ -31,26 +31,26 @@ Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 ### 2026-12-24 - b248502
 A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock.
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
-Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/floor.test.ts`, `tests/live/two-taps.ts`.
+Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/live/two-taps.ts`.
 
 ### 2026-12-24 - 0f95d0c
 Words go in and the question comes out, picked with plain rules and no model. It got 37 of 40 written speeches right. AssemblyAI gave one real pass.
-Proof: `shared/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
+Proof: `shared/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
 Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Old rooms are deleted hourly. A real read of buildbreak.sh gave 19 names.
 Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
 
 ### 2026-12-24 - e956d4c
-"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. Four real browsers ran a whole event.
+"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences.
 Proof: `shared/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
 
 ### 2026-12-24 - f1ba50d
 Louder has screens, with typed questions. A question typed on a phone lands on the big screen, and `/app` puts the stage and your turn side by side so one computer is enough.
-Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`, `src/words.ts`, `tests/refusals.test.ts`.
+Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`.
 
 ### 2026-12-24 - 89a82ea
-Typed questions can be 1,000 letters, and long ones work like a speech. The app fits its window from phones to projectors, checked at 20 window sizes.
+Typed questions can be 1,000 letters, and long ones work like a speech. The app fits windows from phones to projectors.
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
@@ -59,18 +59,18 @@ Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
 
 ### 2026-12-24 - 02c96b7
 People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
-Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`, `tests/pictures.test.ts`, `tests/report.test.ts`.
+Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
 Settings, a short guide for first-time visitors, and colors. A host picks a color set or any color at all, and the big screen and every phone in the event change at once.
-Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/rooms.ts`, `src/colors.ts`, `tests/colors.test.ts`.
+Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/rooms.ts`, `tests/colors.test.ts`.
 
 ### 2026-12-25 - eea14de
 People can switch to another event, and the color picker reads better.
-Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
+Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
-Eight AI testers, each playing a different kind of person, used Louder start to finish and brought back 33 problems. The question finder now copes with how people really type. It gets 55 of 58 right now.
+Eight AI testers used Louder start to finish and brought back 33 problems. The question finder now copes with how people really type. It gets 55 of 58 right now.
 Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -83,7 +83,7 @@ Proof: `src/parts/Stage.tsx`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms
 
 ### 2026-12-25 - c0b9098
 A question in Arabic reads right to left, and hidden characters that flip text are dropped. Two sample windows stay in step (2e15871).
-Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`, `src/useSample.ts`, `tests/own.test.ts`.
+Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
 Text size grows the phone page and the whole app too. When time runs out or the Wi-Fi drops, people are told their words are saved. A screen reader hears the clock at 30 and 10 seconds, not every second.
@@ -126,7 +126,7 @@ A shy tester was put off by the name box. It now says the name is optional and t
 Proof: `src/words.ts`, `src/parts/Fields.tsx`, `src/parts/moment.tsx`.
 
 ### 2026-12-25 - fc58653
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped.
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone marks the line the room sees.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 36c605b
@@ -157,6 +157,10 @@ Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 Someone who tapped "Type it" and left held the line up for 80 seconds. Now their page says it's still there every 5 seconds, and the line moves on after 30 without a word. Slow typists keep their turn.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
-### 2026-12-25 - Take the source links off the front page
+### 2026-12-25 - ac79493
 The front page no longer links to the source or names its maker. The menu and the footer close up around what's left.
 Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.
+
+### 2026-12-25 - Say what works today on the front page
+The headline, page title, photo descriptions and event setup still promised talking, which isn't built. They now describe typing and say talking is on its way. Both sets of words are kept, and one switch brings the talking ones back.
+Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.

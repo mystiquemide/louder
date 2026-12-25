@@ -1,4 +1,5 @@
 // Every line people read. Change it here and it changes everywhere.
+import { say } from "./canTalk";
 
 /** 1st, 2nd, 3rd, 11th, 21st. */
 export function nth(place: number) {
@@ -12,9 +13,18 @@ const own = (name: string) => `\u2068${name}\u2069`;
 
 export const WORDS = {
   louder: "Louder",
-  headline: "Ask out loud. The whole room reads your question.",
-  underHeadline:
+  pageTitle: say(
+    "Louder: ask out loud, and the whole room reads your question",
+    "Louder: the whole room reads your question",
+  ),
+  headline: say(
+    "Ask out loud. The whole room reads your question.",
+    "Type your question. The whole room reads it.",
+  ),
+  underHeadline: say(
     "Talk into your phone the way you normally would. Louder keeps your question on the big screen and lets the rest go.",
+    "Type it the way you’d say it. Louder puts your words on the big screen, then drops everything except the question.",
+  ),
   holiday: "Holiday look",
   settings: {
     title: "Settings",
@@ -50,7 +60,10 @@ export const WORDS = {
     cards: [
       {
         title: "See how it works",
-        line: "A neighbor is asking a question. Their words land on the big screen as they say them.",
+        line: say(
+          "A neighbor is asking a question. Their words land on the big screen as they say them.",
+          "A neighbor is asking a question. Their words are landing on the big screen.",
+        ),
       },
       {
         title: "Only the question stays",
@@ -230,7 +243,7 @@ export const WORDS = {
       line: "Type your question and it lands the same way.",
     },
     scan: "Or scan this and use your phone.",
-    talking: "talking",
+    talking: say("talking", "asking"),
     upNow: "up now",
     done: "done",
     next: "next",
@@ -264,7 +277,10 @@ export const WORDS = {
     },
     page: {
       title: "Got an event page?",
-      line: "Paste the link and we’ll learn how to spell the speakers’ names.",
+      line: say(
+        "Paste the link and we’ll learn how to spell the speakers’ names.",
+        "Paste the link and we’ll look for the speakers’ names and a picture.",
+      ),
     },
     pageLink: "Event page link",
     pasteHere: "Paste the link here",
@@ -294,7 +310,10 @@ export const WORDS = {
   picture: {
     add: {
       title: "Add a picture?",
-      line: "It sits next to the code on the big screen when nobody’s talking, and it’s on everyone’s phone.",
+      line: say(
+        "It sits next to the code on the big screen when nobody’s talking, and it’s on everyone’s phone.",
+        "It sits next to the code on the big screen when nobody’s asking, and it’s on everyone’s phone.",
+      ),
     },
     kinds: "JPG, PNG or WebP, up to 15 MB",
     place: {

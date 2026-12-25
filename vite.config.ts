@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
+import { WORDS } from "./src/words";
 
 export default defineConfig(({ mode }) => {
   // The share picture needs a full address. Convex serves the app from the same name, ending in .site.
@@ -9,7 +10,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      { name: "site-address", transformIndexHtml: (html) => html.replace("%SITE%", site) },
+      {
+        name: "fill-in-page",
+        transformIndexHtml: (html) =>
+          html
+            .replace("%SITE%", site)
+            .replace("%TITLE%", WORDS.pageTitle)
+            .replaceAll("%ABOUT%", WORDS.underHeadline),
+      },
     ],
   };
 });
