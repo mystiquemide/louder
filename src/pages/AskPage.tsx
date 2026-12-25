@@ -1,5 +1,5 @@
 // Asking from the app, at /app/ask: type the room's four letters, then take your turn.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAfter, useLost } from "../clock";
 import { go } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
@@ -88,19 +88,13 @@ function InRoom({
   justTyped: boolean;
   startOver: () => void;
 }) {
-  const { is, room, already } = useRoom(code);
+  const { is, room } = useRoom(code);
   const turn = useTurn(is === "open" ? room : undefined);
   const lost = useLost();
   const [size] = useTextSize();
   const slow = useAfter(3, is === "loading");
 
-  // The room from last time is over, so back to the four letters.
-  const forget = (is === "none" || already) && !justTyped;
-  useEffect(() => {
-    if (forget) startOver();
-  });
-
-  if (is === "over" && !forget) {
+  if (is === "over") {
     return (
       <Page
         now="over"

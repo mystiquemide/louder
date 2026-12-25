@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:30:39Z
+- **Last updated:** 2026-12-25T08:31:57Z
 
 ## Partner evidence
 
@@ -115,3 +115,7 @@ Proof: `convex/question.ts`, `tests/question.test.ts`.
 Eight outside testers tried the development version. One found a big screen with no way to join. It happened after the host pressed Clear the screen, which left only the town. Now a cleared screen shows the code and the QR code, and both it and an empty screen show the event's name. Tested in a real browser from a phone to a 4K TV, at Medium and Large.
 What didn't work: at Large on a squarish projector the code touched the buttons, so it grows less there.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
+
+### 2026-12-25 - Keep the menu on your own event
+Three of the eight outside testers lost their event in the side menu. It only knew the event on the host's pages, so from `/app` and `/app/ask` it led back to the sample or asked for the four letters. Now Big screen and Ask a question stay with the event you joined or run, on a phone's tabs too. Tested in a real browser at phone and computer sizes, as a host, a guest, both, and with an old code.
+Proof: `src/pages/InApp.tsx`, `src/pages/AskPage.tsx`, `src/parts/Sidebar.tsx`.

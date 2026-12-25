@@ -83,7 +83,8 @@ export function Sidebar({
             name={name}
             {...(href === "/app" && screen ? { href: screen, target: "_blank" } : { href })}
             aria-label={long}
-            aria-current={href === here ? "page" : undefined}
+            // On the sample's page this one leads to their own screen instead.
+            aria-current={href === here && !(href === "/app" && screen) ? "page" : undefined}
             onPress={href === here && href === "/app/ask" && !busy ? leaveRoom : undefined}
           >
             <Icon name={icon} />

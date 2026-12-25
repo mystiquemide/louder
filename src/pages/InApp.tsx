@@ -7,12 +7,15 @@ import { keep, recall } from "../keep";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
 import { useGrowing } from "../textSize";
-import { useRoom } from "../useRoom";
+import { useRoom, type RoomNow } from "../useRoom";
 import { useSampleRoom } from "../useSampleRoom";
 import { AskPage } from "./AskPage";
 import { BigScreenPage } from "./BigScreenPage";
 import { NewEvent } from "./NewEvent";
 import { RunTheRoom } from "./RunTheRoom";
+
+/** Not there, or over before we came. */
+const gone = ({ is, already }: RoomNow) => is === "none" || already === true;
 
 export function InApp({
   page,
@@ -30,18 +33,29 @@ export function InApp({
   const [asking, setAsking] = useState(() => recall("asking"));
   // Letters typed just now, not ones this browser remembers from before.
   const [justTyped, setJustTyped] = useState(false);
+  // They want the four letters, even with an event of their own.
+  const [left, setLeft] = useState(false);
+  if (left && page !== "/app/ask") setLeft(false);
   const ask = (code: string | null) => {
     keep("asking", code);
     setAsking(code);
     setJustTyped(code !== null);
+    setLeft(code === null);
   };
+  const joined = useRoom(asking);
+  const own = useRoom(hosting?.code ?? null);
+  // One from last time that's over is forgotten. A wrong code typed just now gets an answer.
+  const joinedCode = gone(joined) && !justTyped ? null : asking;
+  const ownCode = gone(own) ? null : (hosting?.code ?? null);
+  const inEvent = joinedCode ?? (left ? null : ownCode);
   // Someone asking in a real event sees its colors here too.
-  const asked = page === "/app/ask" ? asking : null;
-  const { room } = useRoom(asked);
-  const event = useEventColors(asked, room) ?? undefined;
+  const asked = page === "/app/ask" ? inEvent : null;
+  const event = useEventColors(asked, asked === asking ? joined.room : own.room) ?? undefined;
   const hosts = page === "/app/room" || page === "/app/new";
-  // Theirs to run, or the one they've joined.
-  const theirs = hosts ? hosting?.code : room?.code;
+  // The one they run comes first on the host's pages, and the one they've joined comes first elsewhere.
+  const joinedOpen = joined.is === "open" ? joined.room.code : undefined;
+  const ownOpen = own.is === "open" ? own.room.code : undefined;
+  const theirs = hosts ? (ownOpen ?? joinedOpen) : (joinedOpen ?? ownOpen);
   usePaint(useMyColors() ?? event ?? null);
   useGrowing();
   return (
@@ -51,7 +65,7 @@ export function InApp({
           <Sidebar
             here={page}
             colors={event}
-            code={hosts ? (theirs ?? null) : (asked ?? sample.code)}
+            code={hosts ? ownCode : (asked ?? sample.code)}
             screen={theirs ? `/r/${theirs}/stage` : undefined}
             making={page === "/app" && !sample.code && !sample.trouble}
             leaveRoom={() => ask(null)}
@@ -65,7 +79,7 @@ export function InApp({
           ) : page === "/app/room" ? (
             <RunTheRoom link={link} changing={picture} />
           ) : (
-            <AskPage code={asking} justTyped={justTyped} setCode={ask} />
+            <AskPage code={inEvent} justTyped={justTyped} setCode={ask} />
           )}
         </SafePart>
       </div>
