@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:36:28Z
+- **Last updated:** 2026-12-25T08:37:40Z
 
 ## Partner evidence
 
@@ -123,3 +123,7 @@ Proof: `src/pages/InApp.tsx`, `src/pages/AskPage.tsx`, `src/parts/Sidebar.tsx`.
 ### 2026-12-25 - Start the minute at the first letter
 The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time. Tested in a real browser on `/r/CODE`, `/app/ask` and `/app`.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
+
+### 2026-12-25 - Make the examples look like examples
+Testers thought they had to delete the grey text in the typing box. It now opens with "Example:" in a lighter weight, and still goes at the first letter. The code box starts empty, with "Example: MAPL" under it. Tested in a real browser at five window sizes.
+Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.

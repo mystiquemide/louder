@@ -309,10 +309,6 @@
   font: 400 2.75rem/1.1 var(--disp);
   letter-spacing: 0.14em;
 }
-.ask .code::placeholder {
-  font-weight: 400;
-  opacity: 0.35;
-}
 .ask .rows {
   display: grid;
   gap: 0.5rem;

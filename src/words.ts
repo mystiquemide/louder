@@ -155,6 +155,8 @@ export const WORDS = {
     /** Faded, until the first letter. It's only ever drawn, never sent. */
     ghost:
       "Hi, my name is Sam. I live on Oak Street, and I’d like to know when the bridge opens again.",
+    example:
+      "Example: “Hi, my name is Sam. I live on Oak Street, and I’d like to know when the bridge opens again.”",
     lettersLeft: (left: number) => (left === 1 ? "1 letter left" : `${left} letters left`),
     longQuestion: "Keep it under 1,000 letters so it fits the screen.",
     listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
@@ -228,7 +230,7 @@ export const WORDS = {
     placeInLine: (place: number) => `${nth(place)} in line`,
     join: "Join an event",
     fourLetters: "The four letters on the big screen",
-    exampleCode: "MAPL",
+    exampleCode: "Example: MAPL",
     whatName: "What should the screen call you?",
     firstName:
       "First name is plenty. Leave it blank and the screen says “Someone in the room”.",

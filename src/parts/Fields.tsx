@@ -84,7 +84,7 @@ export function QuestionField({ turn }: { turn: Turn }) {
           />
           {/* The box grows to fit whichever of these is behind it. */}
           <span className={turn.text ? "size" : "ghost"} aria-hidden="true">
-            {turn.text || WORDS.phone.ghost}
+            {turn.text || WORDS.phone.example}
           </span>
         </span>
       </label>

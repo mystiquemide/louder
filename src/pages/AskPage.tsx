@@ -57,13 +57,16 @@ function Join({ setCode }: { setCode: (code: string) => void }) {
                 onChange={(event) =>
                   setTyped(event.target.value.replace(/8/g, "B").replace(/[^a-z]/gi, "").slice(0, 4).toUpperCase())
                 }
-                placeholder={WORDS.app.exampleCode}
+                aria-describedby="code-example"
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
                 enterKeyHint="go"
               />
             </label>
+            <p className="hint" id="code-example">
+              {WORDS.app.exampleCode}
+            </p>
           </form>
         ),
         buttons: (

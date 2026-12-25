@@ -295,7 +295,7 @@ textarea::placeholder {
 }
 .grows > .ghost {
   color: var(--ghost);
-  font-weight: 500;
+  font-weight: 400;
 }
 .hint {
   min-height: 1.4em;
