@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-24T21:59:37Z
+- **Last updated:** 2026-12-25T00:36:06Z
 
 ## Partner evidence
 
@@ -107,3 +107,10 @@ Tested in a real browser on the development address, by mouse, touch and keyboar
 What isn't right yet: the first thing on the host's list only ticks when the big screen is opened in the same browser, and none of this has been on a real phone yet.
 Commits: "Add settings", "Show first-time visitors how it works", "Show phones how to ask", "Help people start their first event", "Let hosts pick their event's colors", "Let people pick their own colors", "Let people use their own color".
 Proof: `src/parts/Settings.tsx`, `src/textSize.ts`, `src/useGuide.ts`, `src/parts/Guide.tsx`, `src/pages/Phone.tsx`, `src/startGuide.ts`, `src/parts/StartGuide.tsx`, `convex/colors.ts`, `src/colors.ts`, `tests/colors.test.ts`.
+
+### 2026-12-25 - 55eb9e5
+On the front page, the part that says Louder never saves the sound of your voice is blue now, the same blue as the Try it button.
+Tested in a real browser at six sizes, from a small phone to a computer, with the holiday look on and off and the menu bar over it.
+What isn't right yet: on a phone, the floating Try it button is hard to pick out while it passes over this part, because both are the same blue.
+Commit: "Make the voice section blue".
+Proof: `src/look/home-parts.css`.
