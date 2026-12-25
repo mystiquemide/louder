@@ -2,7 +2,7 @@
 
 Thank you for looking at Louder. This takes about a minute, on one computer, with no login.
 
-1. Open Louder and press **Try it**. A sample town hall plays on the big screen. Watch the neighbor's story fall away until one question is left.
+1. [Open Louder](https://determined-tapir-251.convex.site) and press **Try it**. A sample town hall plays on the big screen. Watch the neighbor's story fall away until one question is left.
 2. Press **Start talking** and tell it a story with a question somewhere in it.
 3. Press **I'm done**. Only your question should be left.
 

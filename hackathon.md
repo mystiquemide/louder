@@ -3,22 +3,22 @@
 - **Project:** Louder
 - **Event:** Build Break
 - **What it does:** Ask out loud into your phone, or type, and the whole room reads it on the big screen. If you ramble, the ramble falls away and only your question stays, in your own words.
-- **Live app:** development version only, https://adamant-shrimp-384.convex.site
+- **Live app:** https://determined-tapir-251.convex.site
 - **Repo:** private
-- **Frontend:** React, served by Convex static hosting on the development deployment
-- **Convex deployment:** development only
+- **Frontend:** React, served by Convex static hosting at https://determined-tapir-251.convex.site
+- **Convex deployment:** production, determined-tapir-251
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T13:29:14Z
+- **Last updated:** 2026-12-25T13:49:50Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), event pictures in file storage (`convex/pictures.ts`), and it serves the app itself (`convex/convex.config.ts`)
-- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them and AssemblyAI can spell them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
+- **Firecrawl:** reads the title and speakers' names off an event page, so the host doesn't type them and AssemblyAI can spell them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
 - **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). The phone then streams its mic there and the words come back as they're said (`src/lib/listen.ts`).
 - **Sentry:** crashes, lost connections and mic problems in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
 
@@ -66,7 +66,7 @@ Settings, a short guide, and event colors that change every screen at once.
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - eea14de
-People can switch to another event, and the color picker reads better.
+People can switch to another event.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
@@ -90,7 +90,7 @@ Text size works on every page.
 Proof: `src/textSize.ts`.
 
 ### 2026-12-25 - 660c0af
-The front page only promises what works today.
+The front page promises only what works.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
@@ -130,7 +130,7 @@ The extra words now go faint before they fall away.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
-Each event takes 60 raised hands at once, then 30 a minute.
+Each event takes 60 hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
@@ -150,7 +150,7 @@ The question finder and color names moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
 ### 2026-12-25 - 90ec259
-Front page photos now open in older browsers.
+Photos now open in older browsers.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
 ### 2026-12-25 - 39925f1
@@ -187,7 +187,7 @@ Now set to English. Of six more questions, four came out right, one is unclear a
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
-Tap, talk, and the room reads along. In noise AssemblyAI hears a stray "Oh", so a lone word waits for a second one.
+Tap, talk, and the room reads along. A lone word waits for a second one, because noise can sound like "Oh".
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - daec620
@@ -224,7 +224,7 @@ Waiting in line? Say anything and see the bars move. The sound stays on your dev
 Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
 
 ### 2026-12-25 - 375c27b
-Checked the last four mic messages on a phone and a computer.
+Checked the last four mic messages.
 Proof: `src/parts/trouble.tsx`.
 
 ### 2026-12-25 - 2e9ca97
@@ -232,14 +232,18 @@ The README and the judges' guide now lead with talking.
 Proof: `README.md`, `JUDGES.md`.
 
 ### 2026-12-25 - aa2a8ea
-A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days, so the free Firecrawl credits last.
+A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days.
 Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
 
 ### 2026-12-25 - 3a5ac56
-Two seconds in another app and the mic closes. The words are still there on the way back.
+Two seconds in another app and the mic closes. The words stay.
 Proof: `src/lib/away.ts`, `tests/away.test.ts`.
 
 ### 2026-12-25 - 32db33a
 Starting an event now opens with the page link, so the title can fill itself in. What a host typed is never replaced.
 What didn't work: a live read found 19 names but no title, so the page's share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
+
+### 2026-12-25 - Put Louder live
+Louder is on Convex production. A real event page filled in its own title and 39 names there.
+Proof: `README.md`, `JUDGES.md`.

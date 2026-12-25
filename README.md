@@ -2,6 +2,8 @@
 
 **Ask out loud. The whole room reads your question.**
 
+[Open Louder](https://determined-tapir-251.convex.site)
+
 <img src="public/share.png" width="640" alt="Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question.">
 
 Talk into your phone and your words land on the big screen while you speak. When you finish, the speech falls away and only your question stays, in your own words. Rather not talk? Type it and it lands the same way.
@@ -16,7 +18,7 @@ Plenty of people had the same question. Nobody knows, because nobody could follo
 
 ## Try it in a minute
 
-1. Open Louder and press **Try it**. A sample town hall is already playing on the big screen.
+1. [Open Louder](https://determined-tapir-251.convex.site) and press **Try it**. A sample town hall is already playing on the big screen.
 2. Press **Start talking** and ramble a little. Put a question in there somewhere.
 3. Press **I'm done** and watch what's left.
 
