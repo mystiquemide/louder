@@ -103,6 +103,19 @@
   font-weight: 600;
   font-size: min(max(0.875rem, calc(var(--c) * 1.6)), var(--most, 99rem));
 }
+/* Small, at the end of the top line, so it never sits on the question */
+.stage .join-code {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.stage .sample + .join-code {
+  margin-left: 0;
+}
+.stage .join-code strong {
+  font: 400 1.35em/1 var(--disp);
+  letter-spacing: 0.05em;
+}
 .stage .nudge {
   margin-left: auto;
   padding: 0.6em 1.05em;
@@ -193,10 +206,13 @@
   }
 }
 
+.stage .who {
+  grid-area: 1/1;
+}
 .stage .one {
   position: relative;
   z-index: 2;
-  grid-row: 1/-1;
+  grid-area: 1/1/-1;
   align-self: center;
   padding: 0 calc(var(--c) * 6);
   font: 400 calc(var(--c) * 8.4 * var(--ki) * var(--size)) / 1.16 var(--disp);

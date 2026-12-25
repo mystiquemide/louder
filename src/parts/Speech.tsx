@@ -1,5 +1,5 @@
 // The words on the stage: they land one by one, the ramble falls away, and the question stays.
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WORDS } from "../words";
 import { Mark } from "./Icon";
 import { Ring } from "./Ring";
@@ -20,11 +20,14 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 export function Speech({
   view,
   who,
+  join,
   sample,
   scale,
 }: {
   view: View;
   who: Who;
+  /** The code, small, on an event's own big screen. */
+  join: ReactNode;
   sample: boolean;
   /** From the text size this screen is set to. */
   scale: number;
@@ -141,6 +144,7 @@ export function Speech({
         {!kept && <Ring endsAt={view.endsAt} total={TO_TALK} />}
         <span>{kept ? who.asked : who.asking}</span>
         {sample && <span className="sample">{WORDS.stage.sample}</span>}
+        {join}
       </div>
       <div
         ref={box}
@@ -173,7 +177,7 @@ export function Speech({
 }
 
 /** While they type, with an example in the words' place until the first letter. */
-export function Typing({ view, who }: { view: View; who: Who }) {
+export function Typing({ view, who, join }: { view: View; who: Who; join: ReactNode }) {
   const nothing = view.typing === "nothing yet";
   return (
     <>
@@ -185,6 +189,7 @@ export function Typing({ view, who }: { view: View; who: Who }) {
             {WORDS.stage.example}
           </span>
         )}
+        {join}
       </div>
       <div className={nothing ? "words" : "dots"} aria-hidden="true">
         {nothing ? <p className="ghost">{WORDS.phone.ghost}</p> : <Mark />}

@@ -18,7 +18,7 @@ test("a sample room lasts an hour and a real one lasts a day", async () => {
     browser: browser("a"),
     title: "  PTA   night ",
   });
-  expect(sample.code).toMatch(/^[BCDFGHJKMNPQRSTVWXYZ]{4}$/);
+  expect(sample.code).toMatch(/^[CDFGHJKMNPQRSTVWXYZ]{4}$/);
   expect(await t.query(api.rooms.open, { code: real.code })).toEqual({
     code: real.code,
     title: "PTA night",
@@ -158,4 +158,15 @@ test("only the host can turn the lights down, and everyone's screen hears about 
   expect(await isDark()).toBe(true);
   await lights(false);
   expect(await isDark()).toBe(false);
+});
+
+test("an 8 is read as the B it looks like, for codes from before", async () => {
+  const t = startBackend();
+  const { code } = await t.mutation(api.rooms.createSample, { browser: browser("a") });
+  await t.run(async (ctx) => {
+    const room = await ctx.db.query("rooms").first();
+    await ctx.db.patch("rooms", room!._id, { code: "BKWR" });
+  });
+  expect((await t.query(api.rooms.open, { code: "8kwr" }))?.code).toBe("BKWR");
+  expect(await t.query(api.rooms.open, { code })).toBeNull();
 });

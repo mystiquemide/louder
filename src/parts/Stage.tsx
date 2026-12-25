@@ -64,6 +64,13 @@ export function Stage({
     );
   }
 
+  // Latecomers can still join while someone's asking. The app and the phone have it elsewhere.
+  const join = whole && !sample && (
+    <span className="join-code">
+      {WORDS.app.joinWith} <strong data-code>{code}</strong>
+    </span>
+  );
+  const top = join && <div className="who">{join}</div>;
   const name = view.name ?? "";
   const who = mine
     ? { asking: WORDS.stage.youreAsking, typing: WORDS.stage.youreTyping, asked: WORDS.you }
@@ -89,18 +96,20 @@ export function Stage({
       if (view.typing) {
         return (
           <div className={look("")} style={style} data-stage="typing">
-            <Typing view={view} who={who} />
+            <Typing view={view} who={who} join={join} />
           </div>
         );
       }
       return (
         <div className={look("next")} style={style} data-stage="waiting">
+          {top}
           {one({ title: mine ? WORDS.phone.up : WORDS.stage.upNext(name) })}
         </div>
       );
     case "thanks":
       return (
         <div className={look("thanks")} style={style} data-stage="thanks">
+          {top}
           {one({ title: WORDS.stage.thanks(name) })}
         </div>
       );
@@ -114,7 +123,7 @@ export function Stage({
     case "question":
       return (
         <div className={look(view.stage === "question" ? "question" : "")} style={style} data-stage={view.stage}>
-          <Speech view={view} who={who} sample={sample} scale={SCALE[size]} />
+          <Speech view={view} who={who} join={join} sample={sample} scale={SCALE[size]} />
         </div>
       );
   }

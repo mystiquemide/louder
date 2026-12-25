@@ -375,6 +375,7 @@ export const WORDS = {
     leaveTheLine: "Leave the line",
     stayInLine: "Stay in line",
     typeIt: "Type it",
+    notNow: "Not now",
     putItUp: "Put it on the screen",
     imDone: "I’m done",
     looksGood: "Looks good",

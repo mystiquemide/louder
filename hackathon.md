@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T06:46:43Z
+- **Last updated:** 2026-12-25T06:47:16Z
 
 ## Partner evidence
 
@@ -168,3 +168,9 @@ Asking a question no longer wipes a half-made event, because the two are saved u
 Tested in a real browser on a phone and a computer, as someone asking, as a host and with no event, and with an event left half made while a question went up.
 Commit: "Keep a half-made event and open the right big screen".
 Proof: `src/draft.ts`, `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
+
+### 2026-12-25 - 94ac1ab
+Joining and being called are kinder now. The code stays on the big screen while people ask, small, at the end of the top line, so latecomers can still join. New codes never have a B in them, because it looks like an 8, and an 8 typed by mistake is read as a B, so codes from before keep working. Someone who's called up gets 20 seconds in place of 10, and "Not now" lets the next person go. After that they're out of the line until they raise their hand again.
+Tested in a real browser at seven screen sizes, from a small phone to a projector and a screen that stands up, with a short question and one of nearly 1,000 letters. The code never touched the words or the name. "Not now" was tested on two phones and a computer with someone waiting.
+Commit: "Keep the code in view and let people say not now".
+Proof: `src/parts/Stage.tsx`, `src/look/stage.css`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.

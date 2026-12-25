@@ -19,7 +19,7 @@ async function find(t: Backend, question = QUESTION) {
   });
 }
 
-test("the first hand gets the floor and has 10 seconds to answer", async () => {
+test("the first hand gets the floor and has 20 seconds to answer", async () => {
   const t = startBackend();
   const room = await makeRoom(t, "real");
   expect(await room.stage()).toMatchObject({ stage: "empty", name: null, endsAt: null });
@@ -28,14 +28,14 @@ test("the first hand gets the floor and has 10 seconds to answer", async () => {
   await room.raise("Ben");
   expect(await room.state("Ana")).toBe("up");
   expect((await room.mine("Ben"))?.place).toBe(1);
-  expect(await room.stage()).toMatchObject({ stage: "waiting", name: "Ana", endsAt: up + 10 * SECOND });
+  expect(await room.stage()).toMatchObject({ stage: "waiting", name: "Ana", endsAt: up + 20 * SECOND });
 
-  await until(t, up + 10 * SECOND - 1);
+  await until(t, up + 20 * SECOND - 1);
   expect(await room.state("Ana")).toBe("up");
-  await until(t, up + 10 * SECOND);
+  await until(t, up + 20 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
   expect(await room.state("Ben")).toBe("up");
-  await wait(t, 10 * SECOND);
+  await wait(t, 20 * SECOND);
   expect(await room.stage()).toMatchObject({ stage: "empty", name: null });
 });
 

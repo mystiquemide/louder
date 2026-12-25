@@ -16,7 +16,7 @@ import { findRoom, findRoomAsHost, FRESH_TURN, roomByCode } from "./rooms";
 import schema, { word } from "./schema";
 
 /** In seconds. */
-const TO_ANSWER = 10;
+const TO_ANSWER = 20;
 const TO_OPEN_MIC = 20;
 const TO_TYPE = 60;
 // Each time they type they get at least 30 more. The phone only says so every 5.

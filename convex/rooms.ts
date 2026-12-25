@@ -12,8 +12,8 @@ import { showPicture } from "./pictures";
 import { frame } from "./schema";
 
 const HOUR = 60 * 60 * 1000;
-// Consonants can't spell much, and L looks like a 1.
-const LETTERS = "BCDFGHJKMNPQRSTVWXYZ";
+// Consonants can't spell much. L looks like a 1, and B looks like an 8.
+const LETTERS = "CDFGHJKMNPQRSTVWXYZ";
 
 /** What the live row goes back to before each turn. */
 export const FRESH_TURN = {
@@ -177,7 +177,8 @@ export function tidy(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
-const goodCode = (typed: string) => typed.trim().toUpperCase();
+/** No code has an 8 in it, so it's a B from before we stopped using them. */
+const goodCode = (typed: string) => typed.trim().toUpperCase().replaceAll("8", "B");
 
 /** The room, or null if it's gone, so a screen left open has something to show. */
 export async function roomByCode(ctx: QueryCtx, code: string) {

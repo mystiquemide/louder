@@ -87,8 +87,13 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       return {
         says: { title: phone.up, line: phone.tapToStart },
         tone: "pink",
-        clock: <Clock endsAt={view.endsAt} total={10} says={phone.seconds} />,
-        buttons: button("type", buttons.typeIt, turn.type, { main: true }),
+        clock: <Clock endsAt={view.endsAt} total={20} says={phone.seconds} />,
+        buttons: (
+          <>
+            {button("type", buttons.typeIt, turn.type, { main: true })}
+            {button("not-now", buttons.notNow, turn.leave)}
+          </>
+        ),
       };
     case "typing":
       return {

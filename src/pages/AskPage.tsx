@@ -55,7 +55,7 @@ function Join({ setCode }: { setCode: (code: string) => void }) {
                 className="code"
                 value={typed}
                 onChange={(event) =>
-                  setTyped(event.target.value.replace(/[^a-z]/gi, "").slice(0, 4).toUpperCase())
+                  setTyped(event.target.value.replace(/8/g, "B").replace(/[^a-z]/gi, "").slice(0, 4).toUpperCase())
                 }
                 placeholder={WORDS.app.exampleCode}
                 autoComplete="off"
