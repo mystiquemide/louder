@@ -84,28 +84,40 @@ export const stage = query({
   },
 });
 
-/** Tapping Talk. The clock waits for `listening`. */
+/**
+ * Tapping Talk. The clock waits for `listening`. Once a turn they can start over,
+ * after typing first, or when the mic heard nothing.
+ */
 export const talk = mutation({
   args: me,
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { hand, live } = await myTurn(ctx, args, "up");
+    const { hand, live } = await myTurn(ctx, args, "up", "opening", "talking");
+    const again = hand.state !== "up";
+    const typed = hand.using === "typed";
+    if (hand.state === "talking" && (typed || live.endsAt! <= Date.now())) fail("wrong_moment");
+    if (typed && live.again) fail("no_more_passes");
+    // Trying the mic again on the time they have left.
+    if (again && !typed && (hand.state === "opening" || live.again || live.words.length > 0)) return null;
     await ctx.db.patch("hands", hand._id, { state: "opening", using: "spoken" });
-    await next(ctx, live, {}, TO_OPEN_MIC, "too slow");
+    const fresh = { stage: "waiting" as const, typing: null, nudge: false, again };
+    await next(ctx, live, fresh, TO_OPEN_MIC, "too slow");
     return null;
   },
 });
 
-/** Tapping Type, or falling back to it when the mic won't open. `begun` is true if words from last time are still in the box. */
+/** Tapping Type, or falling back to it when the mic won't work. What they'd said so far is in their box. `begun` is true if words from last time are still in the box. */
 export const type = mutation({
   args: { ...me, begun: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { begun, ...args }) => {
-    const { hand, live } = await myTurn(ctx, args, "up", "opening");
+    const { hand, live } = await myTurn(ctx, args, "up", "opening", "talking");
     if (hand.using === "typed") return null;
+    if (hand.state === "talking" && live.endsAt! <= Date.now()) fail("wrong_moment");
     await ctx.db.patch("hands", hand._id, { state: "opening", using: "typed" });
     const typing = { since: Date.now() + TO_START * 1000, begun };
-    const step = await next(ctx, live, { typing }, TO_START + TO_TYPE);
+    const change = { stage: "waiting" as const, typing, words: [], question: null, nudge: false };
+    const step = await next(ctx, live, change, TO_START + TO_TYPE);
     await hear(ctx, live.room);
     await runLater(ctx, live.room, step, GONE, "too slow");
     return null;
@@ -145,8 +157,9 @@ export const listening = mutation({
   args: me,
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { hand, live } = await myTurn(ctx, args, "opening");
+    const { hand, live } = await myTurn(ctx, args, "opening", "talking");
     if (hand.using !== "spoken") fail("wrong_moment");
+    if (hand.state === "talking") return null;
     await ctx.db.patch("hands", hand._id, { state: "talking" });
     const step = await next(ctx, live, { stage: "talking" }, TO_TALK, "time's up");
     await runLater(ctx, live.room, step, TO_NUDGE, "nudge");

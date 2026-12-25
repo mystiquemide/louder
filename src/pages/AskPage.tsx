@@ -6,9 +6,10 @@ import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { momentOf } from "../parts/moment";
 import { Page } from "../parts/Page";
+import { Panel } from "../parts/Panel";
 import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
-import { inPlay, useTurn } from "../useTurn";
+import { holdsWords, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function AskPage({
@@ -132,7 +133,7 @@ function InRoom({
     return <Page now="none" picture moment={{ says: WORDS.noEvent, buttons }} />;
   }
   const writing = turn?.now === "typing" || turn?.now === "editing";
-  if (lost && !writing) {
+  if (lost && !holdsWords(turn?.now)) {
     const reload = again(() => navigator.onLine && window.location.reload());
     return <Page now="offline" moment={{ says: WORDS.offline, buttons: reload }} />;
   }
@@ -164,7 +165,7 @@ function InRoom({
     );
   }
   const moment = momentOf(turn, "page", size);
-  if (lost) moment.says = WORDS.stillWriting;
+  if (lost && writing) moment.says = WORDS.stillWriting;
   // Free to go: not in line, not in their turn, and not looking at their own question.
   if (!inPlay(turn.hand) && !turn.onStage) {
     moment.buttons = (
@@ -174,6 +175,13 @@ function InRoom({
           {WORDS.buttons.differentCode}
         </Button>
       </>
+    );
+  }
+  if (moment.tone === "night") {
+    return (
+      <main className="app-main ask">
+        <Panel now={turn.now} moment={moment} />
+      </main>
     );
   }
   const naming = turn.now === "name" && !turn.refused;

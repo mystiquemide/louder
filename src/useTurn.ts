@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { browserId, keep, recall } from "./keep";
 import { readRefusal, type Refusal } from "./refusal";
+import { useMic } from "./useMic";
 import type { Room } from "./useRoom";
-import { whatNow, type Hand } from "./whatNow";
+import { whatNow, type Hand, type Now } from "./whatNow";
 import { linesFor } from "./words";
 
 const MOST_IN_NAME = 20;
@@ -17,6 +18,10 @@ export const letters = (text: string) => Array.from(text).length;
 /** In the middle of their own turn. */
 export const hasFloor = (hand: Hand | undefined) =>
   ["up", "opening", "talking", "picking"].includes(hand?.state ?? "");
+
+/** Screens that stay put when the Wi-Fi drops, because they hold someone's words. */
+export const holdsWords = (now: Now | undefined) =>
+  now !== undefined && ["typing", "editing", "opening", "listening", "no-mic"].includes(now);
 
 /** In line, or in the middle of their turn. */
 export const inPlay = (hand: Hand | undefined) => hand?.state === "waiting" || hasFloor(hand);
@@ -41,7 +46,6 @@ export function useTurn(room: Room | undefined) {
   const type = useMutation(api.floor.type);
   const stillTyping = useMutation(api.floor.stillTyping);
   const stillHere = useMutation(api.floor.stillHere);
-  const finish = useMutation(api.floor.finish);
   const skip = useMutation(api.floor.skip);
   const ask = useMutation(api.words.ask);
   const choose = useMutation(api.words.choose);
@@ -89,6 +93,8 @@ export function useTurn(room: Room | undefined) {
     return () => clearInterval(timer);
   }, [boxOpen, code, browser, stillHere]);
 
+  const mic = useMic({ code, browser, hand, view });
+
   if (!room || !view || hand === undefined || said === undefined || tapped === undefined || !line) {
     return null;
   }
@@ -114,6 +120,13 @@ export function useTurn(room: Room | undefined) {
   function startTyping() {
     told.current = { begun, at: 0 };
     return type({ ...me, begun });
+  }
+
+  /** Not awaited, so typing stays one tap away while the mic opens. */
+  function startTalking() {
+    const said = view!.words.map((one) => one.text);
+    const kept = hand?.state === "talking" ? (mic.now.words.length > 0 ? mic.now.words : said) : [];
+    void mic.start(kept, room!.names);
   }
 
   function putAwayNow() {
@@ -155,6 +168,7 @@ export function useTurn(room: Room | undefined) {
     sentences: said?.sentences ?? [],
     question: said?.question ?? null,
     now: whatNow({
+      mic: mic.now,
       hand,
       view,
       mine,
@@ -204,7 +218,32 @@ export function useTurn(room: Room | undefined) {
         },
       ),
     leave: () => void tap(() => lower(me)),
-    type: () => void tap(startTyping),
+    mic: mic.now,
+    loudness: mic.loudness,
+    resetMic: mic.reset,
+    talk: startTalking,
+    /** For the computer: straight to the mic if nobody's ahead, or into the line. */
+    raiseAndTalk: () =>
+      void tap(
+        () => {
+          setFixing(undefined);
+          setDown(false);
+          return raise({ ...me, name });
+        },
+        async () => {
+          const now = await convex.query(api.line.mine, me);
+          if (now?.state === "up") startTalking();
+        },
+      ),
+    type: () =>
+      void tap(async () => {
+        // Whatever they'd said goes in the box, so nothing's lost.
+        const { words } = mic.now;
+        mic.reset();
+        if (!begun && words.length > 0) fill(words.join(" "));
+        told.current = { begun: begun || words.length > 0, at: 0 };
+        await type({ ...me, begun: told.current.begun });
+      }),
     putUp: () =>
       void tap(async () => {
         if (!editing) return ask({ ...me, question: text });
@@ -222,7 +261,7 @@ export function useTurn(room: Room | undefined) {
         setFixing(undefined);
         setDown(true);
       }),
-    finish: () => void tap(() => finish(me)),
+    finish: mic.finish,
     skip: () => void tap(() => skip(me)),
     /** Gives up the turn they're in, if they're in one, and gets back in line. */
     startOver: () =>

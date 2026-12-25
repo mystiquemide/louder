@@ -1,6 +1,6 @@
-/* global AudioWorkletProcessor, registerProcessor */
+/* global AudioWorkletProcessor, registerProcessor, sampleRate */
 // Runs beside the page. Turns the mic's sound into 100 ms pieces of 16-bit numbers.
-const PIECE = 1600;
+const PIECE = Math.round(sampleRate / 10);
 
 class Pcm extends AudioWorkletProcessor {
   piece = new Int16Array(PIECE);

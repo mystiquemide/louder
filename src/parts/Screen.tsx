@@ -6,13 +6,14 @@ import type { Lines } from "../words";
 import { Bones } from "./Bones";
 import { Scene, type Picture } from "./Scene";
 
-export type Tone = "plain" | "ice" | "blue" | "pink" | "cobalt" | "pine";
+export type Tone = "plain" | "ice" | "blue" | "pink" | "cobalt" | "pine" | "night";
 
 export function Screen({
   says,
   now,
   tone = "plain",
   head,
+  clock,
   corner,
   picture = false,
   own,
@@ -25,6 +26,8 @@ export function Screen({
   now?: string;
   tone?: Tone;
   head?: ReactNode;
+  /** On the dark one it's beside the title. Elsewhere it's the head. */
+  clock?: ReactNode;
   /** Sits at the end of the top line, on every screen that has it. */
   corner?: ReactNode;
   /** Shows the town, or the event's own picture at the top. */
@@ -33,6 +36,7 @@ export function Screen({
   buttons?: ReactNode;
   children?: ReactNode;
 }) {
+  const top = tone === "night" ? null : (clock ?? head);
   const place = useKeyboardPlace<HTMLElement>(now ?? says?.title);
   const inside = (
     <>
@@ -41,16 +45,17 @@ export function Screen({
           <Scene picture={own} />
         </div>
       )}
-      {(head || corner) && (
+      {(top || corner) && (
         <div className="head">
-          {head}
+          {top}
           {corner}
         </div>
       )}
       {says && (
-        <div aria-live="polite">
+        <div className={tone === "night" ? "top-line" : undefined} aria-live="polite">
           <h1 dir="auto" tabIndex={-1}>{says.title}</h1>
           {says.line && <p>{says.line}</p>}
+          {tone === "night" && clock}
         </div>
       )}
       {children}

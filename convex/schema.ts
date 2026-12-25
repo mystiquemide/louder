@@ -94,6 +94,8 @@ export default defineSchema({
     nudge: v.boolean(),
     // Set while they type: when their minute starts, and whether the box has anything in it.
     typing: v.optional(v.union(v.object({ since: v.number(), begun: v.boolean() }), v.null())),
+    // They've used the one time a turn can go back to opening the mic.
+    again: v.optional(v.boolean()),
     // Mic passes given out this turn.
     passes: v.number(),
     endsAt: v.union(v.number(), v.null()),

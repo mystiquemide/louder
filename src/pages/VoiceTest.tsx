@@ -37,14 +37,14 @@ function Talk({ code }: { code: string }) {
     try {
       await raise({ ...me, name: "Voice test" });
       await talk(me);
-      const sent = sendWords((heard) =>
-        save({ ...me, words: heard.map(({ text }) => ({ text, size: 0 })), save: Date.now() }),
+      const sent = sendWords((words) =>
+        save({ ...me, words: words.map((text) => ({ text, size: 0 })), save: Date.now() }),
       );
       const opened = await listen({
         getPass: () => getPass(me),
         onWords: (heard) => {
           setText(heard.map((word) => word.text).join(" "));
-          sent.send(heard);
+          sent.send(heard.map((word) => word.text));
         },
         onMessage: (message) => messages.current.push({ at: Date.now(), message }),
         onEnd: () => setNow("cut off"),

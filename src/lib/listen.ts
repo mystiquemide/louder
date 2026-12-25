@@ -3,25 +3,44 @@ import pcm from "./pcm.js?url&no-inline";
 
 const ADDRESS = "wss://streaming.assemblyai.com/v3/ws";
 const RATE = 16_000;
-const PIECE_MS = 100;
-/** Samples in 50 ms. */
-const SLICE = RATE / 20;
+/** Firefox won't take a mic at any speed but the machine's own. */
+const OWN_RATE = "mozInnerScreenX" in globalThis;
 const LAST_WORDS_MS = 3000;
 
 /** Times are in milliseconds from the first sound sent. */
 export type Heard = { text: string; start: number; end: number };
 
-type Message =
-  | { type: "Turn"; turn_order: number; words: Heard[] }
+export type Message =
+  | { type: "Turn"; turn_order: number; end_of_turn: boolean; words: Heard[] }
   | { type: "Begin" | "SpeechStarted" | "Termination" | "Error" };
 
 /**
- * Opens the mic and starts listening. Throws if either won't open.
+ * Puts each message where it belongs, and gives back everything heard so far.
+ * A lone word waits for a second one, or for AssemblyAI to settle on it. In a
+ * noisy room it hears a stray "Oh" or "What" before anyone has said a thing.
+ */
+export function putTogether() {
+  // Each message carries its whole turn again, so it replaces what that turn had.
+  const turns: Heard[][] = [];
+  let settled = false;
+  return (message: Message) => {
+    if (message.type !== "Turn") return null;
+    turns[message.turn_order] = message.words.map(({ text, start, end }) => ({ text, start, end }));
+    settled ||= message.end_of_turn;
+    const words = turns.flat();
+    return words.length > 1 || settled ? words : [];
+  };
+}
+
+/**
+ * Opens the mic and starts listening. Throws if either won't open. Call it right
+ * from a tap, because some phones only let a tap turn sound on.
  * `onWords` gets everything heard so far, each time it changes.
  */
 export async function listen({
   getPass,
   names = [],
+  signal,
   onWords,
   onMessage,
   onEnd,
@@ -29,74 +48,100 @@ export async function listen({
   getPass: () => Promise<string>;
   /** How the speakers' names are spelled. */
   names?: string[];
+  /** Gives up, even while the mic is still opening. */
+  signal?: AbortSignal;
   onWords: (words: Heard[]) => void;
   onMessage?: (message: Message) => void;
   /** It stopped by itself, like when the connection drops. */
   onEnd?: () => void;
 }) {
-  const mic = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      autoGainControl: false,
-      noiseSuppression: false,
-      echoCancellation: true,
-    },
-  });
-  let sound: AudioContext | undefined;
+  const sound = new AudioContext(OWN_RATE ? {} : { sampleRate: RATE });
+  void sound.resume();
+  let mic: MediaStream | undefined;
   let socket: WebSocket | undefined;
+  let awake: WakeLockSentinel | undefined;
   let stopping: Promise<void> | undefined;
 
   /** Closes the mic at once, then waits a moment for the last words. */
   const stop = () => (stopping ??= close());
   async function close() {
     window.removeEventListener("pagehide", stop);
-    mic.getTracks().forEach((track) => track.stop());
+    signal?.removeEventListener("abort", stop);
+    mic?.getTracks().forEach((track) => track.stop());
+    void awake?.release();
     if (socket?.readyState === WebSocket.OPEN) {
       const over = lastMessage(socket);
       socket.send(JSON.stringify({ type: "Terminate" }));
       await over;
     }
     socket?.close();
-    await sound?.close();
+    await sound.close();
   }
+  /** Something let go of the mic, or it was told to stop while it was still opening. */
+  const stopped = () => {
+    if (stopping) throw new DOMException("Stopped", "AbortError");
+  };
   window.addEventListener("pagehide", stop);
+  signal?.addEventListener("abort", stop);
 
   try {
-    sound = new AudioContext({ sampleRate: RATE });
+    mic = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        autoGainControl: false,
+        noiseSuppression: false,
+        echoCancellation: true,
+      },
+    });
+    if (stopping) mic.getTracks().forEach((track) => track.stop());
+    stopped();
     await sound.audioWorklet.addModule(pcm);
     const pieces = new AudioWorkletNode(sound, "pcm", { numberOfOutputs: 0 });
-    socket = await open(await getPass(), names);
+    const pass = await getPass();
+    stopped();
+    socket = await open(pass, sound.sampleRate, names);
+    stopped();
 
-    // Each message carries its whole turn again, so it replaces what that turn had.
-    const turns: Heard[][] = [];
+    const put = putTogether();
     socket.addEventListener("message", ({ data }) => {
       const message: Message = JSON.parse(data);
       onMessage?.(message);
-      if (message.type !== "Turn") return;
-      turns[message.turn_order] = message.words.map(({ text, start, end }) => ({ text, start, end }));
-      onWords(turns.flat());
+      const words = put(message);
+      if (words) onWords(words);
     });
-    socket.addEventListener("close", () => {
+    const endedByItself = () => {
       if (stopping) return;
       void stop();
       onEnd?.();
-    });
+    };
+    socket.addEventListener("close", endedByItself);
+    const [track] = mic.getAudioTracks();
+    track.addEventListener("ended", endedByItself);
+    // So the screen doesn't lock halfway through. Not every browser can.
+    navigator.wakeLock?.request("screen").then(
+      (lock) => (stopping ? void lock.release() : (awake = lock)),
+      () => {},
+    );
 
     const loudness: number[] = [];
     const heard = { startedAt: Infinity };
     let sent = 0;
-    pieces.port.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
-      if (stopping || socket?.readyState !== WebSocket.OPEN) return;
-      socket.send(data);
-      sent += PIECE_MS;
-      // Pieces can reach the page late but never early, so the earliest one is right.
-      heard.startedAt = Math.min(heard.startedAt, Date.now() - sent);
-      const samples = new Int16Array(data);
-      for (let at = 0; at < samples.length; at += SLICE) {
-        loudness.push(loud(samples.subarray(at, at + SLICE)));
-      }
-    };
+    const flowing = new Promise<void>((begin) => {
+      pieces.port.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+        if (stopping || socket?.readyState !== WebSocket.OPEN) return;
+        socket.send(data);
+        const samples = new Int16Array(data);
+        sent += (samples.length / sound.sampleRate) * 1000;
+        // Pieces can reach the page late but never early, so the earliest one is right.
+        heard.startedAt = Math.min(heard.startedAt, Date.now() - sent);
+        const half = samples.length / 2;
+        loudness.push(loud(samples.subarray(0, half)), loud(samples.subarray(half)));
+        begin();
+      };
+    });
     sound.createMediaStreamSource(mic).connect(pieces);
+    await Promise.race([flowing, new Promise<void>((over) => signal?.addEventListener("abort", () => over()))]);
+    stopped();
 
     return {
       stop,
@@ -105,7 +150,7 @@ export async function listen({
       /** When the first sound was made, by this machine's clock. */
       startedAt: () => heard.startedAt,
       /** What the browser really did with the mic. Some ignore what they're asked. */
-      settings: mic.getAudioTracks()[0].getSettings(),
+      settings: track.getSettings(),
     };
   } catch (error) {
     await stop();
@@ -113,12 +158,12 @@ export async function listen({
   }
 }
 
-function open(pass: string, names: string[]) {
+function open(pass: string, rate: number, names: string[]) {
   const asked = new URLSearchParams({
     token: pass,
     speech_model: "assemblyai-stt-3-7-realtime",
     language_codes: '["en"]',
-    sample_rate: String(RATE),
+    sample_rate: String(rate),
     encoding: "pcm_s16le",
     mode: "min_latency",
     filter_profanity: "true",

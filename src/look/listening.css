@@ -1,0 +1,137 @@
+/* A calm dark card while someone talks: the time left, their words, the sound, and I'm done. */
+.panel.night,
+.screen.night {
+  --focus: var(--snow);
+  --quieter: var(--raise);
+  background: var(--night);
+  color: var(--snow);
+}
+.night :is(h1, h2) {
+  font: 600 1.125rem/1.35 var(--body);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+.night .top-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.countdown {
+  flex: none;
+  color: var(--nmute);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.countdown.low {
+  color: var(--pink);
+}
+.mic-circle {
+  display: grid;
+  place-items: center;
+  width: 8.25rem;
+  height: 8.25rem;
+  margin: auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--snow);
+  cursor: pointer;
+}
+.mic-circle svg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+/* The newest line stays at the bottom, and the box never changes size */
+.caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  height: 8.16em;
+  overflow: hidden;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.panel .caption p {
+  margin-bottom: auto;
+}
+.caption span {
+  color: color-mix(in srgb, var(--nmute) 78%, var(--night));
+}
+.bars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5rem;
+  overflow: hidden;
+}
+.bars i {
+  width: 0.25rem;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--snow);
+  transform: scaleY(0.08);
+  transition: transform 0.09s linear;
+}
+:is(.panel, .screen).night .btn.main {
+  background: var(--snow);
+  color: var(--ink);
+}
+.night .btn svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.screen.night .caption {
+  flex: 1;
+  height: auto;
+  min-height: 8.16em;
+  font-size: 1.75rem;
+}
+.screen.night .bars {
+  height: 7rem;
+  margin-top: 1.5rem;
+}
+.ask > .panel.night {
+  width: 100%;
+  max-width: 34rem;
+}
+@container app (max-width: 560px) {
+  .caption {
+    height: 5.44em;
+    font-size: 1.375rem;
+  }
+  .bars {
+    height: 3.75rem;
+  }
+  .duo:has(.panel.night) .stage {
+    height: clamp(8.5rem, 24cqh, 12rem);
+  }
+}
+@container app (max-height: 480px) {
+  .caption {
+    height: 2.72em;
+    font-size: 1.125rem;
+  }
+  .bars {
+    height: 3rem;
+  }
+}
+/* Phones held sideways */
+@media (max-height: 480px) and (min-width: 561px) {
+  .screen.night .caption {
+    min-height: 4.08em;
+    font-size: 1.375rem;
+  }
+  .screen.night .bars {
+    height: 3rem;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bars i {
+    transition: none;
+  }
+}

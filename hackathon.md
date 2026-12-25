@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:53:19Z
+- **Last updated:** 2026-12-25T12:08:14Z
 
 ## Partner evidence
 
@@ -25,28 +25,28 @@
 ## Log
 
 ### 2026-12-24 - 93f9aca
-Set up a blank React and Convex app that shows a live value. Every push runs the checks and a scan for keys.
+Set up a blank React and Convex app that shows a live value.
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
-A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock.
+A whole turn runs on Convex with no screens yet. One person at a time gets the floor, and every step has its own clock.
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
-Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/live/two-taps.ts`.
+Proof: `convex/line.ts`, `convex/floor.ts`, `tests/live/two-taps.ts`.
 
 ### 2026-12-24 - 0f95d0c
-Words go in and the question comes out, picked with plain rules and no model. It got 37 of 40 written speeches right. AssemblyAI gave one real pass.
-Proof: `shared/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/question.test.ts`.
+Words go in and the question comes out, picked with plain rules and no model.
+Proof: `shared/question.ts`, `convex/words.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
 Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Old rooms are deleted hourly. A real read of buildbreak.sh gave 19 names.
-Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
+Proof: `convex/names.ts`, `convex/crons.ts`.
 
 ### 2026-12-24 - e956d4c
 "St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. With no question found, the person gets 10 seconds to pick a sentence.
-Proof: `shared/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
+Proof: `shared/question.ts`, `tests/pick.test.ts`.
 
 ### 2026-12-24 - f1ba50d
-Louder has screens, with typed questions. A question typed on a phone lands on the big screen, and `/app` puts the stage and your turn side by side so one computer is enough.
+Louder has screens, with typed questions. `/app` puts the stage and your turn side by side, so one computer is enough.
 Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`.
 
 ### 2026-12-24 - 89a82ea
@@ -58,7 +58,7 @@ The landing page is up. The app's own stage plays the sample on an outdoor movie
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
+People can start their own event. The host gets a private link to a page for running the room. Sentry hears about crashes, never what someone typed.
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
@@ -70,7 +70,7 @@ People can switch to another event, and the color picker reads better.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
-Eight AI testers used Louder start to finish and brought back 33 problems. The question finder now copes with how people really type. It gets 55 of 58 right now.
+Eight AI testers used Louder and brought back 33 problems. The question finder gets 55 of 58 right now.
 Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -79,7 +79,7 @@ Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
 The code stays on the big screen while people ask, so latecomers can join. "Not now" lets the next person go.
-Proof: `src/parts/Stage.tsx`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.
+Proof: `src/parts/Stage.tsx`, `convex/floor.ts`.
 
 ### 2026-12-25 - c0b9098
 A question in Arabic reads right to left, and hidden characters that flip text are dropped.
@@ -110,7 +110,7 @@ An outside tester found a big screen with no way to join. Now a cleared screen s
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
-Three outside testers lost their event in the side menu. Now it stays with the event you joined or run.
+Three outside testers lost their event in the side menu. It now stays with the event you joined or run.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
@@ -134,15 +134,15 @@ One person could have filled all 200 places in line. Now each event takes 60 rai
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press. Now filling in anything clears it. Two tabs in one browser follow the same turn.
+A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
-The "See how it works" words were on `/app` twice, once to look at and once for screen readers. Now one copy does both, and it looks the same.
+The "See how it works" words were on `/app` twice, once to look at and once for screen readers. Now one copy does both.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
-Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. One real failure got through on the development deployment.
+Services could fail in Convex and nobody heard. Now Sentry gets what failed and where, never what people typed, names or codes.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
@@ -182,6 +182,11 @@ Five recordings, each clean and with a crowd added. The voice agent model showed
 What didn't work: AssemblyAI's word times are guesses that ignore pauses, so we timed the words from the sound.
 Proof: `tests/voice`.
 
-### 2026-12-25 - Listen with the model made for live captions
+### 2026-12-25 - 2a4a9a5
 Now set to English. Of six more questions, four came out right, one is unclear and one noisy one lost a word.
 Proof: `src/lib/listen.ts`, `tests/voice`.
+
+### 2026-12-25 - Let people talk into their phone
+Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. Switched off until every mic problem has its own way out. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
+
+Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.

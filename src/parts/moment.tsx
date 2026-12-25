@@ -1,6 +1,7 @@
 // The words, color and buttons for wherever someone is in their turn. The phone,
 // the sidebar page and the panel beside the big screen all draw the same moment.
 import type { ReactNode } from "react";
+import { CAN_TALK } from "../canTalk";
 import type { TextSize } from "../textSize";
 import { hasFloor, type Turn } from "../useTurn";
 import { linesFor, nth, WORDS, type Lines } from "../words";
@@ -9,6 +10,7 @@ import { Clock } from "./Clock";
 import { NameField, Picks, QuestionField } from "./Fields";
 import { LineList } from "./LineList";
 import { Icon, type IconName } from "./Icon";
+import { Countdown, Listening } from "./Listening";
 import type { Tone } from "./Screen";
 import { Stage } from "./Stage";
 
@@ -42,9 +44,17 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
   // Beside the stage, raising a hand goes straight to typing when nobody's ahead.
   const panel = where === "panel";
   const typeIt = (main = true) =>
-    button("type", buttons.typeIt, turn.raiseAndType, { main });
+    !CAN_TALK ? (
+      button("type", buttons.typeIt, turn.raiseAndType, { main })
+    ) : (
+      <>
+        {button("talk", buttons.startTalking, turn.raiseAndTalk, { main, icon: "mic" })}
+        {main && button("type", buttons.typeInstead, turn.raiseAndType)}
+      </>
+    );
+  const raiseHere = CAN_TALK ? turn.joinLine : turn.raiseAndType;
   const raise = (main = true) =>
-    button("raise", buttons.raiseMyHand, panel ? turn.raiseAndType : turn.raise, {
+    button("raise", buttons.raiseMyHand, panel ? raiseHere : turn.raise, {
       main,
       icon: "hand",
     });
@@ -88,9 +98,16 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         says: { title: phone.up, line: phone.tapToStart },
         tone: "pink",
         clock: <Clock endsAt={view.endsAt} total={20} says={phone.seconds} />,
+        body: CAN_TALK && where === "phone" && (
+          // The button under it does the same, so this one's only for thumbs.
+          <button type="button" className="mic-circle" tabIndex={-1} aria-hidden="true" onClick={turn.talk}>
+            <Icon name="mic" />
+          </button>
+        ),
         buttons: (
           <>
-            {button("type", buttons.typeIt, turn.type, { main: true })}
+            {CAN_TALK && button("talk", buttons.startTalking, turn.talk, { main: true, icon: "mic" })}
+            {button("type", CAN_TALK ? buttons.typeInstead : buttons.typeIt, turn.type, { main: !CAN_TALK })}
             {button("not-now", buttons.notNow, turn.leave)}
           </>
         ),
@@ -103,18 +120,34 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         },
         clock: <Clock endsAt={view.endsAt} total={60} says={phone.secondsLeft} before={phone.clockWaits} />,
         body: <QuestionField turn={turn} />,
-        buttons: button("put-up", buttons.putItUp, turn.putUp, {
-          main: true,
-          off: !turn.canPutUp,
-        }),
+        buttons: (
+          <>
+            {button("put-up", buttons.putItUp, turn.putUp, { main: true, off: !turn.canPutUp })}
+            {CAN_TALK && !turn.text && button("talk", buttons.talkInstead, turn.talk, { icon: "mic" })}
+          </>
+        ),
+      };
+    case "opening":
+      return {
+        says: phone.ready,
+        tone: "pink",
+        clock: <Clock endsAt={view.endsAt} total={20} says={phone.seconds} />,
+        buttons: button("type", buttons.typeInstead, turn.type),
       };
     case "listening":
       return {
-        says: phone.listening,
-        tone: "cobalt",
-        clock: <Clock endsAt={view.endsAt} total={30} says={phone.secondsLeft} />,
-        buttons: button("done", buttons.imDone, turn.finish, { main: true }),
+        says: { title: phone.listening.title },
+        tone: "night",
+        clock: <Countdown endsAt={view.endsAt} over={turn.mic.is === "closing"} />,
+        body: <Listening turn={turn} />,
+        buttons: button("done", buttons.imDone, () => void turn.finish(), {
+          main: true,
+          icon: "stop",
+          off: turn.mic.is === "closing",
+        }),
       };
+    case "no-mic":
+      return { says: WORDS.broke, buttons: button("type", buttons.typeIt, turn.type, { main: true }) };
     case "sent":
       return { says: { title: phone.roomSees, line: phone.allOfIt }, head: phone.onScreen, body: <Picks turn={turn} /> };
     case "editing":
@@ -163,7 +196,7 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         body: <Picks turn={turn} />,
         buttons: panel ? (
           <>
-            {button("ask-another", buttons.askAnother, turn.raiseAndType, { main: true })}
+            {button("ask-another", buttons.askAnother, raiseHere, { main: true })}
             {fix}
           </>
         ) : (
@@ -265,7 +298,7 @@ function refusedMoment(turn: Turn, where: Where): Moment {
       name={name}
       main
       disabled={turn.busy}
-      onClick={where === "panel" ? turn.raiseAndType : turn.joinLine}
+      onClick={where === "panel" && !CAN_TALK ? turn.raiseAndType : turn.joinLine}
     >
       {label}
     </Button>

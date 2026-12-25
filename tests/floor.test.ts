@@ -70,7 +70,6 @@ test("typing has 60 seconds after a 20 second start, even after the mic failed, 
   const started = Date.now();
   await stayUntil(t, room, "Ana", started + 50 * SECOND);
   await room.type("Ana");
-  expect(await refusal(room.talk("Ana"))).toEqual({ code: "wrong_moment" });
   expect(await refusal(room.listening("Ana"))).toEqual({ code: "wrong_moment" });
   await stayUntil(t, room, "Ana", started + 80 * SECOND - 1);
   expect(await room.mine("Ana")).toMatchObject({ state: "opening", using: "typed" });
@@ -395,4 +394,56 @@ test("no screen is ever sent a browser id or the host key", async () => {
   ]);
   const [stored] = await t.run((ctx) => ctx.db.query("rooms").collect());
   for (const secret of ["browser-", room.hostKey, stored.hostKeyHash!]) expect(sent).not.toContain(secret);
+});
+
+test("someone the mic didn't hear can go back once, for a fresh 20 seconds and then 30", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.startTalking("Ana");
+  await wait(t, 10 * SECOND);
+  await room.talk("Ana");
+  expect(await room.state("Ana")).toBe("opening");
+  expect(await room.stage()).toMatchObject({ stage: "waiting", endsAt: Date.now() + 20 * SECOND });
+  await room.listening("Ana");
+  const { endsAt } = await room.stage();
+  expect(endsAt).toBe(Date.now() + 30 * SECOND);
+  // A third go only gets the time that's left.
+  await wait(t, 10 * SECOND);
+  await room.talk("Ana");
+  await room.listening("Ana");
+  expect(await room.stage()).toMatchObject({ stage: "talking", endsAt });
+});
+
+test("coming back after a dropped connection keeps the words and the clock", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.startTalking("Ana");
+  await room.save("Ana", "So my neighbor's dog");
+  const before = await room.stage();
+  await wait(t, 5 * SECOND);
+  await room.talk("Ana");
+  await room.listening("Ana");
+  expect(await room.stage()).toEqual(before);
+});
+
+test("typing is open the whole time they talk, and closed once time's up", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.startTalking("Ana");
+  await room.save("Ana", "So my neighbor's dog");
+  await room.type("Ana", true);
+  expect(await room.stage()).toMatchObject({ stage: "waiting", words: [], typing: "something" });
+  // They can go back to talking, once.
+  await room.talk("Ana");
+  await room.type("Ana");
+  expect(await refusal(room.talk("Ana"))).toEqual({ code: "no_more_passes" });
+
+  await room.raise("Ben");
+  await room.next();
+  await room.startTalking("Ben");
+  await room.finish("Ben");
+  expect(await refusal(room.type("Ben"))).toEqual({ code: "wrong_moment" });
 });

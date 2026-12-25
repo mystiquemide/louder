@@ -1,4 +1,5 @@
 // What someone's phone opens after scanning, at /r/CODE.
+import { useEffect } from "react";
 import { useAfter, useLost } from "../clock";
 import { useEventColors, useMyColors, usePaint } from "../colors";
 import { keep, useKept } from "../keep";
@@ -11,7 +12,7 @@ import { Screen } from "../parts/Screen";
 import { useElsewhere, useWelcomeBack } from "../tab";
 import { useGrowing } from "../textSize";
 import { useRoom, type Room } from "../useRoom";
-import { hasFloor, inPlay, useTurn } from "../useTurn";
+import { hasFloor, holdsWords, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function Phone({ code }: { code: string }) {
@@ -58,10 +59,16 @@ function InRoom({ room }: { room: Room }) {
     inPlay(turn?.hand),
   );
 
+  // The other tab has the mic now.
+  const reset = turn?.resetMic;
+  useEffect(() => {
+    if (elsewhere) reset?.();
+  }, [elsewhere, reset]);
+
   if (!turn) return <Loading />;
   // Someone typing keeps their words in front of them, whatever the Wi-Fi does.
   const writing = turn.now === "typing" || turn.now === "editing";
-  if (lost && !writing) return <Offline />;
+  if (lost && !holdsWords(turn.now)) return <Offline />;
   if (elsewhere) {
     return (
       <Screen
@@ -113,13 +120,14 @@ function InRoom({ room }: { room: Room }) {
   return (
     <Screen
       tone={tone}
-      head={clock ?? head}
+      head={head}
+      clock={clock}
       buttons={buttons}
       corner={settings}
       now={turn.refused ? "refused" : turn.now}
       own={turn.now === "name" && !turn.refused ? room.picture : null}
       says={
-        lost
+        lost && writing
           ? WORDS.stillWriting
           : back && inLine
             ? { title: WORDS.phone.back, line: `${says.title}.` }

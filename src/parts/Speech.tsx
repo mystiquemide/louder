@@ -1,5 +1,6 @@
 // The words on the stage: they land one by one, the ramble falls away, and the question stays.
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { calm } from "../calm";
 import { WORDS } from "../words";
 import { Mark } from "./Icon";
 import { Ring } from "./Ring";
@@ -17,7 +18,6 @@ const LEAST_PX = 17;
 const SMALLEST = 0.8;
 /** How long the extra words stay on, dimmed, so the room sees what's being cut. */
 const SEE_THE_CUT = 1500;
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Speech({
   view,

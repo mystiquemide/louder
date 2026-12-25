@@ -1,5 +1,6 @@
 // The sample neighbor. It runs in the browser alone and feeds the stage the way a real room does.
 // Two windows side by side play it in step, because they share the moment it started.
+import { calm } from "./calm";
 import { useEffect, useState } from "react";
 import { keep, recall } from "./keep";
 import type { View } from "./parts/Stage";
@@ -9,7 +10,6 @@ import { WORDS } from "./words";
 const { name, ramble, question } = WORDS.neighbor;
 const RAMBLE = split(ramble);
 const ALL = [...RAMBLE, ...split(question)];
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Everything that happens, and how many milliseconds in. */
 const STEPS: { at: number; shows: Partial<View> }[] = [{ at: 0, shows: {} }];

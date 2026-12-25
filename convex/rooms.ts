@@ -26,6 +26,7 @@ export const FRESH_TURN = {
   asked: null,
   nudge: false,
   typing: null,
+  again: false,
   passes: 0,
 };
 

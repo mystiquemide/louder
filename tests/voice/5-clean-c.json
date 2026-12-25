@@ -1,5 +1,5 @@
 {
-  "about": "One voice test. Times are in ms from the first sound sent. Loudness is in dB, one number for every 50 ms. In said, start and end come from the sound itself, and heard and shown are when the page and the second screen first had the word.",
+  "about": "One voice test. Times are in ms from the first sound sent. Loudness is in dB, one number for every 50 ms. In said, start and end come from the sound itself, and heard and shown are when the page and the second screen first had the word. Clean came out unsure, because the person did not say which words they used.",
   "recording": "5-clean",
   "mic": {"autoGainControl": false, "noiseSuppression": false, "echoCancellation": true, "sampleRate": 48000, "channelCount": 1},
   "question": "What will you build first if you are to start over?",

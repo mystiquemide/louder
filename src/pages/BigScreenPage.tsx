@@ -1,6 +1,7 @@
 // The big screen with your turn beside it, at /app. The sample plays until somebody raises a hand.
 import { useEffect, useRef, useState } from "react";
 import { useAfter, useLost, usePassed, useSecondsLeft } from "../clock";
+import { CAN_TALK } from "../canTalk";
 import { Block, Bones, Line, PanelBones } from "../parts/Bones";
 import { Button } from "../parts/Button";
 import { Guide } from "../parts/Guide";
@@ -18,7 +19,7 @@ import { useRoom } from "../useRoom";
 import { useGuide } from "../useGuide";
 import { useSample } from "../useSample";
 import type { useSampleRoom } from "../useSampleRoom";
-import { inPlay, useTurn, type Turn } from "../useTurn";
+import { holdsWords, inPlay, useTurn, type Turn } from "../useTurn";
 import { linesFor, WORDS } from "../words";
 
 export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSampleRoom>) {
@@ -160,7 +161,7 @@ function YourTurn({
 }) {
   const slow = useAfter(3, !turn);
   const writing = turn?.now === "typing" || turn?.now === "editing";
-  if (lost && !writing) {
+  if (lost && !holdsWords(turn?.now)) {
     return (
       <Panel
         now="offline"
@@ -185,14 +186,19 @@ function YourTurn({
   if (guide.on && !turn.refused) {
     return (
       <Guide card={guide.card} close={guide.close}>
-        <Button name="type" main disabled={turn.busy} onClick={turn.raiseAndType}>
-          {WORDS.buttons.typeIt}
+        {CAN_TALK && (
+          <Button name="talk" main icon="mic" disabled={turn.busy} onClick={turn.raiseAndTalk}>
+            {WORDS.buttons.startTalking}
+          </Button>
+        )}
+        <Button name="type" main={!CAN_TALK} disabled={turn.busy} onClick={turn.raiseAndType}>
+          {CAN_TALK ? WORDS.buttons.typeInstead : WORDS.buttons.typeIt}
         </Button>
       </Guide>
     );
   }
   const moment = momentOf(turn, "panel");
-  if (lost) moment.says = WORDS.stillWriting;
+  if (lost && writing) moment.says = WORDS.stillWriting;
   return <Panel now={turn.refused ? "refused" : turn.now} moment={moment} />;
 }
 

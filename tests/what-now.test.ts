@@ -15,6 +15,7 @@ const quiet: Facts = {
   putAway: false,
   editing: false,
   after: null,
+  mic: { is: "off", trouble: null },
 };
 const hand = (state: string, more: object = {}) =>
   ({ name: "Ana", state, using: null, place: null, ...more }) as Hand;
@@ -37,6 +38,14 @@ test("follows a turn from the line to the question", () => {
   expect(now({ hand: hand("opening", { using: "typed" }) })).toBe("typing");
   expect(now({ hand: hand("talking", { using: "typed" }) })).toBe("sent");
   expect(now({ hand: hand("picking") })).toBe("picking");
+  const mic = (is: "off" | "opening" | "on" | "closing") => ({ is, trouble: null });
+  const spoken = { hand: hand("talking", { using: "spoken" }), view: talking };
+  expect(now({ hand: hand("up"), mic: mic("opening") })).toBe("opening");
+  expect(now({ ...spoken, mic: mic("on") })).toBe("listening");
+  expect(now({ ...spoken, mic: mic("closing") })).toBe("listening");
+  expect(now({ ...spoken, mic: { is: "off", trouble: "offline" } })).toBe("no-mic");
+  // Reloaded halfway through, so the mic is off again.
+  expect(now({ ...spoken, mic: mic("off") })).toBe("up");
   const done = { hand: hand("done"), view: asking, mine: true, named: true };
   expect(now(done)).toBe("sees");
   expect(now({ ...done, putAway: true })).toBe("along");
