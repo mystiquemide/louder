@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { kindOf, pageName } from "../src/lib/report";
+import { kindOf, micKind, pageName } from "../src/lib/report";
 
 test("the room code never leaves with the page", () => {
   const pages = {
@@ -24,4 +24,8 @@ test("only the kind of error is sent, never its message", () => {
   expect(kindOf(new Error("Minified React error #418; visit https://react.dev?args[]=Dana"))).toBe(
     "Minified React error #418",
   );
+});
+
+test("a mic problem is only its own name", () => {
+  expect(micKind("nothing_heard")).toBe("Mic: nothing heard");
 });

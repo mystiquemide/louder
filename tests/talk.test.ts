@@ -29,8 +29,9 @@ type Open = typeof listen;
 
 /** Stands in for the mic and AssemblyAI, and plays a saved answer back at the speed it came. */
 function playing(messages: Saved["messages"] = []) {
-  const calls = { stopped: 0, end: () => {} };
-  const open: Open = async ({ getPass, onWords, onEnd, signal }) => {
+  const calls = { stopped: 0, end: () => {}, names: [] as string[] | undefined };
+  const open: Open = async ({ getPass, onWords, onEnd, signal, names }) => {
+    calls.names = names;
     await getPass();
     const put = putTogether();
     const left = [...messages];
@@ -349,4 +350,12 @@ test("cancelling while the mic opens never leaves it on", async () => {
   mic.reset();
   expect(signal?.aborted).toBe(true);
   expect(mic.now().is).toBe("off");
+});
+
+test("the speakers' names go along as hints", async () => {
+  const { open, calls } = playing();
+  const { mic, t } = await phone(open);
+  void mic.start([], ["Siobhan Reyes"]);
+  await wait(t, 500);
+  expect(calls.names).toEqual(["Siobhan Reyes"]);
 });

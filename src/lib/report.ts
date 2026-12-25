@@ -1,6 +1,8 @@
 // Tells Sentry when something breaks: the browser, the kind of problem and the page. Error messages
 // stay here, because they can hold what someone typed. Nothing is recorded and nothing is traced.
 
+import type { Trouble } from "./talk";
+
 const DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 /** One broken page can fail over and over. */
 const MOST = 5;
@@ -27,6 +29,12 @@ export function kindOf(thrown: unknown) {
 export function reportCrash(thrown: unknown) {
   void send(kindOf(thrown), thrown instanceof Error ? thrown.stack : undefined);
 }
+
+/** Which mic problem it was, and nothing about who or what. Being offline is nobody's bug. */
+export function reportMic(trouble: Trouble) {
+  if (trouble !== "offline") void send(micKind(trouble));
+}
+export const micKind = (trouble: Trouble) => `Mic: ${trouble.replaceAll("_", " ")}`;
 
 export async function send(kind: string, stack = "") {
   const page = pageName(window.location.pathname);

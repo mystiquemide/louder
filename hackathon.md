@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:17:24Z
+- **Last updated:** 2026-12-25T12:19:06Z
 
 ## Partner evidence
 
@@ -201,7 +201,12 @@ A spoken turn with no question in it gives 10 seconds to tap one of your own lin
 
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
-### 2026-12-25 - Let people type when the mic won't work
+### 2026-12-25 - d3f5067
 Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept, and it carries on when you're back. Without a key it says so without using up a go.
 
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
+
+### 2026-12-25 - Report mic problems to Sentry
+Sentry gets which mic problem it was and the page, never what anyone said, a name or a room code. The event's speaker names now go to AssemblyAI as spelling hints.
+
+Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.

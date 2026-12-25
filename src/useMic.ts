@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { api } from "../convex/_generated/api";
 import { useLost, usePassed } from "./clock";
 import { listen } from "./lib/listen";
+import { reportMic } from "./lib/report";
 import { makeMic } from "./lib/talk";
 import type { View } from "./parts/Stage";
 import type { Hand } from "./whatNow";
@@ -21,7 +22,7 @@ export function useMic({
 }) {
   const convex = useConvex();
   const mic = useMemo(
-    () => makeMic(roomFor(convex, { code, browser })),
+    () => makeMic(roomFor(convex, { code, browser }), reportMic),
     [convex, code, browser],
   );
   const now = useSyncExternalStore(mic.watch, mic.now);
