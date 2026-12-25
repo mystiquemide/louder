@@ -86,7 +86,7 @@ A question in Arabic reads right to left.
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
-Text size grows the phone page and the whole app too.
+Text size works on every page.
 Proof: `src/textSize.ts`.
 
 ### 2026-12-25 - 660c0af
@@ -142,7 +142,7 @@ The guide's words are on `/app` once, not twice.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
-Sentry now hears when a service fails in Convex, never what people typed.
+Sentry hears when a service fails in Convex.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
@@ -154,11 +154,11 @@ Front page photos now open in older browsers.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
 ### 2026-12-25 - 39925f1
-Someone who tapped "Type it" and left held the line for 80 seconds. Now it's 30.
+Tapping "Type it" and leaving holds the line for 30 seconds, not 80.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
-The front page no longer links to the source or names its maker.
+The front page dropped its source links.
 Proof: `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
@@ -166,7 +166,7 @@ One switch for the talking words.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
-The README links the script where two people raise a hand at once.
+The README links the two-hands-at-once script.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 46b8f0a
@@ -239,7 +239,7 @@ Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
 Two seconds in another app and the mic closes. The words are still there on the way back.
 Proof: `src/lib/away.ts`, `tests/away.test.ts`.
 
-### 2026-12-25 - Fill in the event's title from its page
+### 2026-12-25 - 32db33a
 Starting an event now opens with the page link, so the title can fill itself in. What a host typed is never replaced.
-What didn't work: our one live read found 19 names and no title, so the page's share title now stands in.
+What didn't work: a live read found 19 names but no title, so the page's share title stands in.
 Proof: `convex/names.ts`, `tests/names.test.ts`.
