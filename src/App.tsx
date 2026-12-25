@@ -1,4 +1,5 @@
 // Picks the page for the address.
+import { lazy, Suspense } from "react";
 import { BigScreen } from "./pages/BigScreen";
 import { Home } from "./pages/Home";
 import { InApp } from "./pages/InApp";
@@ -7,6 +8,11 @@ import { NothingHere } from "./parts/Messages";
 import { SafePart } from "./parts/SafePart";
 import { WatchConnection } from "./parts/WatchConnection";
 import { onFrontPage, usePath } from "./path";
+
+/** Only there while developing, so a production build has no trace of it. */
+const VoiceTest = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import("./pages/VoiceTest")).VoiceTest }))
+  : null;
 
 export default function App() {
   const path = usePath();
@@ -36,5 +42,12 @@ function pageFor(path: string) {
     return <BigScreen code={second.toUpperCase()} />;
   }
   if (first === "r" && second && !third) return <Phone code={second.toUpperCase()} />;
+  if (VoiceTest && first === "test" && second === "talk" && !third) {
+    return (
+      <Suspense>
+        <VoiceTest />
+      </Suspense>
+    );
+  }
   return <NothingHere />;
 }

@@ -13,13 +13,13 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:23:53Z
+- **Last updated:** 2026-12-25T11:45:33Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), event pictures in file storage (`convex/pictures.ts`), and it serves the app itself (`convex/convex.config.ts`)
 - **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
-- **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). No screen uses it yet, and no live voice has gone through it.
+- **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). Two test pages use it (`src/lib/listen.ts`). People still type for now.
 - **Sentry:** crashes and lost connections in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
 
 ## Log
@@ -50,7 +50,7 @@ Louder has screens, with typed questions. A question typed on a phone lands on t
 Proof: `src/parts/Stage.tsx`, `src/pages/Phone.tsx`, `src/pages/BigScreenPage.tsx`.
 
 ### 2026-12-24 - 89a82ea
-Typed questions can be 1,000 letters, and long ones work like a speech. The app fits windows from phones to projectors.
+Typed questions can be 1,000 letters, and long ones work like a speech.
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
@@ -74,15 +74,15 @@ Eight AI testers used Louder start to finish and brought back 33 problems. The q
 Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
-People can edit or take down their own question while it's up. The count starts over after an edit. A double tap counts once (d60cf8f).
+People can edit or take down their own question while it's up. A double tap counts once.
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
-The code stays on the big screen while people ask, so latecomers can join. Someone called up gets 20 seconds in place of 10, and "Not now" lets the next person go.
+The code stays on the big screen while people ask, so latecomers can join. "Not now" lets the next person go.
 Proof: `src/parts/Stage.tsx`, `convex/rooms.ts`, `convex/floor.ts`, `tests/rooms.test.ts`.
 
 ### 2026-12-25 - c0b9098
-A question in Arabic reads right to left, and hidden characters that flip text are dropped. Two sample windows stay in step (2e15871).
+A question in Arabic reads right to left, and hidden characters that flip text are dropped.
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
@@ -102,7 +102,7 @@ Taking down one question and then running out of time on the next said "It's off
 Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
-The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark.
+The question finder now spots "what about", "any update on" and "can we" in a ramble with no question mark.
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
@@ -110,23 +110,23 @@ Eight outside testers tried the development version. One found a big screen with
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
-Three of the eight outside testers lost their event in the side menu. Now Big screen and Ask a question stay with the event you joined or run, on a phone's tabs too.
+Three outside testers lost their event in the side menu. Now it stays with the event you joined or run.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time.
+The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
-Testers thought they had to delete the grey text in the typing box. It now opens with "Example:" in a lighter weight, and still goes at the first letter.
+Testers thought they had to delete the grey text in the typing box. It now opens with "Example:".
 Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 
 ### 2026-12-25 - 5e1fc3a
-A shy tester was put off by the name box. It now says the name is optional and that a blank one shows up as "Someone in the room".
+The name box put off a shy tester. It now says the name is optional.
 Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - fc58653
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone marks the line the room sees.
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
@@ -158,13 +158,17 @@ Someone who tapped "Type it" and left held the line up for 80 seconds. Now their
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
-The front page no longer links to the source or names its maker. The menu and the footer close up around what's left.
+The front page no longer links to the source or names its maker.
 Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-The headline, page title, photo descriptions and event setup still promised talking, which isn't built. They now describe typing and say talking is on its way. Both sets of words are kept, and one switch brings the talking ones back.
+The front page still promised talking, which isn't built. They now describe typing and say talking is on its way. Both sets of words are kept, and one switch brings the talking ones back.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
-### 2026-12-25 - Drop the old test count from the README
+### 2026-12-25 - 18b5958
 The README no longer quotes a test count that goes stale, and it links the script where two people raise a hand at once.
 Proof: `README.md`, `tests/live/two-taps.ts`.
+
+### 2026-12-25 - Add a page to test live words
+The first page that listens. The mic's sound goes straight to AssemblyAI and the words come back while they're being said. It's a bare test page that no production build includes.
+Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
