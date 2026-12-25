@@ -6,7 +6,7 @@ import { useSecondsLeft } from "../clock";
 import type { Hosting } from "../hosting";
 import { WORDS } from "../words";
 import { Button } from "./Button";
-import { Clock } from "./Clock";
+import { Clock, OutLoud } from "./Clock";
 import { Lights } from "./Lights";
 import { OpenScreen } from "./OpenScreen";
 import type { View } from "./Stage";
@@ -122,5 +122,11 @@ export function NowCard({
 }
 
 function MovingOn({ endsAt }: { endsAt: number | null }) {
-  return <>{words.moveOn(Math.max(1, Math.ceil(useSecondsLeft(endsAt, 20))))}</>;
+  const left = Math.max(1, Math.ceil(useSecondsLeft(endsAt, 20)));
+  return (
+    <>
+      <span aria-hidden="true">{words.moveOn(left)}</span>
+      <OutLoud left={left} total={20} says={words.moveOn} />
+    </>
+  );
 }

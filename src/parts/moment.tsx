@@ -234,8 +234,11 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
     }
     case "missed":
       // Alone beside the sample, there's nobody we moved on to.
-      if (panel && view.stage === "empty") return { says: WORDS.app.nowYouTry, buttons: typeIt() };
-      return { says: phone.missed, buttons: raise() };
+      if (panel && view.stage === "empty" && !turn.text) return { says: WORDS.app.nowYouTry, buttons: typeIt() };
+      return {
+        says: { ...phone.missed, line: turn.text ? phone.missed.saved : phone.missed.line },
+        buttons: raise(),
+      };
     case "skipped":
       return { says: phone.skipped, buttons: raise() };
     case "cleared":

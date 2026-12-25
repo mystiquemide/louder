@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T07:02:27Z
+- **Last updated:** 2026-12-25T07:10:20Z
 
 ## Partner evidence
 
@@ -193,3 +193,10 @@ Tested in a real browser on a phone and a computer, with an event in evergreen a
 What we got wrong: the missing strip looked like a bad photo. It was the blank patch that keeps text from showing behind the buttons, sitting on top of the picture.
 Commit: "Show the event's picture and colors where they belong".
 Proof: `src/pages/PictureSteps.tsx`, `src/pages/AskPage.tsx`, `src/look/app.css`.
+
+### 2026-12-25 - 24ed2e0
+Louder is easier to read, hear and get around. Text size now grows the phone page and the whole app too. The keyboard's ring shows in full on the menu and around the question box. When time runs out, the phone says so and says the words are saved. Someone who loses the Wi-Fi while typing is told right there, with their words still in the box. And a screen reader hears the clock at 30 and 10 seconds, not every second.
+Tested in a real browser at Large and Small from 320 to 1440 wide, nine screens at each size, with nothing cut or sticking out. The clock was checked by recording everything the host's page would read out during a whole turn.
+What didn't work: at Large on a small phone, the host's "Lights down" button went off the edge, so those two buttons wrap now.
+Commit: "Make everything easier to read and hear".
+Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`, `src/look/look.css`.

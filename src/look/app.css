@@ -77,8 +77,14 @@
   }
 }
 .side nav a[aria-current] {
+  --focus: var(--pink);
+
   background: var(--ink);
   color: #fff;
+}
+/* The menu scrolls, so a ring outside these would be cut off */
+.side :is(a, button):focus-visible {
+  outline-offset: calc(var(--ring, 3px) * -1);
 }
 .side nav svg,
 .side :is(.gear, .back) svg {

@@ -134,7 +134,8 @@ function InRoom({
     );
     return <Page now="none" picture moment={{ says: WORDS.noEvent, buttons }} />;
   }
-  if (lost && turn?.now !== "typing") {
+  const writing = turn?.now === "typing" || turn?.now === "editing";
+  if (lost && !writing) {
     const reload = again(() => navigator.onLine && window.location.reload());
     return <Page now="offline" moment={{ says: WORDS.offline, buttons: reload }} />;
   }
@@ -166,6 +167,7 @@ function InRoom({
     );
   }
   const moment = momentOf(turn, "page", size);
+  if (lost) moment.says = WORDS.stillWriting;
   // Free to go: not in line, not in their turn, and not looking at their own question.
   if (!inPlay(turn.hand) && !turn.onStage) {
     moment.buttons = (

@@ -9,7 +9,7 @@ import { momentOf } from "../parts/moment";
 import { Settings } from "../parts/Settings";
 import { Screen } from "../parts/Screen";
 import { useElsewhere, useWelcomeBack } from "../tab";
-import { useTextSize } from "../textSize";
+import { useGrowing } from "../textSize";
 import { useRoom, type Room } from "../useRoom";
 import { hasFloor, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
@@ -18,6 +18,7 @@ export function Phone({ code }: { code: string }) {
   const { is, room } = useRoom(code);
   const event = useEventColors(code, room);
   usePaint(useMyColors() ?? event);
+  useGrowing();
   if (is === "none") return <NoEvent />;
   if (is === "over") return <Ended picture={room.picture} />;
   return room ? <InRoom room={room} /> : <Loading />;
@@ -44,15 +45,12 @@ function Loading() {
   );
 }
 
-/** Words on the little stage fill it until someone picks a size. */
-const USUALLY = "large";
 const GUIDE = "phoneGuide";
 const { phone: how } = WORDS.guide;
 
 function InRoom({ room }: { room: Room }) {
   const turn = useTurn(room);
   const lost = useLost();
-  const [size] = useTextSize(USUALLY);
   const back = useWelcomeBack();
   const guide = useKept(GUIDE);
   const [elsewhere, take] = useElsewhere(
@@ -62,7 +60,8 @@ function InRoom({ room }: { room: Room }) {
 
   if (!turn) return <Loading />;
   // Someone typing keeps their words in front of them, whatever the Wi-Fi does.
-  if (lost && turn.now !== "typing") return <Offline />;
+  const writing = turn.now === "typing" || turn.now === "editing";
+  if (lost && !writing) return <Offline />;
   if (elsewhere) {
     return (
       <Screen
@@ -80,7 +79,6 @@ function InRoom({ room }: { room: Room }) {
   const settings = !hasFloor(turn.hand) && (
     <Settings
       called={false}
-      usually={USUALLY}
       event={turn.room.colors}
       showHow={free ? () => keep(GUIDE, String(Date.now())) : undefined}
     />
@@ -110,7 +108,7 @@ function InRoom({ room }: { room: Room }) {
     );
   }
 
-  const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone", size);
+  const { says, body, tone, head, clock, buttons } = momentOf(turn, "phone", "large");
   const inLine = turn.now === "line" || turn.now === "next";
   return (
     <Screen
@@ -120,7 +118,13 @@ function InRoom({ room }: { room: Room }) {
       corner={settings}
       now={turn.refused ? "refused" : turn.now}
       own={turn.now === "name" && !turn.refused ? room.picture : null}
-      says={back && inLine ? { title: WORDS.phone.back, line: `${says.title}.` } : says}
+      says={
+        lost
+          ? WORDS.stillWriting
+          : back && inLine
+            ? { title: WORDS.phone.back, line: `${says.title}.` }
+            : says
+      }
     >
       {body}
     </Screen>

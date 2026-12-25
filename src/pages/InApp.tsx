@@ -6,6 +6,7 @@ import { useHosting } from "../hosting";
 import { keep, recall } from "../keep";
 import { SafePart } from "../parts/SafePart";
 import { Sidebar } from "../parts/Sidebar";
+import { useGrowing } from "../textSize";
 import { useRoom } from "../useRoom";
 import { useSampleRoom } from "../useSampleRoom";
 import { AskPage } from "./AskPage";
@@ -42,6 +43,7 @@ export function InApp({
   // Theirs to run, or the one they've joined.
   const theirs = hosts ? hosting?.code : room?.code;
   usePaint(useMyColors() ?? event ?? null);
+  useGrowing();
   return (
     <div className="window">
       <div className="app">

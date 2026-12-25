@@ -68,17 +68,18 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: calc(100% * var(--grow, 1));
 }
 /* Every size is in rem, so on TVs and very wide windows the whole page grows together. */
 @media (min-width: 1800px) {
   html {
-    font-size: calc(16px + (100vw - 1800px) * 0.0059);
+    font-size: calc((16px + (100vw - 1800px) * 0.0059) * var(--grow, 1));
   }
 }
 /* A TV without a pointer: read from the sofa, moved around with a remote. */
 @media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (hover: none) {
   html {
-    font-size: max(21px, 1.1vw);
+    font-size: calc(max(21px, 1.1vw) * var(--grow, 1));
   }
   :root {
     --ring: 5px;
@@ -275,6 +276,11 @@ textarea::placeholder {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--blue) transparent;
+}
+/* The box cuts off what's outside it, so the ring goes inside */
+.grows textarea:focus-visible {
+  border-radius: inherit;
+  outline-offset: calc(var(--ring, 3px) * -1);
 }
 .grows > span {
   padding: 0.9375rem 1.125rem;

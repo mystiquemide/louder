@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../look/settings.css";
 import { pickMyColors, useMyColors } from "../colors";
-import { useTextSize, type TextSize } from "../textSize";
+import { useTextSize } from "../textSize";
 import { WORDS } from "../words";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
@@ -16,14 +16,11 @@ const { settings: words, app } = WORDS;
 
 export function Settings({
   called,
-  usually,
   showHow,
   event = "louder",
 }: {
   /** It's this person's turn, so nothing gets in their way. */
   called: boolean;
-  /** The text size here until they pick one. */
-  usually?: TextSize;
   /** Opens the guide again. Left out while there's nowhere to show it. */
   showHow?: () => void;
   /** The colors here until they pick their own. */
@@ -50,25 +47,23 @@ export function Settings({
         <span>{words.title}</span>
       </button>
       {open && (
-        <Sheet usually={usually} showHow={showHow} event={event} close={() => setOpen(false)} />
+        <Sheet showHow={showHow} event={event} close={() => setOpen(false)} />
       )}
     </>
   );
 }
 
 function Sheet({
-  usually,
   showHow,
   event,
   close,
 }: {
-  usually?: TextSize;
   showHow?: () => void;
   event: string;
   close: () => void;
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
-  const [size, pickSize] = useTextSize(usually);
+  const [size, pickSize] = useTextSize();
   const colors = useMyColors() ?? event;
   const pick = (colors: string) => pickMyColors(colors, event);
   // The browser keeps the keyboard inside it, closes it on Escape, and goes back to the button after.

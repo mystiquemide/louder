@@ -159,7 +159,8 @@ function YourTurn({
   guide: ReturnType<typeof useGuide>;
 }) {
   const slow = useAfter(3, !turn);
-  if (lost && turn?.now !== "typing") {
+  const writing = turn?.now === "typing" || turn?.now === "editing";
+  if (lost && !writing) {
     return (
       <Panel
         now="offline"
@@ -190,9 +191,9 @@ function YourTurn({
       </Guide>
     );
   }
-  return (
-    <Panel now={turn.refused ? "refused" : turn.now} moment={momentOf(turn, "panel")} />
-  );
+  const moment = momentOf(turn, "panel");
+  if (lost) moment.says = WORDS.stillWriting;
+  return <Panel now={turn.refused ? "refused" : turn.now} moment={moment} />;
 }
 
 /** No sample room to be had. The sample itself needs none, so it plays on. */

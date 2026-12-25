@@ -175,8 +175,9 @@ export const WORDS = {
     counted: "You’re counted in",
     keptSpot: "Still have your own? You’ve kept your spot.",
     missed: {
-      title: "We moved on to the next person",
+      title: "Time’s up",
       line: "Raise your hand and you’re back in line.",
+      saved: "Your words are saved. Raise your hand and you’re back in line.",
     },
     skipped: {
       title: "The host moved to the next person",
@@ -359,6 +360,7 @@ export const WORDS = {
 
   loading: { title: "Still loading", line: "Slow Wi-Fi, maybe." },
   offline: { title: "You’re offline", line: "This page will load when you’re back." },
+  stillWriting: { title: "You’re offline", line: "Your words are saved. Send them when you’re back." },
   broke: {
     title: "Something broke on our side",
     line: "Reload and you’ll be right back where you were.",
