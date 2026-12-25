@@ -69,13 +69,13 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 ## How well it works
 
 - **Finding the question:** right on 55 of 58 test questions. Some hold two questions, some hold none, and 18 are typed the way people really type, with no punctuation at all in some of them. You can read [every one](tests/speeches.ts).
-- **Taking turns:** two people raised a hand at the same moment, 20 times in a row. One of them got the turn every time, and the other was next in line.
+- **Taking turns:** [two people raised a hand at the same moment](tests/live/two-taps.ts), 20 times in a row. One of them got the turn every time, and the other was next in line.
 - **Any color you like:** a host can pick any color for their event. A test checks 4,096 of them, and the words stay readable on every one.
 - **Every push:** GitHub checks the types, runs every test and builds the app.
 
-<a href=".github/pictures/full-size/7-tests-passing.png"><img src=".github/pictures/7-tests-passing.png" width="520" alt="GitHub's check for Louder. 21 test files passed and 158 tests passed."></a>
+<a href=".github/pictures/full-size/7-tests-passing.png"><img src=".github/pictures/7-tests-passing.png" width="520" alt="GitHub's check for Louder. Every test passed."></a>
 
-<sub>GitHub runs the tests on every push. This time all 158 passed.</sub>
+<sub>GitHub runs the tests on every push.</sub>
 
 ## What it runs on
 

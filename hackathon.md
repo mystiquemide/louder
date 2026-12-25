@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:23:12Z
+- **Last updated:** 2026-12-25T11:23:53Z
 
 ## Partner evidence
 
@@ -111,7 +111,7 @@ Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
 Three of the eight outside testers lost their event in the side menu. Now Big screen and Ask a question stay with the event you joined or run, on a phone's tabs too.
-Proof: `src/pages/InApp.tsx`, `src/pages/AskPage.tsx`, `src/parts/Sidebar.tsx`.
+Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
 The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time.
@@ -123,14 +123,14 @@ Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 
 ### 2026-12-25 - 5e1fc3a
 A shy tester was put off by the name box. It now says the name is optional and that a blank one shows up as "Someone in the room".
-Proof: `src/words.ts`, `src/parts/Fields.tsx`, `src/parts/moment.tsx`.
+Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - fc58653
 Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone marks the line the room sees.
-Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
+Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
-One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works. Tested with 70 hands at once.
+One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
@@ -161,6 +161,10 @@ Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 The front page no longer links to the source or names its maker. The menu and the footer close up around what's left.
 Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.
 
-### 2026-12-25 - Say what works today on the front page
+### 2026-12-25 - 64dd1d5
 The headline, page title, photo descriptions and event setup still promised talking, which isn't built. They now describe typing and say talking is on its way. Both sets of words are kept, and one switch brings the talking ones back.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
+
+### 2026-12-25 - Drop the old test count from the README
+The README no longer quotes a test count that goes stale, and it links the script where two people raise a hand at once.
+Proof: `README.md`, `tests/live/two-taps.ts`.
