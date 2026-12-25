@@ -248,7 +248,7 @@
   align-content: start;
   padding: calc(var(--c) * 5) calc(var(--c) * 5) 0;
 }
-.invite .event {
+.invite .event-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -295,19 +295,21 @@
   background: var(--bone);
   color: transparent;
 }
-/* With the event's own picture: words on the left half in a solid color, the picture on the right */
+/* With the event's own picture: words on the left in a solid color, the picture on the right. Each
+   gets half, and a wide code like WWWW takes the room it needs first. */
 .stage.open.split {
+  grid-template-columns: minmax(50%, max-content) minmax(0, 1fr);
   background: var(--snow);
 }
 .stage.open.split.dark {
   background: var(--night);
 }
 .split > :is(.own-scene, .town) {
-  left: 50%;
-  width: 50%;
+  grid-area: 1/2/-1;
+  width: 100%;
 }
 .split > :is(.invite, .one) {
-  width: 50%;
+  grid-column: 1;
   align-self: center;
   align-content: center;
   padding: calc(var(--c) * 4) calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 5.2);
@@ -323,11 +325,17 @@
 .split .invite > div {
   display: contents;
 }
-.split .invite :is(h2, p, .event) {
+/* Only the code may ask for more than half */
+.split > .one,
+.split .invite :is(h2, p, .event-name) {
+  width: 0;
+  min-width: 100%;
+}
+.split .invite :is(h2, p, .event-name) {
   grid-column: 1/-1;
   margin: 0;
 }
-.split .invite .event {
+.split .invite .event-name {
   -webkit-line-clamp: 1;
   font-size: calc(var(--c) * 2.8 * var(--ki));
 }
@@ -355,13 +363,15 @@
 }
 /* A screen that stands up has the picture under the words */
 @container stage (max-aspect-ratio: 1) {
+  .stage.open.split {
+    grid-template-columns: 100%;
+  }
   .split > :is(.own-scene, .town) {
+    grid-column: 1;
     inset: 50% 0 0;
-    width: 100%;
     height: 50%;
   }
   .split > :is(.invite, .one) {
-    width: 100%;
     height: 50%;
     align-self: start !important;
   }

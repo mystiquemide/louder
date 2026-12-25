@@ -86,7 +86,7 @@ export function Stage({
         <div className={look(beside)} style={style} data-stage={view.stage}>
           <div className="invite">
             <div>
-              {title && <span className="event" dir="auto">{title}</span>}
+              {title && <span className="event-name" dir="auto">{title}</span>}
               <h2>{WORDS.stage.gotAQuestion}</h2>
               <p>
                 {WORDS.stage.scan} <span className="address">{window.location.host}/app/ask</span>{" "}
