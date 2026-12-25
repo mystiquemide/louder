@@ -213,6 +213,7 @@ textarea {
 .btn:disabled {
   background: var(--bone) !important;
   color: var(--ink) !important;
+  box-shadow: none;
   transform: none;
   cursor: default;
 }

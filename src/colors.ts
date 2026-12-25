@@ -152,6 +152,8 @@ export function valuesFor(set: Set) {
   };
   const quiet = mix(ink, WHITE, 0.2);
   const ghost = mix(ink, WHITE, 0.28);
+  const snow = mix(ice, WHITE, 0.72);
+  const bone = mix(sky, ice, 0.45);
   const outline = (behind: string) => contrast(main, behind) < 1.3;
   return {
     "--cobalt": main,
@@ -166,7 +168,7 @@ export function valuesFor(set: Set) {
     "--pine": done,
     "--sky": sky,
     "--ice": ice,
-    "--snow": mix(ice, WHITE, 0.72),
+    "--snow": snow,
     "--ink": ink,
     "--quiet": quiet,
     "--ghost": contrast(ghost, ice) >= READS ? ghost : quiet,
@@ -177,7 +179,8 @@ export function valuesFor(set: Set) {
     "--raise": raise,
     "--nmute": mix(night, WHITE, 0.76),
     "--blue": icons,
-    "--bone": mix(sky, ice, 0.45),
+    // Buttons that can't be pressed yet, and what shows while things load
+    "--bone": contrast(bone, snow) < 1.12 ? mix(ice, ink, 0.08) : bone,
   };
 }
 

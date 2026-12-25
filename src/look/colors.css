@@ -87,8 +87,13 @@
 .own-color :is(strong, small) {
   display: block;
 }
+/* Room for two lines, so the card keeps its size when the words change */
+.own-color span {
+  display: grid;
+  align-content: center;
+  min-height: 3.9rem;
+}
 .own-color small {
-  min-height: 2.7em;
   font-size: 0.9375rem;
   font-weight: 500;
 }

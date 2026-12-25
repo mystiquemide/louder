@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T00:40:26Z
+- **Last updated:** 2026-12-25T00:42:43Z
 
 ## Partner evidence
 
@@ -121,3 +121,10 @@ Tested in a real browser with two events: joining one, going back by keyboard, a
 What didn't work: on a small phone with the keyboard up, two buttons covered the name box. Now the box and Raise my hand stay in view, upright and sideways.
 Commit: "Let people switch events".
 Proof: `src/pages/AskPage.tsx`, `src/look/app.css`.
+
+### 2026-12-25 - 17ccc23
+Two touches to picking your own color. The words sit in the middle of the card beside the color, and a button that can't be pressed yet has no dark outline, so it doesn't look ready before anything is typed.
+Tested in a real browser on a computer and two phones, in Settings and in Run the room. The button was measured with nine colors, before and after typing: its words read at 8 to 1 or better.
+What didn't work: without the outline, the waiting button nearly vanished on cream and white. It gets a soft gray fill there.
+Commit: "Tidy the color picker".
+Proof: `src/look/colors.css`, `src/look/look.css`, `src/colors.ts`, `tests/colors.test.ts`.

@@ -98,6 +98,8 @@ test("words read on any color someone could pick", () => {
     const its = valuesFor(set);
     expect(contrast(its["--ghost"], its["--ice"]), color).toBeGreaterThanOrEqual(4.5);
     expect(contrast(its["--ice"], its["--snow"]), color).toBeGreaterThan(1.05);
+    expect(contrast(its["--bone"], its["--snow"]), color).toBeGreaterThan(1.11);
+    expect(contrast(its["--ink"], its["--bone"]), color).toBeGreaterThanOrEqual(4.5);
     // Whatever's picked shows, on white and on the next-up color
     for (const behind of ["--snow", "--pink"] as const) {
       expect(contrast(its["--mark"], its[behind]), color).toBeGreaterThanOrEqual(3);
