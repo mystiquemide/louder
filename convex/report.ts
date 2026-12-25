@@ -56,7 +56,7 @@ export const send = internalAction({
       timestamp: Date.now() / 1000,
       platform: "other",
       level: "error",
-      environment: new URL(process.env.CONVEX_CLOUD_URL!).hostname.split(".")[0],
+      environment: process.env.CONVEX_CLOUD_URL?.match(/[\w-]+(?=\.)/)?.[0] ?? "unknown",
       transaction: where,
       exception: { values: [{ type: what, value: status ? `${where}, status ${status}` : where }] },
     };

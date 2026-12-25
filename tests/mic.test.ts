@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { makeRoom, refusal, SECOND, startBackend } from "./helpers";
+import { browser, makeRoom, refusal, SECOND, startBackend } from "./helpers";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -30,46 +30,86 @@ async function opening() {
     await freshPasses();
     await t.mutation(internal.mic.start, room.as(who));
   };
-  return { t, room, start, freshPasses };
+  /** The same turn from another browser, so only the site's own limits are in the way. */
+  const startFrom = async (who: string) => {
+    await t.run(async (ctx) => {
+      const hand = await ctx.db.query("hands").first();
+      await ctx.db.patch("hands", hand!._id, { browser: browser(who) });
+    });
+    await start(who);
+  };
+  return { t, room, start, startFrom, freshPasses };
 }
 
 test("the fifth mic start in a minute is refused, and says how long is left", async () => {
-  const { start } = await opening();
+  const { startFrom } = await opening();
   const first = Date.now() + 10;
   for (const after of [0, 20, 40, 50]) {
     vi.setSystemTime(first + after * SECOND);
-    await start();
+    await startFrom(`person ${after}`);
   }
   vi.setSystemTime(first + 55 * SECOND);
-  expect(await refusal(start())).toEqual({ code: "too_many", seconds: 5 });
+  expect(await refusal(startFrom("b"))).toEqual({ code: "too_many", seconds: 5 });
   vi.setSystemTime(first + 60 * SECOND);
-  await start();
+  await startFrom("c");
   vi.setSystemTime(first + 61 * SECOND);
-  expect(await refusal(start())).toEqual({ code: "too_many", seconds: 19 });
+  expect(await refusal(startFrom("d"))).toEqual({ code: "too_many", seconds: 19 });
 });
 
 test("the limit is for the whole site, not each room", async () => {
-  const { t, start } = await opening();
+  const { t, startFrom } = await opening();
   const other = await makeRoom(t, "sample");
   await other.raise("Ben");
   await other.talk("Ben");
-  for (let i = 0; i < 4; i++) await start();
+  for (let i = 0; i < 4; i++) await startFrom(`person ${i}`);
   const there = t.mutation(internal.mic.start, other.as("Ben"));
   expect((await refusal(there)).code).toBe("too_many");
 });
 
-test("100 mic starts a day, then the wait runs to midnight UTC", async () => {
-  const { start } = await opening();
+test("300 mic starts a day, then the wait runs to midnight UTC", async () => {
+  const { startFrom } = await opening();
   vi.setSystemTime("2026-12-24T12:01:00Z");
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 300; i++) {
     vi.setSystemTime(Date.now() + 15 * SECOND);
-    await start();
+    await startFrom(`person ${i % 15}`);
   }
   vi.setSystemTime("2026-12-24T22:59:59Z");
-  expect(await refusal(start())).toEqual({ code: "mic_done_today", seconds: 3601 });
+  expect(await refusal(startFrom("new"))).toEqual({ code: "mic_done_today", seconds: 3601 });
   vi.setSystemTime("2026-12-25T00:00:00Z");
   // The refused try didn't use up any of the 4.
-  for (let i = 0; i < 4; i++) await start();
+  for (let i = 0; i < 4; i++) await startFrom(`person ${i}`);
+});
+
+test("one browser gets 3 a minute, and being refused doesn't use up the site's", async () => {
+  const { start, startFrom } = await opening();
+  const first = Date.now() + 10;
+  vi.setSystemTime(first);
+  for (let i = 0; i < 3; i++) await start();
+  vi.setSystemTime(first + 20 * SECOND);
+  for (let i = 0; i < 5; i++) expect(await refusal(start())).toEqual({ code: "too_many", seconds: 40 });
+  await startFrom("Ben");
+  expect((await refusal(startFrom("Cy"))).code, "that was the site's fourth").toBe("too_many");
+});
+
+test("one browser gets 30 a day, and being refused doesn't use up the site's", async () => {
+  const { start, startFrom } = await opening();
+  vi.setSystemTime("2026-12-24T12:01:00Z");
+  const later = () => vi.setSystemTime(Date.now() + 20 * SECOND);
+  for (let i = 0; i < 30; i++) {
+    later();
+    await start();
+  }
+  // Counted on the site, these would run it out of its 300.
+  for (let i = 0; i < 40; i++) {
+    later();
+    expect((await refusal(start())).code).toBe("mic_done_today");
+  }
+  for (let i = 0; i < 270; i++) {
+    later();
+    await startFrom(`person ${i % 15}`);
+  }
+  later();
+  expect((await refusal(startFrom("new"))).code).toBe("mic_done_today");
 });
 
 test("only the person who tapped Talk can start the mic", async () => {

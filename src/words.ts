@@ -1,5 +1,5 @@
 // Every line people read. Change it here and it changes everywhere.
-import { say } from "./canTalk";
+import { say } from "./canTalk.ts";
 
 /** 1st, 2nd, 3rd, 11th, 21st. */
 export function nth(place: number) {
@@ -224,7 +224,7 @@ export const WORDS = {
         line: "Your mic might be muted. Give it another go or type it.",
       },
       busy: {
-        title: "A lot of people are talking right now",
+        title: "The mic needs a short break",
         line: (seconds: number) =>
           `Your turn in ${seconds === 1 ? "1 second" : `${seconds} seconds`}.`,
         // The mic won't be free before their turn runs out.
@@ -235,7 +235,8 @@ export const WORDS = {
         line: "The mic had two goes and couldn’t hear you. Type your question and it lands the same way.",
       },
       doneToday: {
-        title: "That’s all the mic time for today",
+        // True for one person who used theirs up, and for the whole site.
+        title: "You’re out of mic time for today",
         line: (time: string) => `Typing still works. The mic is back at ${time}.`,
       },
       noAnswer: {

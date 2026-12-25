@@ -99,21 +99,38 @@ test("the same page comes from our copy for a day", async () => {
   expect(calls).toHaveLength(2);
 });
 
-test("3 new pages a day from one browser and 6 in all, and saved copies are free", async () => {
+test("5 new pages a day from one browser and 20 in all, and saved copies are free", async () => {
   const t = startBackend();
   const calls = pretend(() => page(["Dana Reyes"]));
   const limit = { result: "daily limit", seconds: 12 * 3600 };
   const open = async (n: number, who: string) => await read(t, `https://example.com/${n}`, who);
-  for (let n = 0; n < 3; n++) await open(n, "a");
-  expect(await open(3, "a")).toEqual(limit);
-  expect((await open(2, "a")).result).toBe("found");
-  for (let n = 0; n < 3; n++) expect((await open(n, "b")).result).toBe("found");
-  for (let n = 3; n < 6; n++) expect((await open(n, "b")).result).toBe("found");
-  expect(await open(6, "c")).toEqual(limit);
-  expect((await open(5, "c")).result).toBe("found");
-  expect(calls).toHaveLength(6);
+  for (let n = 0; n < 5; n++) await open(n, "a");
+  expect(await open(5, "a")).toEqual(limit);
+  expect((await open(4, "a")).result).toBe("found");
+  for (let n = 0; n < 5; n++) expect((await open(n, "b")).result).toBe("found");
+  for (let n = 5; n < 20; n++) expect((await open(n, `b${n % 3}`)).result).toBe("found");
+  expect(await open(20, "c")).toEqual(limit);
+  expect((await open(19, "c")).result).toBe("found");
+  expect(calls).toHaveLength(20);
   vi.setSystemTime("2026-12-25T00:00:00Z");
-  expect((await open(6, "a")).result).toBe("found");
+  expect((await open(20, "a")).result).toBe("found");
+});
+
+test("180 new pages in any 30 days, then it waits for the oldest one", async () => {
+  const t = startBackend();
+  const calls = pretend(() => page(["Dana Reyes"]));
+  const DAY = 24 * 3600 * SECOND;
+  const oldest = Date.now() - 30 * DAY + 60 * SECOND;
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 180; i++) await ctx.db.insert("pageReads", { at: oldest + i * SECOND });
+  });
+  expect(await read(t, "https://example.com/a")).toEqual({ result: "daily limit", seconds: 60 });
+  expect(calls).toHaveLength(0);
+  vi.setSystemTime(oldest + 30 * DAY);
+  expect((await read(t, "https://example.com/a")).result).toBe("found");
+  expect((await read(t, "https://example.com/b")).result).toBe("daily limit");
+  const kept = await t.run(async (ctx) => await ctx.db.query("pageReads").collect());
+  expect(kept, "the one that ran out is gone").toHaveLength(180);
 });
 
 test("a made-up browser id reads nothing", async () => {

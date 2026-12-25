@@ -63,7 +63,7 @@ export const start = internalMutation({
     // Without a key there's nobody to ask, so it doesn't use up a go.
     if (!process.env.ASSEMBLYAI_API_KEY) fail("mic_not_working");
     if (live.passes >= PASSES_A_TURN) fail("no_more_passes");
-    await limitMicStarts(ctx);
+    await limitMicStarts(ctx, me.browser);
     await ctx.db.patch("live", live._id, { passes: live.passes + 1 });
     return null;
   },

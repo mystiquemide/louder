@@ -84,7 +84,7 @@ export default defineSchema({
     cleared: v.boolean(),
     name: v.union(v.string(), v.null()),
     words: v.array(word),
-    // Which save the words came from, and when the last few landed.
+    // Which save the words came from, and when they landed.
     save: v.number(),
     savedAt: v.array(v.number()),
     // Found while they talk, shown only once the turn ends.
@@ -94,16 +94,16 @@ export default defineSchema({
     nudge: v.boolean(),
     // Set while they type: when their minute starts, and whether the box has anything in it.
     typing: v.optional(v.union(v.object({ since: v.number(), begun: v.boolean() }), v.null())),
-    // They've used the one time a turn can go back to opening the mic.
+    // They went back to opening the mic, which a turn allows once.
     again: v.optional(v.boolean()),
     // Mic passes given out this turn.
     passes: v.number(),
     endsAt: v.union(v.number(), v.null()),
-    // Goes up at every change of turn, so a late timer can tell it's late.
+    // Goes up at every change of turn, so late timers can tell.
     step: v.number(),
   }).index("by_room", ["room"]),
 
-  // When we last heard from whoever's typing. Apart from live, so hearing it wakes no screens.
+  // When we last heard from whoever's typing. Apart from live, so it wakes no screens.
   heard: defineTable({ room: v.id("rooms"), at: v.number() }).index("by_room", ["room"]),
 
   questions: defineTable({
@@ -129,10 +129,12 @@ export default defineSchema({
   pages: defineTable({
     url: v.string(),
     names: v.array(v.string()),
-    // The address of the picture it shares.
     picture: v.optional(v.string()),
     readAt: v.number(),
   })
     .index("by_url", ["url"])
     .index("by_read_time", ["readAt"]),
+
+  // For the 30 day limit on them.
+  pageReads: defineTable({ at: v.number() }).index("by_time", ["at"]),
 });

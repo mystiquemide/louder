@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
-import { WORDS } from "./src/words";
+import { WORDS } from "./src/words.ts";
 
 export default defineConfig(({ mode }) => {
   // The share picture needs a full address. Convex serves the app from the same name, ending in .site.

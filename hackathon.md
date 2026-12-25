@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T13:01:10Z
+- **Last updated:** 2026-12-25T13:20:39Z
 
 ## Partner evidence
 
@@ -54,7 +54,7 @@ Typed questions can be 1,000 letters, and long ones work like a speech.
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
-The landing page is up. The sample plays on an outdoor movie screen in a town square.
+The landing page is up, with the sample playing on an outdoor movie screen.
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
@@ -70,7 +70,7 @@ People can switch to another event, and the color picker reads better.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
-Eight AI testers used Louder and brought back 33 problems. The question finder gets 55 of 58 right now.
+Eight AI testers brought back 33 problems. The question finder now gets 55 of 58 right.
 Proof: `shared/question.ts`, `tests/speeches.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -78,11 +78,11 @@ People can edit or take down their own question while it's up. A double tap coun
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
-The code stays on the big screen while people ask, so latecomers can join. "Not now" lets the next person go.
+The code stays up so latecomers can join. "Not now" lets the next person go.
 Proof: `src/parts/Stage.tsx`, `convex/floor.ts`.
 
 ### 2026-12-25 - c0b9098
-A question in Arabic reads right to left, and hidden characters that flip text are dropped.
+A question in Arabic reads right to left.
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
@@ -94,15 +94,15 @@ The front page only promises what works today.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
-Added the README, a guide for judges and pictures, and made this log shorter.
+Added the README, a guide for judges and pictures.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
 ### 2026-12-25 - bb51c3e
-Running out of time could say "It's off the screen". Now it says time's up.
+Running out of time now says time's up.
 Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
-The question finder now spots "what about", "any update on" and "can we" in a ramble with no question mark.
+The question finder now spots "what about" and "can we" with no question mark.
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
@@ -142,19 +142,19 @@ The guide's words were on `/app` twice. Now it's once.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
-Services could fail in Convex and nobody heard. Now Sentry gets what failed and where, never what people typed, names or codes.
+Sentry now hears when a service fails in Convex, never what people typed.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
 ### 2026-12-25 - eda44df
-The question finder and color names need no Convex, so they moved to `shared/`.
+The question finder and color names moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
 ### 2026-12-25 - 90ec259
-Older browsers couldn't open the front page's photos. Now each has a spare.
+Front page photos now open in older browsers.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
 ### 2026-12-25 - 39925f1
-Someone who tapped "Type it" and left held the line up for 80 seconds. Now it moves on after 30. Slow typists keep their turn.
+Someone who tapped "Type it" and left held the line for 80 seconds. Now it's 30.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
@@ -162,11 +162,11 @@ The front page no longer links to the source or names its maker.
 Proof: `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-The front page still promised talking, which isn't built. Now one switch turns the talking words on or off.
+One switch turns the talking words on or off.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
-The README no longer quotes a test count that goes stale, and it links the script where two people raise a hand at once.
+The README links the script where two people raise a hand at once.
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 46b8f0a
@@ -227,6 +227,10 @@ Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.
 Checked the last four mic messages on a phone and a computer.
 Proof: `src/parts/trouble.tsx`.
 
-### 2026-12-25 - Tell people they can talk
-The README and the judges' guide now lead with talking, and say what AssemblyAI does with your voice.
+### 2026-12-25 - 2e9ca97
+The README and the judges' guide now lead with talking.
 Proof: `README.md`, `JUDGES.md`.
+
+### 2026-12-25 - Keep one person from using up everyone's mic time
+A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days, so the free Firecrawl credits last.
+Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.

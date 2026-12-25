@@ -105,7 +105,7 @@ Words and names from an event are deleted after a day, and from the sample after
 - **Checking questions first:** a question goes straight up. The host can clear it, but there's no approval step before it shows.
 - **Other languages:** it listens for English only. One typed sentence in any language still goes up as you wrote it.
 - **Every way of asking:** inside a longer story, "Tell me what happens if it rains." isn't seen as a question yet. You can tap it on your phone to put it up.
-- **Lots of event pages:** the free site reads six new event pages a day. After that, hosts type the names in.
+- **Lots of event pages:** the free site reads 20 new event pages a day, and 180 a month. After that, hosts type the names in.
 - **Real halls:** we've checked it in browser windows from a small phone to a 4K TV, but not on an actual projector yet.
 
 ## Run it yourself

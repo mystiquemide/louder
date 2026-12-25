@@ -5,19 +5,25 @@ import { components } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 
+/** 180 pages at 5 credits each is 900, and Firecrawl gives 1,000 a month. */
+const MOST_PAGES = 180;
+const PAGE_DAYS = 30 * DAY;
+
 // 1 ms short, because an exact hour adds up to 0.9999999 of a place.
 const AN_HOUR = HOUR - 1;
 const A_MINUTE = MINUTE - 1;
 
 const limiter = new RateLimiter(components.rateLimiter, {
-  // These three are per place, and each place refills on its own. See takePlace.
+  // These four are per place, and each place refills on its own. See takePlace.
   sampleRoomsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   micStarts: { kind: "token bucket", rate: 1, period: A_MINUTE },
+  micStartsPerBrowser: { kind: "token bucket", rate: 1, period: A_MINUTE },
   handsPerEvent: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 60 },
-  micStartsADay: { kind: "fixed window", rate: 100, period: DAY, start: 0 },
-  pagesADayPerBrowser: { kind: "fixed window", rate: 3, period: DAY, start: 0 },
-  pagesADay: { kind: "fixed window", rate: 6, period: DAY, start: 0 },
+  micStartsADay: { kind: "fixed window", rate: 300, period: DAY, start: 0 },
+  micStartsADayPerBrowser: { kind: "fixed window", rate: 30, period: DAY, start: 0 },
+  pagesADayPerBrowser: { kind: "fixed window", rate: 5, period: DAY, start: 0 },
+  pagesADay: { kind: "fixed window", rate: 20, period: DAY, start: 0 },
   picturesADayPerBrowser: { kind: "fixed window", rate: 5, period: DAY, start: 0 },
   picturesADay: { kind: "fixed window", rate: 60, period: DAY, start: 0 },
   pagePicturesADayPerBrowser: { kind: "fixed window", rate: 15, period: DAY, start: 0 },
@@ -43,7 +49,7 @@ function tooMany(waitMs: number): never {
  */
 async function takePlace(
   ctx: MutationCtx,
-  name: "sampleRoomsPerBrowser" | "eventsPerBrowser" | "micStarts",
+  name: "sampleRoomsPerBrowser" | "eventsPerBrowser" | "micStarts" | "micStartsPerBrowser",
   places: number,
   who: string,
 ) {
@@ -54,6 +60,20 @@ async function takePlace(
     wait = Math.min(wait, result.retryAfter);
   }
   tooMany(wait);
+}
+
+/**
+ * 3 a minute and 30 a day from one browser, then 4 a minute and 300 a day in all.
+ * AssemblyAI's free plan opens 5 a minute. The day starts at midnight UTC.
+ * A refusal undoes the whole try, so being over one limit never uses up another.
+ */
+export async function limitMicStarts(ctx: MutationCtx, browser: string) {
+  await takePlace(ctx, "micStartsPerBrowser", 3, browser);
+  const mine = await limiter.limit(ctx, "micStartsADayPerBrowser", { key: browser });
+  if (!mine.ok) fail("mic_done_today", Math.ceil(mine.retryAfter / 1000));
+  await takePlace(ctx, "micStarts", 4, "everyone");
+  const today = await limiter.limit(ctx, "micStartsADay");
+  if (!today.ok) fail("mic_done_today", Math.ceil(today.retryAfter / 1000));
 }
 
 /** 10 an hour from one browser, and 60 a minute in all. */
@@ -82,18 +102,24 @@ export async function limitHands(ctx: MutationCtx, room: Id<"rooms">) {
   if (!hands.ok) fail("many_hands", Math.ceil(hands.retryAfter / 1000));
 }
 
-/** 4 a minute and 100 a day, across the whole site. The day starts at midnight UTC. */
-export async function limitMicStarts(ctx: MutationCtx) {
-  await takePlace(ctx, "micStarts", 4, "everyone");
-  const today = await limiter.limit(ctx, "micStartsADay");
-  if (!today.ok) fail("mic_done_today", Math.ceil(today.retryAfter / 1000));
-}
-
-/** 3 new event pages a day from one browser, and 6 in all. Gives the seconds to wait, or null if this one's fine. */
+/** 5 new event pages a day from one browser, 20 in all, and 180 in any 30 days. Gives the seconds to wait, or null. */
 export async function limitPages(ctx: MutationCtx, browser: string) {
   const mine = await limiter.limit(ctx, "pagesADayPerBrowser", { key: browser });
   const today = mine.ok ? await limiter.limit(ctx, "pagesADay") : mine;
-  return today.ok ? null : Math.ceil(today.retryAfter / 1000);
+  if (!today.ok) return Math.ceil(today.retryAfter / 1000);
+  const since = Date.now() - PAGE_DAYS;
+  const old = await ctx.db
+    .query("pageReads")
+    .withIndex("by_time", (q) => q.lte("at", since))
+    .take(MOST_PAGES);
+  for (const read of old) await ctx.db.delete("pageReads", read._id);
+  const reads = await ctx.db
+    .query("pageReads")
+    .withIndex("by_time", (q) => q.gt("at", since))
+    .take(MOST_PAGES);
+  if (reads.length === MOST_PAGES) return Math.ceil((reads[0].at - since) / 1000);
+  await ctx.db.insert("pageReads", { at: Date.now() });
+  return null;
 }
 
 /** 5 pictures a day from one browser, and 60 in all. Moving one that's there isn't counted. */
