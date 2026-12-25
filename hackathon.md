@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T00:42:43Z
+- **Last updated:** 2026-12-25T00:48:31Z
 
 ## Partner evidence
 
@@ -128,3 +128,9 @@ Tested in a real browser on a computer and two phones, in Settings and in Run th
 What didn't work: without the outline, the waiting button nearly vanished on cream and white. It gets a soft gray fill there.
 Commit: "Tidy the color picker".
 Proof: `src/look/colors.css`, `src/look/look.css`, `src/colors.ts`, `tests/colors.test.ts`.
+
+### 2026-12-25 - 66b4384
+On Ask a question, the example sits inside the typing box again. One style meant for the label above the box was also changing the box itself.
+Tested in a real browser at seven sizes, from a small phone to a computer, empty, with one line and with a 1,000 letter question. It matches the page people get from scanning.
+Commit: "Keep the example inside the box".
+Proof: `src/look/app.css`.

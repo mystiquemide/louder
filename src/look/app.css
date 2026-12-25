@@ -279,7 +279,7 @@
   width: 1.625rem;
   height: 1.625rem;
 }
-.ask label > span {
+.ask label > span:not(.grows) {
   display: block;
   margin-bottom: 0.5rem;
   font-size: 1.0625rem;
