@@ -2,8 +2,10 @@
 import { useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { CAN_TALK } from "../canTalk";
 import { browserId } from "../keep";
 import { go } from "../path";
+import { check } from "../useCheck";
 import { showGuide } from "../useGuide";
 import { hasFloor, inPlay } from "../useTurn";
 import { WORDS } from "../words";
@@ -104,9 +106,19 @@ export function Sidebar({
           busy
             ? undefined
             : () => {
+                check.close();
                 go("/app");
                 showGuide();
               }
+        }
+        checkMic={
+          CAN_TALK && !hasFloor(hand)
+            ? () => {
+                void check.start();
+                // In line, it opens right where they're waiting.
+                if (here !== "/app/ask" || hand?.state !== "waiting") go("/app");
+              }
+            : undefined
         }
       />
       <Link name="back-home" href="/" className="back" aria-label={WORDS.app.backToHome}>

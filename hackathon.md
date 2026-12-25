@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:39:50Z
+- **Last updated:** 2026-12-25T12:48:14Z
 
 ## Partner evidence
 
@@ -178,7 +178,7 @@ Words go through Convex at most four times a second, always the newest ones.
 Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - bb2d7cc
-Five recordings, each clean and with a crowd added. The voice agent model showed half the words within 0.8 seconds but got two noisy questions wrong. The plain model got all four it tried right, within about 1 second.
+Five recordings, each clean and with a crowd added. The voice agent model was faster but got two noisy questions wrong. The plain model got all four it tried right.
 What didn't work: AssemblyAI's word times are guesses that ignore pauses, so we timed the words from the sound.
 Proof: `tests/voice`.
 
@@ -195,7 +195,7 @@ Halfway through with no question yet, the big screen and the phone both ask if t
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
 ### 2026-12-25 - b9af0b1
-A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI, so they cost nothing.
+A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI.
 Proof: `tests/talk.test.ts`, `tests/voice`.
 
 ### 2026-12-25 - d3f5067
@@ -214,7 +214,11 @@ Proof: `src/canTalk.ts`, `src/homeWords.ts`.
 Trying it on a real phone, a turn that ended with no question said "Thanks, Someone in the room" to the person who'd just talked. Now it only says "Thanks".
 Proof: `src/useTurn.ts`, `src/parts/Stage.tsx`.
 
-### 2026-12-25 - Show people how to turn their mic on
+### 2026-12-25 - 73191ee
 A blocked mic now comes with the steps for your browser. It guesses which one, and you can change it.
 What didn't work: on an iPhone every browser claims to be Safari, so anything unsure gets general steps.
 Proof: `src/micHelp.ts`, `src/parts/MicHelp.tsx`, `tests/mic-help.test.ts`.
+
+### 2026-12-25 - Let people check their mic before their turn
+Waiting in line? Say anything and see the bars move. The sound stays on your device, and the mic goes off by itself after 30 seconds or when your turn comes.
+Proof: `src/lib/check.ts`, `src/parts/check.tsx`, `tests/check.test.ts`.

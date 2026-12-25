@@ -4,12 +4,14 @@ import { useAfter, useLost } from "../clock";
 import { go } from "../path";
 import { Block, Bones, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
+import { checkMoment, stillInLine } from "../parts/check";
 import { momentOf } from "../parts/moment";
 import { Page } from "../parts/Page";
 import { Panel } from "../parts/Panel";
 import { useTextSize } from "../textSize";
+import { useCheck } from "../useCheck";
 import { useRoom } from "../useRoom";
-import { holdsWords, inPlay, useTurn } from "../useTurn";
+import { hasFloor, holdsWords, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
 
 export function AskPage({
@@ -97,6 +99,7 @@ function InRoom({
   const lost = useLost();
   const [size] = useTextSize();
   const slow = useAfter(3, is === "loading");
+  const checking = useCheck(hasFloor(turn?.hand));
 
   if (is === "over") {
     return (
@@ -162,6 +165,20 @@ function InRoom({
           </div>
         </Bones>
       </main>
+    );
+  }
+  if (checking) {
+    const place = turn.hand?.place;
+    const moment = checkMoment(checking, { place });
+    if (checking.is === "steps") return <Page now="mic-steps" moment={moment} />;
+    return (
+      <Page
+        now="check"
+        moment={{
+          says: { title: WORDS.phone.check.page, line: stillInLine(place) },
+          body: <Panel moment={checkMoment(checking, {})} />,
+        }}
+      />
     );
   }
   const moment = momentOf(turn, "page", size);

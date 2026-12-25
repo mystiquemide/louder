@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { CAN_TALK } from "../canTalk";
 import type { TextSize } from "../textSize";
+import { check } from "../useCheck";
 import { hasFloor, type Turn } from "../useTurn";
 import { linesFor, nth, WORDS, type Lines } from "../words";
 import { Button } from "./Button";
@@ -60,6 +61,11 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       icon: "hand",
     });
   const leave = button("leave-line", buttons.leaveTheLine, turn.leave);
+  const checkMic = CAN_TALK && !panel && (
+    <Button name="check-mic" main={where === "phone"} icon="mic" onClick={() => void check.start()}>
+      {buttons.checkMyMic}
+    </Button>
+  );
   const fix = turn.canFix && (
     <div className="pair">
       {button("edit", buttons.edit, turn.edit)}
@@ -91,9 +97,9 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         }),
       };
     case "line":
-      return { says: phone.inLine(place), tone: "blue", body: spot, buttons: <>{leave}{fix}</> };
+      return { says: phone.inLine(place), tone: "blue", body: spot, buttons: <>{checkMic}{leave}{fix}</> };
     case "next":
-      return { says: phone.next, tone: "pink", body: spot, buttons: <>{leave}{fix}</> };
+      return { says: phone.next, tone: "pink", body: spot, buttons: <>{checkMic}{leave}{fix}</> };
     case "up":
       return {
         says: { title: phone.up, line: phone.tapToStart },

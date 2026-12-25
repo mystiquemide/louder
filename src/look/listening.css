@@ -142,3 +142,18 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+/* The mic check says one short thing, so it needs less room */
+.panel .caption.check {
+  height: auto;
+  min-height: 4.08em;
+}
+.caption small {
+  display: block;
+  margin-top: 0.5em;
+  color: var(--nmute);
+  font-size: 1rem;
+}
+.night .btn:not(.main) {
+  background: var(--raise);
+  color: var(--snow);
+}

@@ -17,12 +17,15 @@ const { settings: words, app } = WORDS;
 export function Settings({
   called,
   showHow,
+  checkMic,
   event = "louder",
 }: {
   /** It's this person's turn, so nothing gets in their way. */
   called: boolean;
   /** Opens the guide again. Left out while there's nowhere to show it. */
   showHow?: () => void;
+  /** Opens the mic check. Left out in the middle of a turn. */
+  checkMic?: () => void;
   /** The colors here until they pick their own. */
   event?: string;
 }) {
@@ -47,7 +50,7 @@ export function Settings({
         <span>{words.title}</span>
       </button>
       {open && (
-        <Sheet showHow={showHow} event={event} close={() => setOpen(false)} />
+        <Sheet showHow={showHow} checkMic={checkMic} event={event} close={() => setOpen(false)} />
       )}
     </>
   );
@@ -55,10 +58,12 @@ export function Settings({
 
 function Sheet({
   showHow,
+  checkMic,
   event,
   close,
 }: {
   showHow?: () => void;
+  checkMic?: () => void;
   event: string;
   close: () => void;
 }) {
@@ -124,6 +129,18 @@ function Sheet({
               }}
             >
               {words.howItWorks}
+            </Button>
+          )}
+          {checkMic && (
+            <Button
+              name="check-mic"
+              icon="mic"
+              onClick={() => {
+                close();
+                checkMic();
+              }}
+            >
+              {WORDS.buttons.checkMyMic}
             </Button>
           )}
           <Link name="settings-home" href="/" className="btn">

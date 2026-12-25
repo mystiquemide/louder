@@ -9,10 +9,12 @@ const { cards, step } = WORDS.guide;
 export function Guide({
   card,
   close,
+  checkMic,
   children,
 }: {
   card: number;
   close: () => void;
+  checkMic?: () => void;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -31,6 +33,11 @@ export function Guide({
           <div key={title} className={i === card ? undefined : "later"}>
             <h2>{title}</h2>
             <p>{line}</p>
+            {checkMic && i === cards.length - 1 && (
+              <button type="button" className="inline" data-button="check-mic" onClick={checkMic}>
+                {WORDS.buttons.checkMicFirst}
+              </button>
+            )}
           </div>
         ))}
         <Button

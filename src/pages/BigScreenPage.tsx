@@ -7,6 +7,7 @@ import { Button } from "../parts/Button";
 import { Guide } from "../parts/Guide";
 import { Icon } from "../parts/Icon";
 import { Link } from "../parts/Link";
+import { checkMoment } from "../parts/check";
 import { momentOf, type Moment } from "../parts/moment";
 import { Panel } from "../parts/Panel";
 import { Qr } from "../parts/Qr";
@@ -16,10 +17,11 @@ import { Stage } from "../parts/Stage";
 import type { Refusal } from "../refusal";
 import { useTextSize } from "../textSize";
 import { useRoom } from "../useRoom";
+import { check, useCheck } from "../useCheck";
 import { useGuide } from "../useGuide";
 import { useSample } from "../useSample";
 import type { useSampleRoom } from "../useSampleRoom";
-import { holdsWords, inPlay, useTurn, type Turn } from "../useTurn";
+import { hasFloor, holdsWords, inPlay, useTurn, type Turn } from "../useTurn";
 import { linesFor, WORDS } from "../words";
 
 export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSampleRoom>) {
@@ -67,6 +69,7 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
     stage.current?.scrollIntoView({ block: "center" });
   };
 
+  const checking = useCheck(hasFloor(turn?.hand));
   const coming = !turn && !trouble && is !== "over";
   const says =
     is === "over"
@@ -113,7 +116,12 @@ export function BigScreenPage({ code, trouble, renew }: ReturnType<typeof useSam
           </SafePart>
         </div>
         <SafePart>
-          {is === "over" ? (
+          {checking ? (
+            <Panel
+              now={checking.is === "steps" ? "mic-steps" : "check"}
+              moment={checkMoment(checking, { place: turn?.hand?.place, type: turn?.raiseAndType })}
+            />
+          ) : is === "over" ? (
             <Panel
               now="over"
               moment={{
@@ -185,7 +193,18 @@ function YourTurn({
   }
   if (guide.on && !turn.refused) {
     return (
-      <Guide card={guide.card} close={guide.close}>
+      <Guide
+        card={guide.card}
+        close={guide.close}
+        checkMic={
+          CAN_TALK
+            ? () => {
+                guide.close();
+                void check.start();
+              }
+            : undefined
+        }
+      >
         {CAN_TALK && (
           <Button name="talk" main icon="mic" disabled={turn.busy} onClick={turn.raiseAndTalk}>
             {WORDS.buttons.startTalking}

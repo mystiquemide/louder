@@ -1,16 +1,19 @@
 // What someone's phone opens after scanning, at /r/CODE.
 import { useEffect } from "react";
 import { useAfter, useLost } from "../clock";
+import { CAN_TALK } from "../canTalk";
 import { useEventColors, useMyColors, usePaint } from "../colors";
 import { keep, useKept } from "../keep";
 import { Block, Line } from "../parts/Bones";
 import { Button } from "../parts/Button";
+import { checkMoment } from "../parts/check";
 import { Ended, NoEvent, Offline } from "../parts/Messages";
 import { momentOf } from "../parts/moment";
 import { Settings } from "../parts/Settings";
 import { Screen } from "../parts/Screen";
 import { useElsewhere, useWelcomeBack } from "../tab";
 import { useGrowing } from "../textSize";
+import { check, useCheck } from "../useCheck";
 import { useRoom, type Room } from "../useRoom";
 import { hasFloor, holdsWords, inPlay, useTurn } from "../useTurn";
 import { WORDS } from "../words";
@@ -59,6 +62,8 @@ function InRoom({ room }: { room: Room }) {
     inPlay(turn?.hand),
   );
 
+  const checking = useCheck(elsewhere || hasFloor(turn?.hand));
+
   // The other tab has the mic now.
   const reset = turn?.resetMic;
   useEffect(() => {
@@ -88,8 +93,17 @@ function InRoom({ room }: { room: Room }) {
       called={false}
       event={turn.room.colors}
       showHow={free ? () => keep(GUIDE, String(Date.now())) : undefined}
+      checkMic={CAN_TALK ? () => void check.start() : undefined}
     />
   );
+  if (checking) {
+    const { body, ...moment } = checkMoment(checking, { place: turn.hand?.place });
+    return (
+      <Screen now={checking.is === "steps" ? "mic-steps" : "check"} {...moment}>
+        {body}
+      </Screen>
+    );
+  }
   // Before the name on a first visit, and from anywhere when they ask for it in Settings.
   if (free && !turn.refused && guide !== "seen" && (guide || turn.now === "name")) {
     return (

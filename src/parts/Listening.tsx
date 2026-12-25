@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import "../look/listening.css";
 import { useSecondsLeft } from "../clock";
 import { calm } from "../calm";
+import { REST, tall } from "../lib/loudness";
 import type { Turn } from "../useTurn";
 import { WORDS } from "../words";
 import { OutLoud } from "./Clock";
@@ -10,7 +11,6 @@ import { OutLoud } from "./Clock";
 const BARS = 33;
 /** About 14 times a second. */
 const MOVE_MS = 70;
-const REST = 0.08;
 const BRIGHT = 4;
 const SHOWN = 18;
 
@@ -48,11 +48,8 @@ export function Listening({ turn }: { turn: Turn }) {
   );
 }
 
-/** From decibels to how tall a bar is. A quiet room barely moves it. */
-const tall = (loud: number) => Math.min(1, Math.max(REST, ((loud + 50) / 40) ** 2 * Math.sign(loud + 50)));
-
 /** The newest sound comes in on the right and moves left. */
-function Bars({ loudness }: { loudness: () => number }) {
+export function Bars({ loudness }: { loudness: () => number }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (calm()) return;
