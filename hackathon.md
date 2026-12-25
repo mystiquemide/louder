@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T11:46:14Z
+- **Last updated:** 2026-12-25T11:46:27Z
 
 ## Partner evidence
 
@@ -42,7 +42,7 @@ Anyone can tap Same question once. Louder reads speaker names off the event page
 Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
 
 ### 2026-12-24 - e956d4c
-"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences.
+"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. With no question found, the person gets 10 seconds to pick a sentence.
 Proof: `shared/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
 
 ### 2026-12-24 - f1ba50d
@@ -86,7 +86,7 @@ A question in Arabic reads right to left, and hidden characters that flip text a
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
-Text size grows the phone page and the whole app too. When time runs out or the Wi-Fi drops, people are told their words are saved. A screen reader hears the clock at 30 and 10 seconds, not every second.
+Text size grows the phone page and the whole app too. When time runs out or the Wi-Fi drops, people are told their words are saved.
 Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
 
 ### 2026-12-25 - 660c0af
@@ -98,7 +98,7 @@ Added the README, a guide for judges and pictures, and made this log shorter.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
 ### 2026-12-25 - bb51c3e
-Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up.
+Running out of time could say "It's off the screen". Now it says time's up.
 Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
@@ -106,7 +106,7 @@ The question finder now spots "what about", "any update on" and "can we" in a ra
 Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
-Eight outside testers tried the development version. One found a big screen with no way to join. Now a cleared screen shows the event's name, the code and the QR code.
+An outside tester found a big screen with no way to join. Now a cleared screen shows the event's name, the code and the QR code.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
@@ -130,7 +130,7 @@ Three of the outside testers couldn't tell that Louder had cut their ramble. Now
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
-One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works.
+One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are asked to try again.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
@@ -150,11 +150,11 @@ The question finder and color names need no Convex, so they moved to `shared/`.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
 
 ### 2026-12-25 - 90ec259
-Older browsers couldn't open the front page's photos. Now each has a spare, gets more tries, and shows a plain block until one loads.
+Older browsers couldn't open the front page's photos. Now each has a spare.
 Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
 
 ### 2026-12-25 - 39925f1
-Someone who tapped "Type it" and left held the line up for 80 seconds. Now their page says it's still there every 5 seconds, and the line moves on after 30 without a word. Slow typists keep their turn.
+Someone who tapped "Type it" and left held the line up for 80 seconds. Now it moves on after 30. Slow typists keep their turn.
 Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
@@ -173,6 +173,11 @@ Proof: `README.md`, `tests/live/two-taps.ts`.
 The first page that listens. The mic's sound goes straight to AssemblyAI and the words come back while they're being said. It's a bare test page that no production build includes.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
 
-### 2026-12-25 - Send live words to every screen
+### 2026-12-25 - 6fd24db
 Words go through Convex at most four times a second, always the newest ones. A second screen shows them one after another, so they flow.
 Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
+
+### 2026-12-25 - Write down how fast words land
+Five recordings, each clean and with a noisy crowd added. The voice agent model showed half the words within 0.8 seconds but got two noisy questions wrong. The plain model, tried on two of them, got all four right, with half the words within about 1 second.
+What didn't work: AssemblyAI's word times are guesses that ignore pauses, so we timed the words from the sound.
+Proof: `tests/voice`.
