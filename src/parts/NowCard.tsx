@@ -89,7 +89,7 @@ export function NowCard({
       return card(
         "",
         stage.typing(name),
-        <Clock endsAt={view.endsAt} total={60} says={WORDS.phone.secondsLeft} />,
+        <Clock endsAt={view.endsAt} total={60} says={WORDS.phone.secondsLeft} before={words.clockWaits} />,
         nextAndClear,
       );
     case "talking":

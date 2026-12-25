@@ -40,7 +40,7 @@ It helps the person asking, who doesn't have to stand up or wait for a mic. It h
 
 1. Scan the code, say what the screen should call you and raise your hand. Your phone shows your place in line.
 2. When it's your turn, your phone tells you. You have 20 seconds to start, or you can press **Not now** and let the next person go.
-3. Type your question. The clock gives you a minute, and more if you're still typing.
+3. Type your question. Your minute starts with your first letter, and you get more if you're still typing.
 4. It goes up. Anyone wondering the same thing taps **Same question** on their phone, and the big screen counts them.
 5. Spot a typo? You can edit your question or take it down for as long as it's up.
 

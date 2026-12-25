@@ -150,6 +150,7 @@ export const WORDS = {
     secondsLeft: (left: number) =>
       left === 1 ? "1 second left" : `${left} seconds left`,
     typing: "Type your question",
+    clockWaits: "Your minute starts when you type.",
     yourQuestion: "Your question",
     /** Faded, until the first letter. It's only ever drawn, never sent. */
     ghost:
@@ -337,6 +338,7 @@ export const WORDS = {
       title: "Nobody’s in line yet",
       line: "Put the code on the big screen and give it a minute.",
     },
+    clockWaits: "Their minute starts when they type.",
     cleared: { title: "Cleared", line: "The big screen shows how to join until the next person." },
     handsShow: "Hands show up here as they go up.",
     names: { title: "Speakers’ names", line: "For talking, coming soon" },

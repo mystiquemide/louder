@@ -6,12 +6,17 @@ export function Clock({
   endsAt,
   total,
   says,
+  before,
 }: {
   endsAt: number | null;
   total: number;
   says: (left: number) => string;
+  /** What it says until it starts, while there's more than `total` to go. */
+  before?: string;
 }) {
-  const left = Math.ceil(useSecondsLeft(endsAt, total));
+  const all = Math.ceil(useSecondsLeft(endsAt, Infinity));
+  const left = Math.min(all, total);
+  if (before && all > total) return <span>{before}</span>;
   return (
     <>
       <Ring endsAt={endsAt} total={total} />

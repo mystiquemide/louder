@@ -18,6 +18,8 @@ import schema, { word } from "./schema";
 /** In seconds. */
 const TO_ANSWER = 20;
 const TO_OPEN_MIC = 20;
+// The minute starts with their first letter, or after 20 seconds without one.
+const TO_START = 20;
 const TO_TYPE = 60;
 // Each time they type they get at least 30 more. The phone only says so every 5.
 const STILL_TYPING = 35;
@@ -100,8 +102,8 @@ export const type = mutation({
     const { hand, live } = await myTurn(ctx, args, "up", "opening");
     if (hand.using === "typed") return null;
     await ctx.db.patch("hands", hand._id, { state: "opening", using: "typed" });
-    const typing = { since: Date.now(), begun };
-    await next(ctx, live, { typing }, TO_TYPE, "too slow");
+    const typing = { since: Date.now() + TO_START * 1000, begun };
+    await next(ctx, live, { typing }, TO_START + TO_TYPE, "too slow");
     return null;
   },
 });
@@ -113,8 +115,11 @@ export const stillTyping = mutation({
   handler: async (ctx, { begun, ...args }) => {
     const { live } = await myTurn(ctx, args, "opening");
     if (!live.typing) fail("wrong_moment");
-    const { since } = live.typing;
-    const more = Math.max(live.endsAt!, Date.now() + STILL_TYPING * 1000);
+    const now = Date.now();
+    const first = now < live.typing.since;
+    const since = first ? now : live.typing.since;
+    if (first) await runLater(ctx, live.room, live.step, TO_TYPE, "too slow");
+    const more = first ? now + TO_TYPE * 1000 : Math.max(live.endsAt!, now + STILL_TYPING * 1000);
     const endsAt = Math.min(more, since + MOST_TYPING * 1000);
     await ctx.db.patch("live", live._id, { typing: { since, begun }, endsAt });
     return null;

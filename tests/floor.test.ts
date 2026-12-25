@@ -51,7 +51,7 @@ test("the mic has 20 seconds to open", async () => {
   expect(await room.state("Ana")).toBe("missed");
 });
 
-test("typing has 60 seconds, even after the mic failed, and tapping again adds none", async () => {
+test("typing has 60 seconds after a 20 second start, even after the mic failed, and tapping again adds none", async () => {
   const t = startBackend();
   const room = await makeRoom(t, "real");
   await room.raise("Ana");
@@ -63,8 +63,24 @@ test("typing has 60 seconds, even after the mic failed, and tapping again adds n
   await room.type("Ana");
   expect(await refusal(room.talk("Ana"))).toEqual({ code: "wrong_moment" });
   expect(await refusal(room.listening("Ana"))).toEqual({ code: "wrong_moment" });
-  await until(t, started + 60 * SECOND - 1);
+  await until(t, started + 80 * SECOND - 1);
   expect(await room.mine("Ana")).toMatchObject({ state: "opening", using: "typed" });
+  await until(t, started + 80 * SECOND);
+  expect(await room.state("Ana")).toBe("missed");
+});
+
+test("the minute starts at the first letter", async () => {
+  const t = startBackend();
+  const room = await makeRoom(t, "real");
+  await room.raise("Ana");
+  await room.type("Ana");
+  expect((await room.stage()).endsAt).toBe(Date.now() + 80 * SECOND);
+  await wait(t, 8 * SECOND);
+  await room.stillTyping("Ana");
+  const started = Date.now();
+  expect((await room.stage()).endsAt).toBe(started + 60 * SECOND);
+  await until(t, started + 60 * SECOND - 1);
+  expect(await room.state("Ana")).toBe("opening");
   await until(t, started + 60 * SECOND);
   expect(await room.state("Ana")).toBe("missed");
 });
@@ -76,9 +92,9 @@ test("a turn waits for someone still typing, up to 3 minutes in all", async () =
   await room.raise("Ben");
   expect(await refusal(room.stillTyping("Ana"))).toEqual({ code: "wrong_moment" });
   await room.type("Ana");
-  const started = Date.now();
   expect((await room.stage()).typing).toBe("nothing yet");
   await room.stillTyping("Ana");
+  const started = Date.now();
   expect(await room.stage()).toMatchObject({ typing: "something", endsAt: started + 60 * SECOND });
   for (let at = 50; at < 180; at += 20) {
     await until(t, started + at * SECOND);
@@ -100,7 +116,7 @@ test("a typing turn ends 35 seconds after the last letter", async () => {
   const room = await makeRoom(t, "real");
   await room.raise("Ana");
   await room.type("Ana");
-  await wait(t, 55 * SECOND);
+  await wait(t, 75 * SECOND);
   await room.stillTyping("Ana");
   const last = Date.now();
   await until(t, last + 35 * SECOND - 1);

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:31:57Z
+- **Last updated:** 2026-12-25T08:36:28Z
 
 ## Partner evidence
 
@@ -38,11 +38,11 @@ Words go in and the question comes out, picked with plain rules and no model. It
 Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
-Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Expired rooms are deleted every hour. Two real page reads: buildbreak.sh gave 19 names and example.com gave none. A second read came from our own copy and cost nothing.
+Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Expired rooms are deleted every hour. A real read of buildbreak.sh gave 19 names, and reading it again came from our own copy.
 Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
 
 ### 2026-12-24 - e956d4c
-"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. There are caps on everything a public site with no login could be flooded with. Four real browsers ran a whole event with typed questions and pretend speech, 33 checks in all.
+"St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. There are caps on everything a public site with no login could be flooded with. Four real browsers ran a whole event.
 Proof: `convex/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
 
 ### 2026-12-24 - f1ba50d
@@ -94,28 +94,32 @@ What didn't work: at Large on a small phone, a host button went off the edge, so
 Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
 
 ### 2026-12-25 - 660c0af
-The front page only promises what works today, so the lines about raising your voice are off until talking is built. "Got a code?" leads straight to the four letters, and the host is told an event lasts a day. That was the last of the 33 problems, and the earlier checks ran again in a real browser.
-What didn't work: the check for the typing box didn't finish at three window sizes, because its test people had to wait in line.
+The front page only promises what works today, so the lines about raising your voice are off until talking is built. That was the last of the 33 problems.
+What didn't work: one check didn't finish at three window sizes, because its test people had to wait in line.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
-Added the README, a guide for judges and pictures, and made this log shorter. The setup steps were followed on a fresh copy. It ran on its own local Convex, a typed ramble left only its question, and all 158 tests passed.
+Added the README, a guide for judges and pictures, and made this log shorter. The setup steps worked on a fresh copy with its own local Convex.
 Proof: `README.md`, `JUDGES.md`, `.github/pictures`.
 
-### 2026-12-25 - Say time's up after an old question comes down
-Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up and the words are saved. A new turn clears whatever happened to the last question. Tested in a real browser on `/r/CODE` and `/app/ask`, with the clock running out and with the host pressing Next and Clear.
+### 2026-12-25 - bb51c3e
+Taking down one question and then running out of time on the next said "It's off the screen". Now it says time's up and the words are saved.
 Proof: `src/useTurn.ts`.
 
-### 2026-12-25 - Find short questions like "what about the dogs"
+### 2026-12-25 - f15840c
 The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark. It still gets 55 of the 58 test questions right.
 What didn't work: at first "I don't have any news on that" and "we do what we can, we really do" were taken for questions. Both are tests now.
 Proof: `convex/question.ts`, `tests/question.test.ts`.
 
-### 2026-12-25 - Keep the join code up when nobody's asking
-Eight outside testers tried the development version. One found a big screen with no way to join. It happened after the host pressed Clear the screen, which left only the town. Now a cleared screen shows the code and the QR code, and both it and an empty screen show the event's name. Tested in a real browser from a phone to a 4K TV, at Medium and Large.
+### 2026-12-25 - e4f2246
+Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely pressed Clear the screen, which left only the town. Now a cleared screen shows the event's name, the code and the QR code. Tested in a real browser from a phone to a 4K TV.
 What didn't work: at Large on a squarish projector the code touched the buttons, so it grows less there.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
-### 2026-12-25 - Keep the menu on your own event
-Three of the eight outside testers lost their event in the side menu. It only knew the event on the host's pages, so from `/app` and `/app/ask` it led back to the sample or asked for the four letters. Now Big screen and Ask a question stay with the event you joined or run, on a phone's tabs too. Tested in a real browser at phone and computer sizes, as a host, a guest, both, and with an old code.
+### 2026-12-25 - 05dd8ce
+Three of the eight outside testers lost their event in the side menu. Now Big screen and Ask a question stay with the event you joined or run, on a phone's tabs too.
 Proof: `src/pages/InApp.tsx`, `src/pages/AskPage.tsx`, `src/parts/Sidebar.tsx`.
+
+### 2026-12-25 - Start the minute at the first letter
+The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line. Convex keeps the time. Tested in a real browser on `/r/CODE`, `/app/ask` and `/app`.
+Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.

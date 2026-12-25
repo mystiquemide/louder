@@ -100,6 +100,12 @@ export function useTurn(room: Room | undefined) {
     }
   }
 
+  /** Their first letter is always news, because it starts the clock. */
+  function startTyping() {
+    told.current = { begun, at: 0 };
+    return type({ ...me, begun });
+  }
+
   function putAwayNow() {
     setPutAway(thisStep);
     setFixing(undefined);
@@ -184,11 +190,11 @@ export function useTurn(room: Room | undefined) {
         },
         async () => {
           const now = await convex.query(api.line.mine, me);
-          if (now?.state === "up") await type({ ...me, begun });
+          if (now?.state === "up") await startTyping();
         },
       ),
     leave: () => void tap(() => lower(me)),
-    type: () => void tap(() => type({ ...me, begun })),
+    type: () => void tap(startTyping),
     putUp: () =>
       void tap(async () => {
         if (!editing) return ask({ ...me, question: text });
