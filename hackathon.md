@@ -2,7 +2,7 @@
 
 - **Project:** Louder
 - **Event:** Build Break
-- **What it does:** Type your question on your phone and the whole room reads it on the big screen. If you ramble, the ramble falls away and only your question stays, in your own words. Asking out loud is being built.
+- **What it does:** Ask out loud into your phone, or type, and the whole room reads it on the big screen. If you ramble, the ramble falls away and only your question stays, in your own words.
 - **Live app:** development version only, https://adamant-shrimp-384.convex.site
 - **Repo:** private
 - **Frontend:** React, served by Convex static hosting on the development deployment
@@ -13,13 +13,13 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:19:06Z
+- **Last updated:** 2026-12-25T12:20:47Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), event pictures in file storage (`convex/pictures.ts`), and it serves the app itself (`convex/convex.config.ts`)
 - **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
-- **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). Two test pages use it (`src/lib/listen.ts`). People still type for now.
+- **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). The phone then streams its mic there and the words come back as they're said (`src/lib/listen.ts`).
 - **Sentry:** crashes and lost connections in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
 
 ## Log
@@ -71,7 +71,7 @@ Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`.
 
 ### 2026-12-25 - c2a601c
 Eight AI testers used Louder and brought back 33 problems. The question finder gets 55 of 58 right now.
-Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
+Proof: `shared/question.ts`, `tests/speeches.ts`.
 
 ### 2026-12-25 - 3aa7e8c
 People can edit or take down their own question while it's up. A double tap counts once.
@@ -110,11 +110,11 @@ An outside tester found a big screen with no way to join. Now a cleared screen s
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
-Three outside testers lost their event in the side menu. It now stays with the event you joined or run.
+Three testers lost their event in the side menu. It now stays with the event you joined or run.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter.
+Testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
@@ -126,7 +126,7 @@ The name box put off a shy tester. It now says the name is optional.
 Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - fc58653
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint before they fall away.
+Three testers couldn't tell that Louder had cut their ramble. Now the extra words go faint before they fall away.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
@@ -138,7 +138,7 @@ A tester pressed "Raise my hand" and nothing happened. Our double tap guard was 
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
-The "See how it works" words were on `/app` twice, once to look at and once for screen readers. Now one copy does both.
+The "See how it works" words were on `/app` twice. Now one copy does it.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
@@ -187,7 +187,7 @@ Now set to English. Of six more questions, four came out right, one is unclear a
 Proof: `src/lib/listen.ts`, `tests/voice`.
 
 ### 2026-12-25 - c0460b2
-Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. Switched off until every mic problem has its own way out. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
+Tap, talk, and the room reads along. A calm card shows the time left, your words and the sound of your voice. In noise AssemblyAI hears a stray "Oh" or "What", so a lone word waits for a second one.
 
 Proof: `src/lib/talk.ts`, `src/parts/Listening.tsx`, `tests/talk.test.ts`.
 
@@ -206,7 +206,12 @@ Ten things can go wrong with a mic, and each has its own message with typing one
 
 Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.
 
-### 2026-12-25 - Report mic problems to Sentry
+### 2026-12-25 - 5d7007b
 Sentry gets which mic problem it was and the page, never what anyone said, a name or a room code. The event's speaker names now go to AssemblyAI as spelling hints.
 
 Proof: `src/lib/report.ts`, `src/useMic.ts`, `tests/report.test.ts`.
+
+### 2026-12-25 - Turn talking on in the test version
+You can now ask out loud. The front page says plainly that AssemblyAI may use the sound to improve its service, because free accounts can't opt out.
+
+Proof: `src/canTalk.ts`, `src/homeWords.ts`.

@@ -69,7 +69,13 @@ export const WORDS = {
         title: "Only the question stays",
         line: "The rest falls away, so the whole room can read what they asked.",
       },
-      { title: "Now you", line: "Type yours and put it on the screen." },
+      {
+        title: "Now you",
+        line: say(
+          "Say yours out loud or type it. You get 30 seconds.",
+          "Type yours and put it on the screen.",
+        ),
+      },
     ],
     step: (card: number) => `Step ${card} of 3`,
     phone: {
@@ -78,7 +84,10 @@ export const WORDS = {
       steps: [
         { title: "Raise your hand.", line: "You keep your place in line." },
         { title: "Wait for your name.", line: "Your phone tells you when you’re up." },
-        { title: "Type it.", line: "It lands on the big screen." },
+        say(
+          { title: "Talk.", line: "Everyone reads along while you speak." },
+          { title: "Type it.", line: "It lands on the big screen." },
+        ),
       ],
       gotIt: "Got it",
     },
@@ -288,7 +297,10 @@ export const WORDS = {
     joinWith: "Join with",
     nowYouTry: {
       title: "Now you try",
-      line: "Type your question and it lands the same way.",
+      line: say(
+        "Talk the way you normally would.",
+        "Type your question and it lands the same way.",
+      ),
     },
     scan: "Or scan this and use your phone.",
     talking: say("talking", "asking"),
@@ -415,7 +427,7 @@ export const WORDS = {
     clockWaits: "Their minute starts when they type.",
     cleared: { title: "Cleared", line: "The big screen shows how to join until the next person." },
     handsShow: "Hands show up here as they go up.",
-    names: { title: "Speakers’ names", line: "For talking, coming soon" },
+    names: { title: "Speakers’ names", line: say("So they’re spelled right when someone says them.", "For talking, coming soon") },
     noEvent: {
       title: "No event to run yet",
       line: "The sample runs itself. Start your own event and the controls show up here.",

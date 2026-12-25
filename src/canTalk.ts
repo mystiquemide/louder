@@ -1,5 +1,5 @@
-/** Off until talking works. Turn it on and every line about talking comes back, the page title too. */
-export const CAN_TALK: boolean = false;
+/** Turn it off and every line goes back to typing, the page title too. */
+export const CAN_TALK: boolean = true;
 
-/** The line for talking, or the one for typing until then. */
+/** The line for talking, or the one for typing when it's off. */
 export const say = <T>(talking: T, typing: T) => (CAN_TALK ? talking : typing);

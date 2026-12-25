@@ -195,10 +195,10 @@ export const HOME = {
 
   voice: say(
     {
-      title: "Louder never saves the sound of your voice",
+      title: "What happens to your voice",
       lines: [
-        "It goes to AssemblyAI, which turns it into text, and that’s it.",
-        "The words from an event are deleted after a day. Words from the sample go after an hour.",
+        "Your voice goes to AssemblyAI, which turns it into text and may use the sound to improve its service. Louder never saves the sound.",
+        "The words from an event are deleted after a day, and words from the sample after an hour.",
       ],
     },
     {
