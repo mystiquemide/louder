@@ -205,7 +205,8 @@ figcaption {
   visibility: visible;
   transition: opacity 0.7s;
 }
-.night .photo.coming {
+.night .photo.coming,
+.night .photo.gone {
   background: var(--raise);
 }
 .wall-screen {

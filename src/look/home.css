@@ -196,6 +196,9 @@ html:has(.front) {
   inset: 72% 0 0;
   border-radius: 0;
 }
+.town-square .still {
+  animation: none;
+}
 .board {
   position: absolute;
   z-index: 2;
@@ -273,8 +276,23 @@ html:has(.front) {
   width: 100%;
   height: auto;
 }
-.photo.coming {
+.photo.coming,
+.photo.gone {
   background: var(--bone);
+  color: transparent;
+}
+.photo.gone {
+  position: relative;
+}
+/* Covers the browser's broken picture sign */
+.photo.gone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+}
+.photo.coming {
   animation: breathe 1s ease-in-out infinite alternate;
 }
 

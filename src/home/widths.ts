@@ -17,3 +17,11 @@ export const allWidths = (name: string) =>
     .map(({ url, width }) => `${url} ${width}w`)
     .join(", ");
 export const smallest = (name: string) => widthsOf(name)[0].url;
+
+const SPARES = import.meta.glob<string>("../pictures/home/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+/** The same photo in one width, in a kind that older browsers can open too. */
+export const spare = (name: string) => SPARES[`../pictures/home/${name}.webp`];

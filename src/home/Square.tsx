@@ -1,5 +1,5 @@
 // Movie night in the town square: the crowd, the outdoor screen, and four neighbors with the same question.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useHoliday } from "../holiday";
 import { useOnScreen } from "../onScreen";
 import { useSample } from "../useSample";
@@ -13,16 +13,18 @@ export function Square() {
   const square = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState("stage");
   const [photo, setPhoto] = useState(false);
+  const [gone, setGone] = useState(false);
   const [fonts, setFonts] = useState(false);
   useEffect(() => {
     document.fonts.ready.then(() => setFonts(true));
   }, []);
-  const ready = photo && fonts;
+  const ready = (photo || gone) && fonts;
+  const noPhoto = useCallback(() => setGone(true), []);
   const watching = useOnScreen(square, 0.1);
   const view = useSample(ready && watching && page === "stage", 0);
   return (
     <div className="town-square" ref={square}>
-      {!photo && <i className="bone ground" aria-hidden="true" />}
+      {!photo && <i className={gone ? "bone ground still" : "bone ground"} aria-hidden="true" />}
       <Scene
         plain="square"
         snowy="square-snow"
@@ -32,6 +34,7 @@ export function Square() {
         width={2100}
         height={1317}
         onLoad={() => setPhoto(true)}
+        onGone={noPhoto}
       />
       {photo && <Hands up={view.stage === "question" ? view.shared : 0} />}
       <Preview view={ready ? view : null} page={page} open={setPage} />

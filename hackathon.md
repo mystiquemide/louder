@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T10:51:02Z
+- **Last updated:** 2026-12-25T10:54:44Z
 
 ## Partner evidence
 
@@ -58,8 +58,7 @@ The landing page is up. The app's own stage plays the sample on an outdoor movie
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Pictures are shrunk in the browser, which drops the location hidden in phone photos. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
-What didn't work: stopping a new picture halfway used to lose the old one too. Now the old one comes back (a2cca7a).
+People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`, `tests/pictures.test.ts`, `tests/report.test.ts`.
 
 ### 2026-12-24 - 55eb9e5
@@ -71,7 +70,7 @@ People can switch to another event, and the color picker reads better.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
 
 ### 2026-12-25 - c2a601c
-Eight AI testers, each playing a different kind of person, used Louder start to finish and brought back 33 problems. The first fix: the question finder copes with how people really type. It gets 55 of 58 right now.
+Eight AI testers, each playing a different kind of person, used Louder start to finish and brought back 33 problems. The question finder now copes with how people really type. It gets 55 of 58 right now.
 Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
@@ -148,6 +147,10 @@ Proof: `src/parts/Guide.tsx`.
 Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. One real failure on the development deployment got through to Sentry.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
 
-### 2026-12-25 - Keep the plain rules apart from the backend
-The question finder and the color names need no Convex, so they moved to `shared/`. Two small backend files joined the ones they belong with. Nothing works differently.
+### 2026-12-25 - eda44df
+The question finder and the color names need no Convex, so they moved to `shared/`. Nothing works differently.
 Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
+
+### 2026-12-25 - Never leave a photo blank
+Older browsers can't open the kind of photo the front page used, and one that failed was never tried again. Now each has a spare, gets more tries, and shows a plain block until one loads.
+Proof: `src/home/Photo.tsx`, `src/home/widths.ts`.
