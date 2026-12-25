@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T00:48:31Z
+- **Last updated:** 2026-12-25T00:49:22Z
 
 ## Partner evidence
 
@@ -134,3 +134,9 @@ On Ask a question, the example sits inside the typing box again. One style meant
 Tested in a real browser at seven sizes, from a small phone to a computer, empty, with one line and with a 1,000 letter question. It matches the page people get from scanning.
 Commit: "Keep the example inside the box".
 Proof: `src/look/app.css`.
+
+### 2026-12-25 - 01643ff
+On phones, the Try it button that floats over the front page has a thin white outline, so it's easy to see while it passes over the blue section.
+Tested in a real browser on two phone sizes, over the blue section and over the pale ones. The front page on a computer hasn't changed.
+Commit: "Outline the floating button".
+Proof: `src/look/home.css`.
