@@ -18,11 +18,9 @@ export function NameField({
   const hint = useId();
   const says = !turn.canRaise
     ? WORDS.phone.longName
-    : labeled
-      ? WORDS.app.firstName
-      : turn.name.trim()
-        ? ""
-        : WORDS.phone.noName;
+    : turn.name.trim() && !labeled
+      ? ""
+      : WORDS.phone.noName;
   return (
     <form
       onSubmit={(event) => {

@@ -132,11 +132,13 @@ export const WORDS = {
   phone: {
     joined: {
       title: "You’re in",
-      line: "What should the screen call you? First name is plenty.",
+      line: "What should the screen call you?",
     },
     yourName: "Your name",
     exampleName: "Your first name",
-    noName: "The screen says “Someone in the room”.",
+    noName: "Your name is optional. Leave it blank and you’ll show up as “Someone in the room”.",
+    // Where there's no name box.
+    noNameNeeded: "No name needed. The room sees “Someone in the room”.",
     longName: "Keep it under 20 letters so it fits the screen.",
     inLine: (place: number) => ({
       title: `You’re ${nth(place)} in line`,
@@ -232,8 +234,6 @@ export const WORDS = {
     fourLetters: "The four letters on the big screen",
     exampleCode: "Example: MAPL",
     whatName: "What should the screen call you?",
-    firstName:
-      "First name is plenty. Leave it blank and the screen says “Someone in the room”.",
     // Too many sample rooms, from this browser and on the whole site.
     lotOfTries: {
       title: "That’s a lot of tries",

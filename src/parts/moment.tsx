@@ -97,7 +97,10 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
       };
     case "typing":
       return {
-        says: { title: phone.typing },
+        says: {
+          title: phone.typing,
+          line: panel && !turn.name.trim() ? phone.noNameNeeded : undefined,
+        },
         clock: <Clock endsAt={view.endsAt} total={60} says={phone.secondsLeft} before={phone.clockWaits} />,
         body: <QuestionField turn={turn} />,
         buttons: button("put-up", buttons.putItUp, turn.putUp, {
