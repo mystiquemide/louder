@@ -6,6 +6,7 @@ import { makeRoom, refusal, SECOND, startBackend } from "./helpers";
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime("2026-12-24T12:00:00Z");
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "pretend-key");
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -82,7 +83,6 @@ test("only the person who tapped Talk can start the mic", async () => {
 
 /** Stands in for AssemblyAI. */
 function pretend(answer: (init: RequestInit) => Promise<Response>) {
-  vi.stubEnv("ASSEMBLYAI_API_KEY", "pretend-key");
   const calls: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
     calls.push({ url, init });

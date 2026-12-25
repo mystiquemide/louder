@@ -43,7 +43,13 @@ export function useTurn(room: Room | undefined) {
   const convex = useConvex();
   const raise = useMutation(api.line.raise);
   const lower = useMutation(api.line.lower);
-  const type = useMutation(api.floor.type);
+  // Shown before the room answers, so typing opens even with no internet.
+  const type = useMutation(api.floor.type).withOptimisticUpdate((now, { code, browser }) => {
+    const mine = now.getQuery(api.line.mine, { code, browser });
+    if (!mine || mine.state === "waiting") return;
+    const typing = { ...mine, state: "opening" as const, using: "typed" as const };
+    now.setQuery(api.line.mine, { code, browser }, typing);
+  });
   const stillTyping = useMutation(api.floor.stillTyping);
   const stillHere = useMutation(api.floor.stillHere);
   const skip = useMutation(api.floor.skip);

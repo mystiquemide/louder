@@ -1,5 +1,6 @@
 // The ring, and the seconds in words. Out loud they come at 30 and at 10, not every second.
 import { useSecondsLeft } from "../clock";
+import { WORDS } from "../words";
 import { Ring } from "./Ring";
 
 export function Clock({
@@ -24,6 +25,12 @@ export function Clock({
       <OutLoud left={left} total={total} says={says} />
     </>
   );
+}
+
+/** Counts down on its own, so nobody has it read out every second. */
+export function FreeIn({ until }: { until: number }) {
+  const left = Math.ceil(useSecondsLeft(until, Infinity));
+  return <p>{WORDS.phone.noMic.busy.line(Math.max(1, left))}</p>;
 }
 
 /** For someone listening to the page. */

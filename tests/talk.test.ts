@@ -2,6 +2,7 @@
 // Whole spoken turns, from what AssemblyAI really answered in tests/voice. The live service is never called.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
+import { fail } from "../convex/limits";
 import { putTogether, type listen, type Message } from "../src/lib/listen";
 import { makeMic, type Trouble } from "../src/lib/talk";
 import { makeRoom, SECOND, startBackend, toWords, wait as jump, type Backend } from "./helpers";
@@ -228,4 +229,124 @@ test("tapping another line swaps the question that was kept", async () => {
   const { sentences } = (await room.mySentences("Ana"))!;
   await room.choose("Ana", 0);
   expect((await room.stage()).question).toBe(sentences[0]);
+});
+
+/** What each mic problem says, and that typing still gets the question up. */
+async function stuck(open: Open, trouble: Trouble, more?: Parameters<typeof phone>[1]) {
+  const ana = await phone(open, more);
+  await ana.start();
+  await wait(ana.t, 100);
+  expect(ana.mic.now()).toMatchObject({ is: "off", trouble });
+  ana.mic.reset();
+  await ana.room.type("Ana");
+  await ana.room.ask("Ana", "Why?");
+  expect((await ana.room.stage()).question).toBe("Why?");
+  return ana;
+}
+const wontOpen = (name: string): Open => async () => {
+  throw new DOMException("", name);
+};
+const INSTAGRAM = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Instagram 410.0";
+const device = (more: object) =>
+  vi.stubGlobal("navigator", { onLine: true, userAgent: "", mediaDevices: { getUserMedia() {} }, ...more });
+
+test("blocked, no mic, and a mic in another app each say so", async () => {
+  await stuck(wontOpen("NotAllowedError"), "blocked");
+  await stuck(wontOpen("NotFoundError"), "no_mic");
+  await stuck(wontOpen("NotReadableError"), "in_use");
+});
+
+test("inside another app, and in a browser with no mic at all", async () => {
+  device({ userAgent: INSTAGRAM });
+  await stuck(wontOpen("NotAllowedError"), "inside_app");
+  device({ userAgent: INSTAGRAM, mediaDevices: undefined });
+  await stuck(wontOpen("TypeError"), "inside_app");
+  device({ mediaDevices: undefined });
+  await stuck(wontOpen("TypeError"), "old_browser");
+});
+
+const refuse = (code: string, seconds?: number) => ({
+  getPass: async () => fail(code, seconds),
+});
+
+test("too many people this minute counts down, and the day's mic time says when it's back", async () => {
+  const busy = await stuck(playing().open, "busy", refuse("too_many", 20));
+  expect(busy.told).toEqual(["busy"]);
+  const { mic, start } = await phone(playing().open, refuse("mic_done_today", 3600));
+  await start();
+  expect(mic.now().trouble).toBe("done_today");
+  expect(mic.now().until! - Date.now()).toBeGreaterThan(3590 * SECOND);
+});
+
+test("two goes that hear nothing, then it's typing", async () => {
+  const { mic, start, t, room } = await phone(playing().open);
+  await start();
+  await wait(t, 11 * SECOND);
+  expect(mic.now().trouble).toBe("nothing_heard");
+  await start();
+  expect((await room.stage()).endsAt! - Date.now()).toBeGreaterThan(29 * SECOND);
+  await wait(t, 11 * SECOND);
+  expect(mic.now().trouble).toBe("two_goes");
+  await start();
+  expect(mic.now().trouble).toBe("two_goes");
+});
+
+test("AssemblyAI not answering says it's on us", async () => {
+  vi.stubGlobal("fetch", async () => new Response("nope", { status: 500 }));
+  await stuck(playing().open, "no_answer");
+  await stuck(async ({ getPass }) => {
+    await getPass();
+    throw new Error("AssemblyAI didn't open");
+  }, "no_answer");
+});
+
+test("without a key it says so at once, uses up no go, and calls nobody", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "");
+  const called = vi.fn();
+  vi.stubGlobal("fetch", called);
+  const { t } = await stuck(playing().open, "no_answer");
+  expect(called).not.toHaveBeenCalled();
+  const live = await t.run((ctx) => ctx.db.query("live").first());
+  expect(live!.passes).toBe(0);
+});
+
+test("losing the internet keeps every word, and coming back carries on", async () => {
+  const words = voice("4-clean-c");
+  const { open, calls } = playing(words);
+  const { room, mic, now, start, finish, t } = await phone(open);
+  await start();
+  await wait(t, 6 * SECOND);
+  const said = mic.now().words;
+  const { endsAt } = await room.stage();
+  expect(said.length).toBeGreaterThan(3);
+  device({ onLine: false });
+  calls.end();
+  expect(mic.now()).toMatchObject({ is: "off", trouble: "offline", words: said });
+  await wait(t, 2 * SECOND);
+  expect((await room.stage()).words.map((one) => one.text)).toEqual(said);
+
+  // The page does this once it's back. What comes next goes after what was there.
+  now.open = playing(voice("1-clean-b")).open;
+  await start(said);
+  expect((await room.stage()).endsAt).toBe(endsAt);
+  await wait(t, 8 * SECOND);
+  await finish();
+  expect(await room.stage()).toMatchObject({
+    stage: "question",
+    question: expect.stringContaining("Can my son bring his own lunch on field day?"),
+  });
+  expect((await room.mySentences("Ana"))!.sentences[0]).toContain(said[0]);
+});
+
+test("cancelling while the mic opens never leaves it on", async () => {
+  let signal: AbortSignal | undefined;
+  const { mic, start } = await phone((asked) => {
+    signal = asked.signal;
+    return new Promise(() => {});
+  }).then((ana) => ({ ...ana, start: async () => void ana.mic.start() }));
+  await start();
+  expect(mic.now().is).toBe("opening");
+  mic.reset();
+  expect(signal?.aborted).toBe(true);
+  expect(mic.now().is).toBe("off");
 });

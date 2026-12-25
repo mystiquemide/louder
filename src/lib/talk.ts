@@ -59,9 +59,10 @@ export function makeMic(room: Room, tell: (trouble: Trouble) => void = () => {})
   /** Closes the mic, whatever it was doing. */
   function close() {
     clearTimeout(quiet);
-    current?.abort();
+    const last = current;
     current = null;
     opened = undefined;
+    last?.abort();
   }
 
   function fail(trouble: Trouble, until?: number) {

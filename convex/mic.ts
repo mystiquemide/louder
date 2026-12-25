@@ -22,8 +22,7 @@ export const getPass = action({
   returns: v.string(),
   handler: async (ctx, me): Promise<string> => {
     await ctx.runMutation(internal.mic.start, me);
-    const key = process.env.ASSEMBLYAI_API_KEY;
-    if (!key) fail("mic_not_working");
+    const key = process.env.ASSEMBLYAI_API_KEY!;
     const where = "getting a mic pass";
     const giveUp = new AbortController();
     const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
@@ -61,6 +60,8 @@ export const start = internalMutation({
   handler: async (ctx, me) => {
     const { hand, live } = await myTurn(ctx, me, "opening", "talking");
     if (hand.using !== "spoken") fail("wrong_moment");
+    // Without a key there's nobody to ask, so it doesn't use up a go.
+    if (!process.env.ASSEMBLYAI_API_KEY) fail("mic_not_working");
     if (live.passes >= PASSES_A_TURN) fail("no_more_passes");
     await limitMicStarts(ctx);
     await ctx.db.patch("live", live._id, { passes: live.passes + 1 });

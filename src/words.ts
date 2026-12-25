@@ -176,6 +176,51 @@ export const WORDS = {
     listening: { title: "Go ahead, we’re listening", line: "The room can see your words." },
     /** Where their words go, until the first one. */
     sayIt: "Say it the way you’d say it to a friend.",
+    /** When the mic won't work. Typing is always one of the buttons. */
+    noMic: {
+      blocked: { title: "Your mic’s turned off", line: "Type it now, or turn it on and try again." },
+      none: {
+        title: "We can’t find a mic here",
+        line: "Type your question instead.",
+        scan: "Scan the code to use your phone, or type your question.",
+      },
+      inUse: { title: "Another app is using your mic", line: "Type it now, or close your call or recorder and try again." },
+      insideApp: {
+        title: "This window can’t use your mic",
+        line: "Open the page in Safari or Chrome, or type your question here.",
+      },
+      oldBrowser: {
+        title: "This browser can’t use the mic",
+        line: "Type your question, or open the page in a newer browser.",
+      },
+      nothingHeard: {
+        title: "We didn’t catch anything",
+        line: "Your mic might be muted. Give it another go or type it.",
+      },
+      busy: {
+        title: "A lot of people are talking right now",
+        line: (seconds: number) =>
+          `Your turn in ${seconds === 1 ? "1 second" : `${seconds} seconds`}.`,
+        // The mic won't be free before their turn runs out.
+        tooLong: "Typing still works.",
+      },
+      twoGoes: {
+        title: "Let’s type this one",
+        line: "The mic had two goes and couldn’t hear you. Type your question and it lands the same way.",
+      },
+      doneToday: {
+        title: "That’s all the mic time for today",
+        line: (time: string) => `Typing still works. The mic is back at ${time}.`,
+      },
+      noAnswer: {
+        title: "We can’t hear anyone right now",
+        line: "This one’s on us. Typing still works.",
+      },
+      offline: {
+        title: "You’re offline for a moment",
+        line: "Keep this page open. We’ve kept what you said so far.",
+      },
+    },
     onScreen: "On the screen now",
     roomSees: "Here’s what the room sees",
     allOfIt: "All of it, just for a moment.",
@@ -415,6 +460,8 @@ export const WORDS = {
     talkInstead: "Talk instead",
     typeIt: "Type it",
     typeInstead: "Type it instead",
+    typeNow: "Type it now",
+    copyLink: "Copy the link",
     notNow: "Not now",
     putItUp: "Put it on the screen",
     imDone: "I’m done",

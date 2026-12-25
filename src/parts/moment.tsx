@@ -13,6 +13,7 @@ import { Icon, type IconName } from "./Icon";
 import { Countdown, Listening } from "./Listening";
 import type { Tone } from "./Screen";
 import { Stage } from "./Stage";
+import { troubleMoment } from "./trouble";
 
 export type Moment = {
   says: Lines;
@@ -147,7 +148,7 @@ export function momentOf(turn: Turn, where: Where, size?: TextSize): Moment {
         }),
       };
     case "no-mic":
-      return { says: WORDS.broke, buttons: button("type", buttons.typeIt, turn.type, { main: true }) };
+      return troubleMoment(turn, where);
     case "sent":
       return { says: { title: phone.roomSees, line: phone.allOfIt }, head: phone.onScreen, body: <Picks turn={turn} /> };
     case "editing":

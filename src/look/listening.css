@@ -135,3 +135,10 @@
     transition: none;
   }
 }
+/* A link to copy by hand, where the button can't */
+.link {
+  text-align: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

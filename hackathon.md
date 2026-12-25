@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T12:12:40Z
+- **Last updated:** 2026-12-25T12:17:24Z
 
 ## Partner evidence
 
@@ -54,8 +54,8 @@ Typed questions can be 1,000 letters, and long ones work like a speech.
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
-The landing page is up. The app's own stage plays the sample on an outdoor movie screen in a town square.
-Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
+The landing page is up. The sample plays on an outdoor movie screen in a town square.
+Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
 People can start their own event. The host gets a private link to a page for running the room. Sentry hears about crashes, never what someone typed.
@@ -63,7 +63,7 @@ Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
 Settings, a short guide for first-time visitors, and colors. A host picks a color set or any color at all, and the big screen and every phone in the event change at once.
-Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/rooms.ts`, `tests/colors.test.ts`.
+Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - eea14de
 People can switch to another event, and the color picker reads better.
@@ -86,11 +86,11 @@ A question in Arabic reads right to left, and hidden characters that flip text a
 Proof: `src/parts/Speech.tsx`, `convex/rooms.ts`.
 
 ### 2026-12-25 - 0bcc293
-Text size grows the phone page and the whole app too. When time runs out or the Wi-Fi drops, people are told their words are saved.
-Proof: `src/textSize.ts`, `src/parts/Clock.tsx`, `src/pages/Phone.tsx`.
+Text size grows the phone page and the whole app too.
+Proof: `src/textSize.ts`.
 
 ### 2026-12-25 - 660c0af
-The front page only promises what works today, so the lines about raising your voice are off until talking is built.
+The front page only promises what works today.
 Proof: `src/homeWords.ts`, `src/pages/Home.tsx`, `src/words.ts`.
 
 ### 2026-12-25 - ebd2219
@@ -114,7 +114,7 @@ Three outside testers lost their event in the side menu. It now stays with the e
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter, or after 20 seconds without one so nobody holds up the line.
+The outside testers felt rushed, because the typing clock ran before they'd read anything. Now the minute starts with the first letter.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
@@ -126,15 +126,15 @@ The name box put off a shy tester. It now says the name is optional.
 Proof: `src/words.ts`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - fc58653
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow.
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint before they fall away.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`.
 
 ### 2026-12-25 - 36c605b
-One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are asked to try again.
+One person could have filled all 200 places in line. Now each event takes 60 raised hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press.
+A tester pressed "Raise my hand" and nothing happened. Our double tap guard was dropping the press.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
@@ -159,10 +159,10 @@ Proof: `convex/floor.ts`, `src/useTurn.ts`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - ac79493
 The front page no longer links to the source or names its maker.
-Proof: `src/pages/Home.tsx`, `src/home/End.tsx`.
+Proof: `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-The front page still promised talking, which isn't built. Now it describes typing, and one switch brings the talking words back.
+The front page still promised talking, which isn't built. Now one switch turns the talking words on or off.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
@@ -170,11 +170,11 @@ The README no longer quotes a test count that goes stale, and it links the scrip
 Proof: `README.md`, `tests/live/two-taps.ts`.
 
 ### 2026-12-25 - 46b8f0a
-The first page that listens. The mic's sound goes straight to AssemblyAI and words come back as they're said. No production build includes it.
+The first page that listens. The mic's sound goes straight to AssemblyAI and words come back as they're said.
 Proof: `src/lib/listen.ts`, `src/lib/pcm.js`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - 6fd24db
-Words go through Convex at most four times a second, always the newest ones. A second screen shows them one after another, so they flow.
+Words go through Convex at most four times a second, always the newest ones.
 Proof: `src/lib/sendWords.ts`, `src/pages/VoiceTest.tsx`.
 
 ### 2026-12-25 - bb2d7cc
@@ -196,7 +196,12 @@ Halfway through with no question yet, the big screen and the phone both ask if t
 
 Proof: `src/parts/moment.tsx`, `src/parts/Speech.tsx`, `tests/talk.test.ts`.
 
-### 2026-12-25 - Let people pick a line when there's no question
+### 2026-12-25 - b9af0b1
 A spoken turn with no question in it gives 10 seconds to tap one of your own lines or skip. Tests replay real answers from AssemblyAI, so they cost nothing.
 
 Proof: `tests/talk.test.ts`, `tests/voice`.
+
+### 2026-12-25 - Let people type when the mic won't work
+Ten things can go wrong with a mic, and each has its own message with typing one tap away. Offline halfway through? The words are kept, and it carries on when you're back. Without a key it says so without using up a go.
+
+Proof: `src/parts/trouble.tsx`, `src/lib/talk.ts`, `tests/talk.test.ts`.

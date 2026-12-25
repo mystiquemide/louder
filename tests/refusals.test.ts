@@ -13,7 +13,7 @@ const codes = new Set(
   ),
 );
 
-// Nobody can cause these by tapping, or the screen that would needs the mic or a host.
+// Nobody can cause these by tapping, or the screen that would is a host's. The mic's have their own lines.
 // too_many has its own lines on the page that can meet it, because it counts down.
 const FALLS_BACK = [
   "bad_browser",
