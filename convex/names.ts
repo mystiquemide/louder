@@ -1,4 +1,4 @@
-// Reads the speakers' names off an event page with Firecrawl, and lets the host fix them.
+// Reads an event page's title and speakers' names with Firecrawl, and lets the host fix them.
 import { v, type Infer } from "convex/values";
 import { internal } from "./_generated/api";
 import {
@@ -16,12 +16,15 @@ const DAY = 24 * 60 * 60 * 1000;
 const ANSWER_WITHIN_MS = 20_000;
 const MOST_NAMES = 100;
 
-const page = v.object({ names: v.array(v.string()), picture: v.optional(v.string()) });
+const MOST_IN_TITLE = 80;
+
+const title = v.optional(v.string());
+const page = v.object({ title, names: v.array(v.string()), picture: v.optional(v.string()) });
 
 // `picture` says whether the page has one of its own.
 const result = v.union(
-  v.object({ result: v.literal("found"), names: v.array(v.string()), picture: v.boolean() }),
-  v.object({ result: v.literal("no names"), picture: v.boolean() }),
+  v.object({ result: v.literal("found"), title, names: v.array(v.string()), picture: v.boolean() }),
+  v.object({ result: v.literal("no names"), title, picture: v.boolean() }),
   v.object({ result: v.literal("won't open") }),
   v.object({ result: v.literal("daily limit"), seconds: v.number() }),
   v.object({ result: v.literal("not a web address") }),
@@ -68,7 +71,7 @@ export const copyOf = internalQuery({
       .order("desc")
       .first();
     if (!page || page.readAt <= Date.now() - DAY) return null;
-    return { names: page.names, picture: page.picture };
+    return { title: page.title, names: page.names, picture: page.picture };
   },
 });
 
@@ -87,7 +90,7 @@ export const keepCopy = internalMutation({
   },
 });
 
-/** The names on the page and the address of its share picture, or null if it won't open. Costs 5 credits. */
+/** The title and names on the page, and the address of its share picture, or null if it won't open. Costs 5 credits. */
 async function askFirecrawl(ctx: ActionCtx, url: string) {
   const key = process.env.FIRECRAWL_API_KEY;
   if (!key) return null;
@@ -106,11 +109,16 @@ async function askFirecrawl(ctx: ActionCtx, url: string) {
         formats: [
           {
             type: "json",
-            prompt: "List the full names of the people speaking at this event.",
+            prompt:
+              "Give this event's title as the page writes it, or leave it empty if there isn't one. " +
+              "List the full names of the people speaking at this event.",
             schema: {
               type: "object",
-              properties: { names: { type: "array", items: { type: "string" } } },
-              required: ["names"],
+              properties: {
+                title: { type: "string" },
+                names: { type: "array", items: { type: "string" } },
+              },
+              required: ["title", "names"],
             },
           },
         ],
@@ -128,16 +136,26 @@ async function askFirecrawl(ctx: ActionCtx, url: string) {
       await report(ctx, { where, what: "StrangeAnswer" });
       return null;
     }
+    const { ogTitle, ogImage } = data.metadata ?? {};
+    // The page's share title stands in when none was picked out of the words.
+    const title = cleanTitle(data.json.title) ?? cleanTitle(ogTitle);
     const names = cleanNames(data.json.names);
-    const { ogImage } = data.metadata ?? {};
     const picture = typeof ogImage === "string" && publicAddress(new URL(ogImage, url).href);
-    return picture ? { names, picture } : { names };
+    return { title, names, picture: picture || undefined };
   } catch {
     await report(ctx, { where, what: giveUp.signal.aborted ? "TimedOut" : "Unreachable" });
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** One plain line that fits the title box, or nothing if the page has no clear title. */
+function cleanTitle(found: unknown) {
+  const title = typeof found === "string" ? tidy(found) : "";
+  if (!/\p{L}/u.test(title) || /^(unknown|untitled|none|null|n\/a)$/i.test(title)) return undefined;
+  if (title.length <= MOST_IN_TITLE) return title;
+  return title.slice(0, MOST_IN_TITLE + 1).replace(/\s+\S*$|.$/u, "");
 }
 
 /** Whatever a page says, only things that look like names get through. */
@@ -173,7 +191,7 @@ export function publicAddress(typed: string) {
   return isPublic ? url.href : null;
 }
 
-function foundOrNot({ names, picture: address }: Infer<typeof page>): Infer<typeof result> {
+function foundOrNot({ title, names, picture: address }: Infer<typeof page>): Infer<typeof result> {
   const picture = address !== undefined;
-  return names.length ? { result: "found", names, picture } : { result: "no names", picture };
+  return names.length ? { result: "found", title, names, picture } : { result: "no names", title, picture };
 }

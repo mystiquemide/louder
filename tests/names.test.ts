@@ -14,8 +14,8 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const page = (names: unknown, statusCode = 200) =>
-  Response.json({ success: true, data: { json: { names }, metadata: { statusCode } } });
+const page = (names: unknown, statusCode = 200, title?: unknown) =>
+  Response.json({ success: true, data: { json: { names, title }, metadata: { statusCode } } });
 
 /** Stands in for Firecrawl. */
 function pretend(answer: (init: RequestInit) => Response | Promise<Response>) {
@@ -44,11 +44,11 @@ test("names found, asked for the right way", async () => {
     formats: [
       {
         type: "json",
-        prompt: "List the full names of the people speaking at this event.",
+        prompt: expect.stringMatching(/title.*names of the people speaking/),
         schema: {
           type: "object",
-          properties: { names: { type: "array", items: { type: "string" } } },
-          required: ["names"],
+          properties: { title: { type: "string" }, names: { type: "array", items: { type: "string" } } },
+          required: ["title", "names"],
         },
       },
     ],
@@ -58,6 +58,40 @@ test("names found, asked for the right way", async () => {
 test("the saved answer for a real event page comes through whole", async () => {
   pretend(() => page(BUILD_BREAK));
   expect(await read(startBackend(), "https://buildbreak.sh")).toEqual({ result: "found", names: BUILD_BREAK, picture: false });
+});
+
+test("the title comes back with the names, from our copy too, and in the one request", async () => {
+  const t = startBackend();
+  const calls = pretend(() => page(["Dana Reyes"], 200, "  Maple Street\n town   hall "));
+  const found = { result: "found", title: "Maple Street town hall", names: ["Dana Reyes"], picture: false };
+  expect(await read(t, "https://event.example.com")).toEqual(found);
+  expect(await read(t, "https://event.example.com")).toEqual(found);
+  expect(calls).toHaveLength(1);
+});
+
+test("no clear title means none, and a long one is cut between words to fit the box", async () => {
+  const t = startBackend();
+  const titles: [unknown, string | undefined][] = [
+    [undefined, undefined], ["", undefined], [" \n ", undefined], ["2026", undefined], ["N/A", undefined],
+    [7, undefined], [["Town hall"], undefined], ["Node.js night", "Node.js night"],
+    ["<b>Hi</b>", "<b>Hi</b>"], ["a".repeat(80), "a".repeat(80)], ["a".repeat(200), "a".repeat(80)],
+    [`${"a".repeat(70)} ${"b".repeat(30)}`, "a".repeat(70)], [`${"a".repeat(79)}😀b`, "a".repeat(79)],
+  ];
+  for (const [i, [said, kept]] of titles.entries()) {
+    pretend(() => page([], 200, said));
+    const got = await read(t, `https://example.com/${i}`, `reader ${i}`);
+    expect(got).toEqual({ result: "no names", title: kept, picture: false });
+  }
+});
+
+test("the page's share title stands in when no title was picked out", async () => {
+  const t = startBackend();
+  const metadata = { statusCode: 200, ogTitle: "Build Break | December 14 to January 15" };
+  const answer = (json: object) => Response.json({ success: true, data: { json, metadata } });
+  pretend(() => answer({ title: "", names: BUILD_BREAK }));
+  expect(await read(t, "https://buildbreak.sh")).toMatchObject({ title: metadata.ogTitle, names: BUILD_BREAK });
+  pretend(() => answer({ title: "Build Break", names: [] }));
+  expect(await read(t, "https://example.com")).toMatchObject({ title: "Build Break" });
 });
 
 test("a page with nobody on it says no names", async () => {

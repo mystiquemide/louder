@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI's streaming speech-to-text hears the words. Plain rules find the question, with no model
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T13:24:53Z
+- **Last updated:** 2026-12-25T13:29:14Z
 
 ## Partner evidence
 
@@ -58,11 +58,11 @@ The landing page is up, with the sample playing on an outdoor movie screen.
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`.
 
 ### 2026-12-24 - 02c96b7
-People can start their own event, and the host gets a private link for running the room. Sentry hears about crashes.
+People can start their own event, and the host gets a private link. Sentry hears about crashes.
 Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`.
 
 ### 2026-12-24 - 55eb9e5
-Settings, a short guide for first-time visitors, and event colors that change every screen at once.
+Settings, a short guide, and event colors that change every screen at once.
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - eea14de
@@ -110,11 +110,11 @@ A cleared big screen now shows how to join.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
-The side menu stays with the event you joined or run.
+The side menu stays with your event.
 Proof: `src/pages/InApp.tsx`, `src/parts/Sidebar.tsx`.
 
 ### 2026-12-25 - 045e4ce
-Testers felt rushed. Now the typing minute starts with the first letter.
+The typing minute now starts with the first letter.
 Proof: `convex/floor.ts`, `src/parts/Clock.tsx`, `tests/floor.test.ts`.
 
 ### 2026-12-25 - 7993902
@@ -134,11 +134,11 @@ Each event takes 60 raised hands at once, then 30 a minute.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-Our double tap guard was dropping a real press on "Raise my hand".
+Our double tap guard was dropping real presses.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
-The guide's words were on `/app` twice. Now it's once.
+The guide's words are on `/app` once, not twice.
 Proof: `src/parts/Guide.tsx`.
 
 ### 2026-12-25 - 818b12b
@@ -162,7 +162,7 @@ The front page no longer links to the source or names its maker.
 Proof: `src/home/End.tsx`.
 
 ### 2026-12-25 - 64dd1d5
-One switch turns the talking words on or off.
+One switch for the talking words.
 Proof: `src/canTalk.ts`, `src/words.ts`, `src/homeWords.ts`.
 
 ### 2026-12-25 - 18b5958
@@ -235,6 +235,11 @@ Proof: `README.md`, `JUDGES.md`.
 A site limit alone let one visitor lock everybody out. Now each browser gets 30 mic starts a day, out of 300 for everyone. Event pages stop at 180 in any 30 days, so the free Firecrawl credits last.
 Proof: `convex/limits.ts`, `tests/mic.test.ts`, `tests/names.test.ts`.
 
-### 2026-12-25 - Turn the mic off when someone leaves the app
+### 2026-12-25 - 3a5ac56
 Two seconds in another app and the mic closes. The words are still there on the way back.
 Proof: `src/lib/away.ts`, `tests/away.test.ts`.
+
+### 2026-12-25 - Fill in the event's title from its page
+Starting an event now opens with the page link, so the title can fill itself in. What a host typed is never replaced.
+What didn't work: our one live read found 19 names and no title, so the page's share title now stands in.
+Proof: `convex/names.ts`, `tests/names.test.ts`.

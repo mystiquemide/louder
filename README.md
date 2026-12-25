@@ -87,7 +87,7 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 | --- | --- | --- |
 | [Convex](https://convex.dev) | Keeps the line, runs the clock and gives one person the turn at a time, so every phone and screen agrees. It also keeps the event pictures and serves the site. | [floor.ts](convex/floor.ts), [line.ts](convex/line.ts), [words.ts](convex/words.ts) |
 | [AssemblyAI](https://www.assemblyai.com) | Turns speech into words while you're still talking. Your phone gets a one-time pass, so the key never leaves the server. | [mic.ts](convex/mic.ts), [listen.ts](src/lib/listen.ts) |
-| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the page's own picture and the speakers' names, which go to AssemblyAI as names to listen for. | [names.ts](convex/names.ts), [pictures.ts](convex/pictures.ts) |
+| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back its title, its picture and the speakers' names, which go to AssemblyAI as names to listen for. | [names.ts](convex/names.ts), [pictures.ts](convex/pictures.ts) |
 | [Sentry](https://sentry.io) | Tells us when a page breaks, a mic fails, or Firecrawl, AssemblyAI or a picture download fails. It never gets what people said or typed. | [report.ts](src/lib/report.ts), [convex/report.ts](convex/report.ts) |
 
 The screens are React and TypeScript, built with Vite.

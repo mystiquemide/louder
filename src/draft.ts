@@ -8,7 +8,13 @@ export type Draft = {
   title: string;
   /** The event page, and how reading it went. */
   url: string;
-  read?: { result: "found" | "no names" | "won't open" | "daily limit"; count: number; picture?: boolean };
+  read?: {
+    result: "found" | "no names" | "won't open" | "daily limit";
+    count: number;
+    picture?: boolean;
+    /** The title it filled in, so what the host types can be told apart from it. */
+    title?: string;
+  };
   names: string[];
   /** Set once the event exists, so it's never made twice. */
   made?: Hosting & { title: string };

@@ -29,7 +29,7 @@ export function NewEvent() {
   // Each step remembers whose it is, so Back from a newer event can't mix two up.
   const at = useStep();
   useLayoutEffect(() => {
-    if (!at) goInstead("/app/new", `name ${openDraft().id}`);
+    if (!at) goInstead("/app/new", `page ${openDraft().id}`);
   }, [at]);
   if (!at) return null;
   const [step, id] = at.split(" ");
@@ -83,20 +83,18 @@ function Steps({ id, step }: { id: string; step: string }) {
     return <PictureStep event={draft.made} onDone={() => next("ready")} />;
   }
   if (step === "ready" && draft.made) return <Ready event={draft.made} />;
-  if (step === "page") {
-    return (
-      <PageLink
-        draft={draft}
-        change={change}
-        onRead={() => next("names")}
-        onSkip={() => void make(draft.names)}
-      />
-    );
+  if (step === "names") return <Names draft={draft} change={change} onDone={() => next("name")} />;
+  if (step === "name") {
+    return <NameIt draft={draft} change={change} onDone={() => void make(draft.names)} />;
   }
-  if (step === "names") {
-    return <Names draft={draft} change={change} onDone={() => void make(draft.names)} />;
-  }
-  return <NameIt draft={draft} change={change} onDone={() => next("page")} />;
+  return (
+    <PageLink
+      draft={draft}
+      change={change}
+      onRead={() => next("names")}
+      onSkip={() => next("name")}
+    />
+  );
 }
 
 function NameIt({
@@ -156,7 +154,7 @@ function NameIt({
 }
 
 function PageLink({
-  draft: { url },
+  draft: { url, title, read: last },
   change,
   onRead,
   onSkip,
@@ -197,10 +195,15 @@ function PageLink({
     }
     const { result } = answer;
     const picture = "picture" in answer && answer.picture;
+    // Only an empty box, or a title another page filled in, gets this page's title.
+    const typed = tidy(title) !== "" && title !== last?.title;
+    const found = "title" in answer ? answer.title : undefined;
+    if (!typed) change({ title: found ?? "" });
+    const read = { result, picture, title: typed ? undefined : found };
     if (answer.result === "found") {
-      change({ names: answer.names, read: { result, count: answer.names.length, picture } });
+      change({ names: answer.names, read: { ...read, count: answer.names.length } });
     } else {
-      change({ read: { result, count: 0, picture } });
+      change({ read: { ...read, count: 0 } });
     }
     onRead();
   };

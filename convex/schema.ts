@@ -80,7 +80,7 @@ export default defineSchema({
       v.literal("question"),
       v.literal("thanks"),
     ),
-    // The host hid the stage. The turn goes on underneath.
+    // The host hid the stage. The turn goes on.
     cleared: v.boolean(),
     name: v.union(v.string(), v.null()),
     words: v.array(word),
@@ -125,9 +125,10 @@ export default defineSchema({
     .index("by_room", ["room"])
     .index("by_question_and_browser", ["question", "browser"]),
 
-  // Our own copy of the names on an event page, used for a day.
+  // Our copy of what an event page says, for a day.
   pages: defineTable({
     url: v.string(),
+    title: v.optional(v.string()),
     names: v.array(v.string()),
     picture: v.optional(v.string()),
     readAt: v.number(),
@@ -135,6 +136,6 @@ export default defineSchema({
     .index("by_url", ["url"])
     .index("by_read_time", ["readAt"]),
 
-  // For the 30 day limit on them.
+  // For the 30 day limit.
   pageReads: defineTable({ at: v.number() }).index("by_time", ["at"]),
 });
