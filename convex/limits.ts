@@ -2,6 +2,7 @@
 import { DAY, HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError } from "convex/values";
 import { components } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 
 // 1 ms short, because an exact hour adds up to 0.9999999 of a place.
@@ -13,6 +14,7 @@ const limiter = new RateLimiter(components.rateLimiter, {
   sampleRoomsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   eventsPerBrowser: { kind: "token bucket", rate: 1, period: AN_HOUR },
   micStarts: { kind: "token bucket", rate: 1, period: A_MINUTE },
+  handsPerEvent: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 60 },
   micStartsADay: { kind: "fixed window", rate: 100, period: DAY, start: 0 },
   pagesADayPerBrowser: { kind: "fixed window", rate: 3, period: DAY, start: 0 },
   pagesADay: { kind: "fixed window", rate: 6, period: DAY, start: 0 },
@@ -70,6 +72,12 @@ export async function limitEvents(ctx: MutationCtx, browser: string) {
     .withIndex("by_expiry", (q) => q.gt("expiresAt", anHourAgo))
     .take(60);
   if (lastHour.length === 60) tooMany(lastHour[0].expiresAt - anHourAgo);
+}
+
+/** 60 hands at once in one event, then 30 a minute. A browser can change its id, so this counts the event's. */
+export async function limitHands(ctx: MutationCtx, room: Id<"rooms">) {
+  const hands = await limiter.limit(ctx, "handsPerEvent", { key: room });
+  if (!hands.ok) fail("many_hands", Math.ceil(hands.retryAfter / 1000));
 }
 
 /** 4 a minute and 100 a day, across the whole site. The day starts at midnight UTC. */

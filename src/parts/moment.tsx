@@ -272,6 +272,7 @@ function refusedMoment(turn: Turn, where: Where): Moment {
   );
   switch (code) {
     case "line_full":
+    case "many_hands":
       return {
         says,
         buttons: (

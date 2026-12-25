@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { fillFloor, moveOn } from "./floor";
-import { fail } from "./limits";
+import { fail, limitHands } from "./limits";
 import { checkBrowser, findRoom, roomByCode, tidy } from "./rooms";
 import schema from "./schema";
 
@@ -22,6 +22,7 @@ export const raise = mutation({
     if (!mine || !isInPlay(mine)) {
       const line = await waiting(ctx, room._id).take(MOST_WAITING);
       if (line.length === MOST_WAITING) fail("line_full");
+      await limitHands(ctx, room._id);
     }
     const raised = {
       name: Array.from(tidy(name)).slice(0, 20).join("").trim() || NO_NAME,

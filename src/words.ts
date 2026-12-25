@@ -200,6 +200,10 @@ export const WORDS = {
       title: "You’re already in line",
       line: "It’s open in another tab on this phone.",
     },
+    manyHands: {
+      title: "Lots of hands just went up",
+      line: "Give it a moment and try again. We’ve kept your name.",
+    },
     lineFull: {
       title: "The line’s full right now",
       line: "Give it a minute and try again. Spots open up as people ask.",
@@ -439,6 +443,7 @@ const REFUSALS: Record<string, Lines | null> = {
   no_room: WORDS.phone.ended,
   not_your_turn: WORDS.phone.missed,
   line_full: WORDS.phone.lineFull,
+  many_hands: WORDS.phone.manyHands,
   too_long: { title: WORDS.phone.longQuestion },
   empty: null,
   wrong_moment: null,

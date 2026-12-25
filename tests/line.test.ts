@@ -89,3 +89,32 @@ test("200 people can wait in a room, and the next one hears the line is full", a
   await room.raise("Dee");
   expect(await refusal(room.raise("Ana"))).toEqual({ code: "line_full" });
 });
+
+test("60 hands can go up at once, then 30 a minute, and other events don't notice", async () => {
+  const t = startBackend();
+  const busy = await sampleRoom(t);
+  const calm = await sampleRoom(t);
+  for (let i = 0; i < 60; i++) await busy.raise(`person ${i}`);
+  expect(await refusal(busy.raise("Ana"))).toMatchObject({ code: "many_hands" });
+  expect(await busy.mine("Ana")).toBeNull();
+  // Someone already in line can tap again, and it costs nothing.
+  await busy.raise("person 59");
+  await calm.raise("Ana");
+  expect(await calm.mine("Ana")).toMatchObject({ state: "up" });
+
+  vi.advanceTimersByTime(2 * SECOND);
+  await busy.raise("Ana");
+  expect(await busy.mine("Ana")).toMatchObject({ state: "waiting", place: 60 });
+  expect(await refusal(busy.raise("Ben"))).toMatchObject({ code: "many_hands" });
+  vi.advanceTimersByTime(60 * SECOND);
+  let more = 0;
+  for (; more < 40; more++) {
+    try {
+      await busy.raise(`late ${more}`);
+    } catch {
+      break;
+    }
+  }
+  expect(more).toBeGreaterThanOrEqual(30);
+  expect(more).toBeLessThanOrEqual(31);
+});

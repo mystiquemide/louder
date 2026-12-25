@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T08:49:20Z
+- **Last updated:** 2026-12-25T08:51:53Z
 
 ## Partner evidence
 
@@ -29,7 +29,7 @@ Set up a blank React and Convex app that shows a live value. Every push to main 
 Proof: `src/App.tsx`, `.github/workflows/check.yml`.
 
 ### 2026-12-24 - b248502
-A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock, and a late timer from an old turn does nothing. On the development deployment two people tapped at the same moment 20 times, with one winner every time.
+A whole turn runs on Convex with no screens yet. People make a room, raise a hand, wait in line, and one person at a time gets the floor. Every step has its own clock. On the development deployment two people tapped at the same moment 20 times, with one winner every time.
 What didn't work: a plain "10 an hour" limit can let 20 through around the moment it resets, so each place now has its own one-hour wait.
 Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/floor.test.ts`, `tests/live/two-taps.ts`.
 
@@ -38,7 +38,7 @@ Words go in and the question comes out, picked with plain rules and no model. It
 Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
-Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Expired rooms are deleted every hour. A real read of buildbreak.sh gave 19 names, and reading it again came from our own copy.
+Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Expired rooms are deleted every hour. A real read of buildbreak.sh gave 19 names.
 Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons.test.ts`.
 
 ### 2026-12-24 - e956d4c
@@ -68,7 +68,7 @@ Settings, a short guide for first-time visitors, and colors. A host picks a colo
 Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/colors.ts`, `src/colors.ts`, `tests/colors.test.ts`.
 
 ### 2026-12-25 - eea14de
-Small fixes after using it: people can switch to another event, the color picker reads better.
+People can switch to another event, and the color picker reads better.
 Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
 
 ### 2026-12-25 - c2a601c
@@ -77,7 +77,7 @@ What didn't work: the first version took half a spoken sentence, like "is it", f
 Proof: `convex/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
-People can edit or take down their own question while it's up. The count starts over after an edit, because people tapped for the old words. The backend says no to anyone else. A double tap counts once across the whole site (d60cf8f).
+People can edit or take down their own question while it's up. The count starts over after an edit, because people tapped for the old words. A double tap counts once across the whole site (d60cf8f).
 Proof: `convex/words.ts`, `src/oneTap.ts`, `tests/own.test.ts`.
 
 ### 2026-12-25 - 4ac596f
@@ -111,7 +111,7 @@ What didn't work: at first "I don't have any news on that" and "we do what we ca
 Proof: `convex/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
-Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely pressed Clear the screen, which left only the town. Now a cleared screen shows the event's name, the code and the QR code. Tested in a real browser from a phone to a 4K TV.
+Eight outside testers tried the development version. One found a big screen with no way to join. The host had likely pressed Clear the screen, which left only the town. Now a cleared screen shows the event's name, the code and the QR code.
 Proof: `src/parts/Stage.tsx`, `src/look/stage.css`.
 
 ### 2026-12-25 - 05dd8ce
@@ -130,7 +130,12 @@ Proof: `src/parts/Fields.tsx`, `src/pages/AskPage.tsx`.
 A shy tester was put off by the name box. It now says the name is optional and that a blank one shows up as "Someone in the room".
 Proof: `src/words.ts`, `src/parts/Fields.tsx`, `src/parts/moment.tsx`.
 
-### 2026-12-25 - Show what gets cut
-Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped. With reduced motion nothing moves, and a screen reader hears the kept line. Tested in a real browser from a phone to a TV.
+### 2026-12-25 - fc58653
+Three of the outside testers couldn't tell that Louder had cut their ramble. Now the extra words go faint for a moment before they fall away, and only then does the question grow. The phone changes at the same moment, marks the line the room sees and fades the rest, which can still be tapped. With reduced motion nothing moves, and a screen reader hears the kept line.
 What didn't work: on small screens the kept line sat out of view, so the list now scrolls to it.
 Proof: `src/parts/Speech.tsx`, `src/parts/Fields.tsx`, `src/look/stage.css`.
+
+### 2026-12-25 - Limit raised hands in one event
+One person could have filled all 200 places in line by changing their browser's id. Now each event takes 60 raised hands at once, then 30 a minute. Past that people are told lots of hands went up, their name is kept, and trying again works. Tested on the development deployment with 70 hands at once.
+What it doesn't stop: someone patient can still fill a line slowly.
+Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
