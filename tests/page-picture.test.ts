@@ -21,7 +21,7 @@ async function savedPage(picture: string | undefined = SHARED) {
   return t;
 }
 const get = (t: Backend, who = "host", url = PAGE) =>
-  t.action(api.pagePicture.get, { browser: browser(who), url });
+  t.action(api.pictures.fromPage, { browser: browser(who), url });
 
 /** Stands in for the other site. Gives back the addresses it was asked for. */
 function pretend(answer: (address: string, init: RequestInit) => Response | Promise<Response>) {

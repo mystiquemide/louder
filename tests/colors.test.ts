@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { SETS } from "../convex/colorSets";
+import { SETS } from "../shared/colorSets";
 import { COLORS, contrast, setFrom, valuesFor, wordsOn } from "../src/colors";
 import { makeRoom, refusal, SECOND, startBackend } from "./helpers";
 
@@ -17,12 +17,12 @@ test("a host picks the event's colors, and they stay a week after it ends", asyn
   const shown = async () => (await t.query(api.rooms.open, { code }))?.colors;
   expect(await shown()).toBe("louder");
   for (const colors of SETS) {
-    await t.mutation(api.colors.pick, { code, hostKey: hostKey!, colors });
+    await t.mutation(api.rooms.setColors, { code, hostKey: hostKey!, colors });
     expect(await shown()).toBe(colors);
   }
-  await t.mutation(api.colors.pick, { code, hostKey: hostKey!, colors: "#A1b2C3" });
+  await t.mutation(api.rooms.setColors, { code, hostKey: hostKey!, colors: "#A1b2C3" });
   expect(await shown()).toBe("#A1b2C3");
-  await t.mutation(api.colors.pick, { code, hostKey: hostKey!, colors: "ink" });
+  await t.mutation(api.rooms.setColors, { code, hostKey: hostKey!, colors: "ink" });
   vi.advanceTimersByTime(24 * 3600 * SECOND);
   await t.mutation(internal.crons.deleteOld, {});
   expect(await shown()).toBe("ink");
@@ -32,7 +32,7 @@ test("only the host picks, and only colors we know", async () => {
   const t = startBackend();
   const { code, hostKey } = await makeRoom(t, "real");
   const pick = (hostKey: string, colors: string) =>
-    refusal(t.mutation(api.colors.pick, { code, hostKey, colors }));
+    refusal(t.mutation(api.rooms.setColors, { code, hostKey, colors }));
   expect((await pick("not the key", "cherry")).code).toBe("not_host");
   for (const colors of [
     "",

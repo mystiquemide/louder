@@ -1,5 +1,5 @@
-// The names of the color sets, and how to tell one from a color somebody picked. The screens read
-// this too, so there's no backend code in here.
+// The names of the color sets, and how to tell one from a color somebody picked.
+// The screens and the backend both read this.
 export const SETS = ["louder", "evergreen", "cherry", "sunflower", "ocean", "ink"] as const;
 export type SetName = (typeof SETS)[number];
 

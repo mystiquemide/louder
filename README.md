@@ -64,7 +64,7 @@ Louder never rewrites what you typed. One sentence goes up exactly the way you w
 
 <sub>Before: everything Nora typed. After: only the question.</sub>
 
-No chatbot is involved. It's a set of plain rules you can read in [question.ts](convex/question.ts). If it keeps the wrong sentence, tap the right one on your phone and the screen changes.
+No chatbot is involved. It's a set of plain rules you can read in [question.ts](shared/question.ts). If it keeps the wrong sentence, tap the right one on your phone and the screen changes.
 
 ## How well it works
 
@@ -82,7 +82,7 @@ No chatbot is involved. It's a set of plain rules you can read in [question.ts](
 | Tool | What it does here | Where to look |
 | --- | --- | --- |
 | [Convex](https://convex.dev) | Keeps the line, runs the clock and gives one person the turn at a time, so every phone and screen agrees. It also keeps the event pictures and serves the site. | [floor.ts](convex/floor.ts), [line.ts](convex/line.ts), [words.ts](convex/words.ts) |
-| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the speakers' names and the page's own picture. | [names.ts](convex/names.ts), [pagePicture.ts](convex/pagePicture.ts) |
+| [Firecrawl](https://firecrawl.dev) | Reads the host's event page once and brings back the speakers' names and the page's own picture. | [names.ts](convex/names.ts), [pictures.ts](convex/pictures.ts) |
 | [Sentry](https://sentry.io) | Tells us when a page breaks or loses its connection, or when Firecrawl, AssemblyAI or a picture download fails. It never gets what people typed. | [report.ts](src/lib/report.ts), [convex/report.ts](convex/report.ts) |
 
 The screens are React and TypeScript, built with Vite.

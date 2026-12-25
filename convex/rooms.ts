@@ -1,5 +1,6 @@
 // Makes a sample room or a real one, and opens a room by its code.
 import { v } from "convex/values";
+import { isOwn, isSet } from "../shared/colorSets";
 import type { Doc } from "./_generated/dataModel";
 import {
   mutation,
@@ -82,6 +83,18 @@ export const setLights = mutation({
   handler: async (ctx, { code, hostKey, dark }) => {
     const room = await findRoomAsHost(ctx, code, hostKey);
     await ctx.db.patch("rooms", room._id, { dark });
+    return null;
+  },
+});
+
+/** Host: the colors for the big screen and everyone's phone. The name of a set, or one color they picked. */
+export const setColors = mutation({
+  args: { code: v.string(), hostKey: v.string(), colors: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, hostKey, colors }) => {
+    const room = await findRoomAsHost(ctx, code, hostKey);
+    if (!isSet(colors) && !isOwn(colors)) fail("bad_colors");
+    await ctx.db.patch("rooms", room._id, { colors });
     return null;
   },
 });

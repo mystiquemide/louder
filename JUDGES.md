@@ -19,7 +19,7 @@ Thank you for looking at Louder. This takes about a minute, on one computer, wit
 | Question | File |
 | --- | --- |
 | How does only one person get the turn, even when two tap at once? | [floor.ts](convex/floor.ts), [line.ts](convex/line.ts) |
-| How does it find the question without an AI model? | [question.ts](convex/question.ts), with its [58 test questions](tests/speeches.ts) |
+| How does it find the question without an AI model? | [question.ts](shared/question.ts), with its [58 test questions](tests/speeches.ts) |
 | How does a public site with no login stay within its free limits? | [limits.ts](convex/limits.ts) |
 | What gets deleted, and when? | [crons.ts](convex/crons.ts) |
 

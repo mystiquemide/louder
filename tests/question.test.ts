@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { findQuestion, splitSentences } from "../convex/question";
+import { findQuestion, splitSentences } from "../shared/question";
 import { speeches } from "./speeches";
 
 test("at least 55 of the 58 speeches leave the right question", () => {

@@ -11,7 +11,7 @@ import {
 } from "./_generated/server";
 import { fail } from "./limits";
 import { findHand, waiting } from "./line";
-import { findQuestion, splitSentences } from "./question";
+import { findQuestion, splitSentences } from "../shared/question";
 import { findRoom, findRoomAsHost, FRESH_TURN, roomByCode } from "./rooms";
 import schema, { word } from "./schema";
 

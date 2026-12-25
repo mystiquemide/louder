@@ -392,7 +392,7 @@ export function PictureSteps({
 
 /** The event page's own picture, fetched for us by the backend. Nothing when there isn't one. */
 function usePagePicture(code: string) {
-  const get = useAction(api.pagePicture.get);
+  const get = useAction(api.pictures.fromPage);
   const [page] = useState(() => pageWithPicture(code));
   const [found, setFound] = useState<{ file: Blob; url: string; wide: boolean } | "coming" | null>(
     page ? "coming" : null,

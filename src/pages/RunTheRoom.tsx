@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "../look/host.css";
 import { api } from "../../convex/_generated/api";
 import { useAfter, useLost } from "../clock";
-import { isSet } from "../../convex/colorSets";
+import { isSet } from "../../shared/colorSets";
 import { COLORS, setFor } from "../colors";
 import { host, useHosting, type Hosting } from "../hosting";
 import { useDark } from "../lights";
@@ -208,7 +208,7 @@ function Looks({
 
 /** The big screen and every phone in the event change the moment one is picked. */
 function EventColors({ colors, event }: { colors: string; event: Hosting }) {
-  const pick = useMutation(api.colors.pick);
+  const pick = useMutation(api.rooms.setColors);
   const { event: title, shown } = WORDS.colors;
   const set = setFor(colors) ?? COLORS.louder;
   return (

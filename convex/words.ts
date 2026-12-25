@@ -5,7 +5,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/s
 import { liveIn, moveOn, myTurn, sentencesIn, showQuestion, showTyped } from "./floor";
 import { fail } from "./limits";
 import { findHand } from "./line";
-import { findQuestion, splitSentences, trimStart } from "./question";
+import { findQuestion, splitSentences, trimStart } from "../shared/question";
 import { checkBrowser, clean, findRoom, roomByCode } from "./rooms";
 import { word } from "./schema";
 

@@ -98,7 +98,7 @@ test("a picture that won't download is told, and one that isn't there isn't", as
   await t.mutation(internal.names.keepCopy, { url, names: [], picture: `${url}dana.jpg` });
   for (const answer of [no(404), no(503), () => new Response("not a picture")]) {
     pretend(answer);
-    expect(await t.action(api.pagePicture.get, { browser: browser("dana"), url })).toBeNull();
+    expect(await t.action(api.pictures.fromPage, { browser: browser("dana"), url })).toBeNull();
     await wait(t, 1);
   }
   const value = "fetching a page's picture";

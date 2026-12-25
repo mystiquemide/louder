@@ -13,12 +13,12 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-24T11:38:57Z
-- **Last updated:** 2026-12-25T10:35:26Z
+- **Last updated:** 2026-12-25T10:51:02Z
 
 ## Partner evidence
 
 - **Convex:** rooms, the waiting line and every timed step of a turn (`convex/schema.ts`, `convex/rooms.ts`, `convex/line.ts`, `convex/floor.ts`, `convex/words.ts`, `convex/limits.ts`, `convex/crons.ts`), event pictures in file storage (`convex/pictures.ts`), and it serves the app itself (`convex/convex.config.ts`)
-- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pagePicture.ts`)
+- **Firecrawl:** reads the speakers' names off an event page, so the host doesn't type them (`convex/names.ts`), and finds its share picture (`convex/pictures.ts`)
 - **AssemblyAI:** the backend gets a one-time streaming pass, only for the person whose turn it is, so the key never leaves Convex (`convex/mic.ts`). No screen uses it yet, and no live voice has gone through it.
 - **Sentry:** crashes and lost connections in the browser (`src/lib/report.ts`), and services failing in Convex (`convex/report.ts`), with no words, names or room codes
 
@@ -35,7 +35,7 @@ Proof: `convex/line.ts`, `convex/floor.ts`, `convex/limits.ts`, `tests/floor.tes
 
 ### 2026-12-24 - 0f95d0c
 Words go in and the question comes out, picked with plain rules and no model. It got 37 of 40 written speeches right. AssemblyAI gave one real pass.
-Proof: `convex/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
+Proof: `shared/question.ts`, `convex/words.ts`, `convex/mic.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-24 - 741bab7
 Anyone can tap Same question once. Louder reads speaker names off the event page and the host can fix them. Old rooms are deleted hourly. A real read of buildbreak.sh gave 19 names.
@@ -43,7 +43,7 @@ Proof: `convex/names.ts`, `convex/crons.ts`, `tests/names.test.ts`, `tests/crons
 
 ### 2026-12-24 - e956d4c
 "St. Mary's" stays in one piece and "Is this thing on?" isn't taken for a question. If no question is found, the person gets 10 seconds to pick one of their own sentences. Four real browsers ran a whole event.
-Proof: `convex/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
+Proof: `shared/question.ts`, `convex/limits.ts`, `tests/pick.test.ts`, `tests/ending.test.ts`.
 
 ### 2026-12-24 - f1ba50d
 Louder has screens, with typed questions. A question typed on a phone lands on the big screen, and `/app` puts the stage and your turn side by side so one computer is enough.
@@ -54,17 +54,17 @@ Typed questions can be 1,000 letters, and long ones work like a speech. The app 
 Proof: `convex/floor.ts`, `src/parts/Speech.tsx`, `src/look/stage.css`.
 
 ### 2026-12-24 - bc301da
-The landing page is up. The app's own stage plays the sample on an outdoor movie screen in a town square. Ten small fixes followed (aafd7fb).
+The landing page is up. The app's own stage plays the sample on an outdoor movie screen in a town square.
 Proof: `src/pages/Home.tsx`, `src/home/Preview.tsx`, `src/home/Snow.tsx`.
 
 ### 2026-12-24 - 02c96b7
 People can start their own event. The host gets a private link to a page with the line, Next, Clear the screen, Lights down, the names and a picture. Pictures are shrunk in the browser, which drops the location hidden in phone photos. Sentry hears about crashes, and error messages stay behind because they can hold what someone typed.
 What didn't work: stopping a new picture halfway used to lose the old one too. Now the old one comes back (a2cca7a).
-Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `convex/pagePicture.ts`, `src/lib/report.ts`, `tests/pictures.test.ts`, `tests/report.test.ts`.
+Proof: `src/pages/RunTheRoom.tsx`, `convex/pictures.ts`, `src/lib/report.ts`, `tests/pictures.test.ts`, `tests/report.test.ts`.
 
 ### 2026-12-24 - 55eb9e5
 Settings, a short guide for first-time visitors, and colors. A host picks a color set or any color at all, and the big screen and every phone in the event change at once.
-Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/colors.ts`, `src/colors.ts`, `tests/colors.test.ts`.
+Proof: `src/parts/Settings.tsx`, `src/parts/Guide.tsx`, `convex/rooms.ts`, `src/colors.ts`, `tests/colors.test.ts`.
 
 ### 2026-12-25 - eea14de
 People can switch to another event, and the color picker reads better.
@@ -72,8 +72,7 @@ Proof: `src/pages/AskPage.tsx`, `src/look/colors.css`, `src/look/home.css`.
 
 ### 2026-12-25 - c2a601c
 Eight AI testers, each playing a different kind of person, used Louder start to finish and brought back 33 problems. The first fix: the question finder copes with how people really type. It gets 55 of 58 right now.
-What didn't work: the first version took half a spoken sentence, like "is it", for a question.
-Proof: `convex/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
+Proof: `shared/question.ts`, `tests/speeches.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - 3aa7e8c
 People can edit or take down their own question while it's up. The count starts over after an edit. A double tap counts once (d60cf8f).
@@ -105,7 +104,7 @@ Proof: `src/useTurn.ts`.
 
 ### 2026-12-25 - f15840c
 The question finder now spots "what about", "any update on", "I wonder if", "can we" and "is that allowed" in a ramble with no question mark.
-Proof: `convex/question.ts`, `tests/question.test.ts`.
+Proof: `shared/question.ts`, `tests/question.test.ts`.
 
 ### 2026-12-25 - e4f2246
 Eight outside testers tried the development version. One found a big screen with no way to join. Now a cleared screen shows the event's name, the code and the QR code.
@@ -138,13 +137,17 @@ What it doesn't stop: someone patient can still fill a line slowly.
 Proof: `convex/limits.ts`, `convex/line.ts`, `tests/line.test.ts`.
 
 ### 2026-12-25 - 981f2a4
-A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press. It ignored a second tap in the same spot for a whole second, even after a name was filled in. Now filling in anything clears it. Two tabs in one browser follow the same turn, checked in a sample and a real event.
+A tester pressed "Raise my hand" and nothing happened. Our own double tap guard was dropping the press. It ignored a second tap in the same spot for a whole second, even after a name was filled in. Now filling in anything clears it. Two tabs in one browser follow the same turn.
 Proof: `src/oneTap.ts`, `tests/one-tap.test.ts`.
 
 ### 2026-12-25 - 83e2411
 The "See how it works" words were on `/app` twice, once to look at and once for screen readers. Now one copy does both, and it looks the same.
 Proof: `src/parts/Guide.tsx`.
 
-### 2026-12-25 - Tell Sentry when a service fails
-Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. The same problem goes once an hour, 20 a day at most. One real failure on the development deployment got through to Sentry.
+### 2026-12-25 - 818b12b
+Firecrawl, a picture download or an AssemblyAI pass could fail in Convex and nobody heard. Now Sentry gets what failed, where and the status number, and never what people typed, names, codes or page addresses. One real failure on the development deployment got through to Sentry.
 Proof: `convex/report.ts`, `tests/report-backend.test.ts`.
+
+### 2026-12-25 - Keep the plain rules apart from the backend
+The question finder and the color names need no Convex, so they moved to `shared/`. Two small backend files joined the ones they belong with. Nothing works differently.
+Proof: `shared/question.ts`, `convex/rooms.ts`, `convex/pictures.ts`.
