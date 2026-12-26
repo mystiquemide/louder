@@ -4,12 +4,6 @@
 
 [Open Louder](https://determined-tapir-251.convex.site) or [watch the demo](https://youtu.be/L5T8yJgYz8Y) (2 min 27 s)
 
-<a href="https://youtu.be/L5T8yJgYz8Y"><img src="public/share.png" width="640" alt="Watch the demo. Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question."></a>
-
-Talk into your phone and your words land on the big screen while you speak. When you finish, the speech falls away and only your question stays, in your own words. Rather not talk? Type it and it lands the same way.
-
-No app and no login. One computer is enough to try it.
-
 ## The person in row 12
 
 You know how it goes. Someone in row 12 stands up and talks for two minutes. The back of the room can't hear them, the speaker has to guess, and there may or may not have been a question in there.
@@ -22,6 +16,14 @@ People have been writing about this for years:
 - **The five minute comment.** Scientist Dani Rabaiotti [ran a Twitter poll](https://danirabaiotti.wordpress.com/2017/05/15/academic-etiquette-tips-on-conducting-yourself-at-an-academic-conference/) on the longest non-question people had sat through at a conference. Of 387 people, nearly a third said more than five minutes.
 - **The room that can't hear.** At a big work meeting, much of the audience [couldn't hear the questions being asked](https://www.kith.org/jed/2019/08/15/carrying-the-mic/), so one person grabbed a spare mic and carried it around the room.
 - **The people left out.** Sveta, who is deaf, went to an event with no mic. In the Q&A the audience was a mumble, and [a speech-to-text app couldn't pick up any of it](https://audio-accessibility.com/news/2024/06/please-use-a-microphone-for-accessibility/).
+
+## What Louder does
+
+<a href="https://youtu.be/L5T8yJgYz8Y"><img src="public/share.png" width="640" alt="Watch the demo. Louder's big screen in blue, with one question on it in huge white letters. If Main Street is closed on Saturdays, where are people going to park? Four people have the same question."></a>
+
+Talk into your phone and your words land on the big screen while you speak. When you finish, the speech falls away and only your question stays, in your own words. Rather not talk? Type it and it lands the same way.
+
+No app and no login. One computer is enough to try it.
 
 ## Try it in a minute
 
