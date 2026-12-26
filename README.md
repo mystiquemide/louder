@@ -16,6 +16,13 @@ You know how it goes. Someone in row 12 stands up and talks for two minutes. The
 
 Plenty of people had the same question. Nobody knows, because nobody could follow it.
 
+People have been writing about this for years:
+
+- **The question that never comes.** In [Slate](https://slate.com/human-interest/2016/03/why-do-so-many-audience-members-make-statements-instead-of-asking-questions-during-q-as.html), Dave Levitan describes a science conference with five minutes left for questions. Someone took the mic, talked for four of them and never asked one.
+- **The five minute comment.** Scientist Dani Rabaiotti [ran a Twitter poll](https://danirabaiotti.wordpress.com/2017/05/15/academic-etiquette-tips-on-conducting-yourself-at-an-academic-conference/) on the longest non-question people had sat through at a conference. Of 387 people, nearly a third said more than five minutes.
+- **The room that can't hear.** At a big work meeting, much of the audience [couldn't hear the questions being asked](https://www.kith.org/jed/2019/08/15/carrying-the-mic/), so one person grabbed a spare mic and carried it around the room.
+- **The people left out.** Sveta, who is deaf, went to an event with no mic. In the Q&A the audience was a mumble, and [a speech-to-text app couldn't pick up any of it](https://audio-accessibility.com/news/2024/06/please-use-a-microphone-for-accessibility/).
+
 ## Try it in a minute
 
 1. [Open Louder](https://determined-tapir-251.convex.site) and press **Try it**. A sample town hall is already playing on the big screen.
